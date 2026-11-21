@@ -45,7 +45,7 @@ describe("buildTripMap", () => {
 
   it("adds the person's own start and end when they are somewhere else", () => {
     const farStart = { lat: 6.5366, lng: 3.329 }; // about 400 m north of Ishaga
-    const farEnd = { lat: 6.5336, lng: 3.379 }; // about 400 m north of the hospital
+    const farEnd = { lat: 6.5305, lng: 3.379 }; // about 55 m north of the hospital
     const viaMushin = tripEndingWith(
       searchTrips(network, farStart, farEnd, { maxWalkMeters: 600 }),
       "seg_walk_onipan_hospital",

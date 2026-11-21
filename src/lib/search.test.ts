@@ -21,6 +21,36 @@ const hospital = { lat: 6.53, lng: 3.379 };
 // Inside Lagos, but with no stop within a kilometre.
 const farAway = { lat: 6.7, lng: 3.5 };
 
+// A small stop, for tests that build their own little network.
+function stop(id: string, lat: number, lng: number): Stop {
+  return { id, name: id, area: "Test", lat, lng, type: "bus_stop" };
+}
+
+// A bus between two stops with one fixed fare and time, so each test controls exactly what it compares.
+function ride(
+  id: string,
+  from: string,
+  to: string,
+  fare: number,
+  minutes: number,
+): Segment {
+  return {
+    id,
+    route_id: `route_${id}`,
+    from_stop_id: from,
+    to_stop_id: to,
+    mode: "bus",
+    description: id,
+    time_min: minutes,
+    time_max: minutes,
+    fare_type: "fixed",
+    fare_min: fare,
+    fare_max: fare,
+    source: "sample",
+    confidence: "sample",
+  };
+}
+
 describe("searchTrips", () => {
   it("finds the two prototype journeys when standing at the stops", () => {
     const trips = searchTrips(network, ishaga, hospital, {
@@ -127,34 +157,19 @@ describe("searchTrips near-duplicates", () => {
     expect(ids).toContain("seg_keke_ishaga_mushin>seg_bus_mushin_onipan");
   });
 
-  it("keeps the shorter trip when the longer one would leave you farther away", () => {
-    const stop = (id: string, lat: number, lng: number): Stop => ({
-      id,
-      name: id,
-      area: "Test",
-      lat,
-      lng,
-      type: "bus_stop",
-    });
+  it("does not offer a trip that reaches the destination and then walks away from it", () => {
     const leg = (
       id: string,
       from: string,
       to: string,
       mode: Segment["mode"],
     ): Segment => ({
-      id,
-      route_id: mode === "walk" ? undefined : "r1",
-      from_stop_id: from,
-      to_stop_id: to,
+      ...ride(id, from, to, 100, 5),
       mode,
-      description: id,
-      time_min: 5,
-      time_max: 10,
+      route_id: mode === "walk" ? undefined : "r1",
       fare_type: mode === "walk" ? "fixed" : "range",
       fare_min: mode === "walk" ? 0 : 100,
       fare_max: mode === "walk" ? 0 : 200,
-      source: "sample",
-      confidence: "sample",
     });
 
     const s1 = stop("s1", 6.53, 3.3);
@@ -168,43 +183,11 @@ describe("searchTrips near-duplicates", () => {
       ],
     };
 
-    // Riding to s2 and stopping there beats riding to s2 and then walking away from it.
+    // Riding to s2 gets you there. Carrying on to s3 would only take you away again.
     const trips = searchTrips(small, s1, s2, { maxWalkMeters: 1000 });
-    expect(trips.map((trip) => trip.journey.id).sort()).toEqual([
-      "ride",
-      "ride>walk",
-    ]);
+    expect(trips.map((trip) => trip.journey.id)).toEqual(["ride"]);
   });
 });
-
-function stop(id: string, lat: number, lng: number): Stop {
-  return { id, name: id, area: "Test", lat, lng, type: "bus_stop" };
-}
-
-// A bus between two stops with one fixed fare and time, so each test controls exactly what it compares.
-function ride(
-  id: string,
-  from: string,
-  to: string,
-  fare: number,
-  minutes: number,
-): Segment {
-  return {
-    id,
-    route_id: `route_${id}`,
-    from_stop_id: from,
-    to_stop_id: to,
-    mode: "bus",
-    description: id,
-    time_min: minutes,
-    time_max: minutes,
-    fare_type: "fixed",
-    fare_min: fare,
-    fare_max: fare,
-    source: "sample",
-    confidence: "sample",
-  };
-}
 
 describe("searchTrips results", () => {
   it("walks no more than about 600 m to a stop unless told it may", () => {
@@ -245,10 +228,11 @@ describe("searchTrips results", () => {
   });
 
   it("shows the best six, and always adds the cheapest and the fastest", () => {
-    const stops = [stop("a", 6.53, 3.3), stop("b", 6.531, 3.3)];
-    // Ten sensible rides, one that is very cheap but very slow, one that is very quick but dear.
+    const stops = [stop("a", 6.53, 3.3), stop("b", 6.54, 3.3)];
+    // Ten rides where paying more gets you there sooner, so none beats another, plus one that is
+    // very cheap but very slow, and one that is very quick but dear.
     const balanced = Array.from({ length: 10 }, (_, i) =>
-      ride(`mid${i}`, "a", "b", 300 + i * 10, 20 + i),
+      ride(`mid${i}`, "a", "b", 300 + i * 10, 40 - i),
     );
     const segments = [
       ...balanced,
@@ -267,5 +251,90 @@ describe("searchTrips results", () => {
     expect(
       trips.find((trip) => trip.journey.id === "fast_dear")?.badges,
     ).toEqual(["fastest"]);
+  });
+});
+
+describe("searchTrips one trip per place", () => {
+  // Stops 0.0001 degrees apart are about 11 m apart: the same place to a rider.
+  const x = stop("x", 6.53, 3.3);
+  const beside = stop("beside", 6.5301, 3.3);
+  const far = stop("far", 6.56, 3.3); // about 3.3 km away
+
+  it("does not offer a trip that begins by going to a stop beside the one you are at", () => {
+    const segments = [
+      ride("x_far", "x", "far", 300, 20),
+      ride("beside_far", "beside", "far", 300, 20), // the same ride from the stop next door
+      ride("beside_x", "beside", "x", 100, 3), // pointless: it takes you back to where you started
+    ];
+    const trips = searchTrips({ stops: [x, beside, far], segments }, x, far);
+    expect(trips.map((trip) => trip.journey.id)).toEqual(["x_far"]);
+  });
+
+  it("still offers a trip from a stop on a different axis", () => {
+    const west = stop("west", 6.535, 3.3); // about 550 m north of x, a different place
+    const segments = [
+      ride("x_far", "x", "far", 300, 20),
+      ride("west_far", "west", "far", 200, 35),
+    ];
+    const trips = searchTrips({ stops: [x, west, far], segments }, x, far);
+    expect(trips.map((trip) => trip.journey.id).sort()).toEqual([
+      "west_far",
+      "x_far",
+    ]);
+  });
+
+  it("uses a stop beside you when the nearest one has no ride that helps", () => {
+    const trips = searchTrips(
+      {
+        stops: [x, beside, far],
+        segments: [ride("beside_far", "beside", "far", 300, 20)],
+      },
+      x,
+      far,
+    );
+    expect(trips.map((trip) => trip.journey.id)).toEqual(["beside_far"]);
+  });
+
+  it("treats stops beside the destination as one place, and does not ride on past it", () => {
+    const a = stop("a", 6.5599, 3.3); // about 11 m from b
+    const b = stop("b", 6.56, 3.3);
+    const segments = [
+      ride("x_a", "x", "a", 300, 20),
+      ride("x_b", "x", "b", 300, 20),
+      ride("a_b", "a", "b", 100, 3), // carries on past the destination's own axis
+    ];
+    const trips = searchTrips({ stops: [x, a, b], segments }, x, b);
+    expect(trips.map((trip) => trip.journey.id)).toEqual(["x_b"]);
+  });
+});
+
+describe("searchTrips beaten trips", () => {
+  const stops = [
+    stop("a", 6.53, 3.3),
+    stop("m", 6.545, 3.3),
+    stop("b", 6.56, 3.3),
+  ];
+
+  it("hides a trip that costs more, takes longer and changes more than another", () => {
+    const segments = [
+      ride("ab", "a", "b", 300, 20),
+      ride("am", "a", "m", 200, 15),
+      ride("mb", "m", "b", 200, 20),
+    ];
+    const trips = searchTrips({ stops, segments }, stops[0], stops[2]);
+    expect(trips.map((trip) => trip.journey.id)).toEqual(["ab"]);
+  });
+
+  it("keeps a trip that is cheaper but slower, since someone may want it", () => {
+    const segments = [
+      ride("ab", "a", "b", 300, 20),
+      ride("am", "a", "m", 100, 30),
+      ride("mb", "m", "b", 100, 30),
+    ];
+    const trips = searchTrips({ stops, segments }, stops[0], stops[2]);
+    expect(trips.map((trip) => trip.journey.id).sort()).toEqual([
+      "ab",
+      "am>mb",
+    ]);
   });
 });
