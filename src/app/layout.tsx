@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { ALLOW_SEARCH_ENGINES, buildRobotsMeta } from "@/lib/site";
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
+// The font file comes from our own project (installed as a package), so nothing is fetched
+// from Google when the app builds or starts. It is one "variable" font, so a single file
+// covers every weight from 200 to 800.
+const jakarta = localFont({
+  src: "../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
+  weight: "200 800",
   variable: "--font-jakarta",
   display: "swap",
 });

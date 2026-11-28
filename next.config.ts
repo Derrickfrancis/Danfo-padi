@@ -116,17 +116,15 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Do not announce which framework we use.
   poweredByHeader: false,
+
   async headers() {
     return [
-      {
-        source: "/trip",
-        headers: buildSecurityHeaders(isDevelopment, mapSetting),
-      },
-      // Pages that show a map may talk to Google, and only those pages. When two rules
+      { source: "/:path*", headers: buildSecurityHeaders(isDevelopment) },
+      // Pages that show a map may talk to the map service, and only those pages. When two rules
       // set the same header, the later one wins.
       {
         source: "/trip",
-        headers: buildSecurityHeaders(isDevelopment, "google"),
+        headers: buildSecurityHeaders(isDevelopment, mapSetting),
       },
     ];
   },
