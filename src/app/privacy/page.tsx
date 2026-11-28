@@ -1,0 +1,103 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { AppShell } from "@/components/AppShell";
+
+export const metadata: Metadata = { title: "Privacy notice" };
+
+const heading = "mt-6 text-base font-extrabold";
+const paragraph = "mt-2 text-[15px] leading-normal text-muted";
+
+// A plain-language notice about what the app does with information. It is a DRAFT for the
+// private preview and must be reviewed, including under Nigeria's Data Protection Act 2023,
+// before the app is opened to the public.
+export default function PrivacyPage() {
+  return (
+    <AppShell>
+      <div className="px-6 pt-safe pb-safe">
+        <Link
+          href="/"
+          className="flex min-h-11 items-center text-sm font-bold text-primary"
+        >
+          Back
+        </Link>
+
+        <h1 className="mt-2 text-[26px] leading-tight font-extrabold">
+          Privacy notice
+        </h1>
+        <p className="mt-3 rounded-chip bg-primary-light px-3.5 py-2.5 text-[13px] font-semibold text-primary-deep">
+          Draft for the private preview. It must be reviewed before the app is
+          opened to the public.
+        </p>
+
+        <h2 className={heading}>What this app is</h2>
+        <p className={paragraph}>
+          Danfo Padi shows estimated routes and fares for public transport in
+          Lagos. It has no accounts, no adverts and no tracking tools at the
+          moment.
+        </p>
+
+        <h2 className={heading}>What stays on your phone</h2>
+        <p className={paragraph}>
+          Your language choice, the trips you save and your recent places are
+          kept in your browser on your phone. They are not sent to us. You can
+          remove saved trips inside the app, or clear your browser data to
+          remove everything.
+        </p>
+
+        <h2 className={heading}>Your location</h2>
+        <p className={paragraph}>
+          The app asks for your location only when you tap the target icon, and
+          your browser asks your permission first. We round it to about 100
+          metres and use it only to find routes. We do not keep a copy of it in
+          a database.
+        </p>
+
+        <h2 className={heading}>What our servers see</h2>
+        <p className={paragraph}>
+          When you search, the two places you picked are sent to our server as
+          map coordinates, and they appear in the address of the page. The
+          company that hosts the app may keep ordinary technical records of
+          requests, which can include your network address and that page
+          address.
+        </p>
+
+        <h2 className={heading}>The map</h2>
+        <p className={paragraph}>
+          The map only loads when you tap Show map. Then your browser contacts
+          the map service, which receives your network address and the part of
+          the map you look at. At the moment that is{" "}
+          <a
+            href="https://wiki.osmfoundation.org/wiki/Privacy_Policy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-primary underline"
+          >
+            OpenStreetMap
+          </a>
+          . We may switch to{" "}
+          <a
+            href="https://policies.google.com/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-primary underline"
+          >
+            Google Maps
+          </a>
+          , which has its own privacy policy.
+        </p>
+
+        <h2 className={heading}>About the fares</h2>
+        <p className={paragraph}>
+          Fares and times are estimates from rider surveys. Many fares are
+          negotiated and change with the time of day and traffic, so the price
+          you pay can differ.
+        </p>
+
+        <h2 className={heading}>Questions</h2>
+        <p className={paragraph}>
+          [Add a contact email here before the app is opened to the public.]
+        </p>
+      </div>
+    </AppShell>
+  );
+}

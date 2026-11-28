@@ -14,8 +14,12 @@ function directivesOf(policy: string): Record<string, string[]> {
   return result;
 }
 
-function headerValue(isDevelopment: boolean, key: string): string | undefined {
-  return buildSecurityHeaders(isDevelopment).find(
+function headerValue(
+  isDevelopment: boolean,
+  key: string,
+  maps: "none" | "osm" | "google" = "none",
+): string | undefined {
+  return buildSecurityHeaders(isDevelopment, maps).find(
     (header) => header.key === key,
   )?.value;
 }
@@ -68,12 +72,14 @@ describe("the other security headers", () => {
 
   it("gives each header one clean line, and none twice", () => {
     for (const isDevelopment of [false, true]) {
-      const headers = buildSecurityHeaders(isDevelopment);
-      const keys = headers.map((header) => header.key);
-      expect(new Set(keys).size).toBe(keys.length);
-      for (const header of headers) {
-        expect(header.value.length).toBeGreaterThan(0);
-        expect(header.value).not.toMatch(/[\r\n]/);
+      for (const maps of ["none", "osm", "google"] as const) {
+        const headers = buildSecurityHeaders(isDevelopment, maps);
+        const keys = headers.map((header) => header.key);
+        expect(new Set(keys).size).toBe(keys.length);
+        for (const header of headers) {
+          expect(header.value.length).toBeGreaterThan(0);
+          expect(header.value).not.toMatch(/[\r\n]/);
+        }
       }
     }
   });
@@ -90,9 +96,9 @@ describe("the other security headers", () => {
   });
 });
 
-describe("the policy for pages that show a map", () => {
+describe("the policy for pages that show a Google map", () => {
   const plain = directivesOf(buildContentSecurityPolicy(false));
-  const withMaps = directivesOf(buildContentSecurityPolicy(false, true));
+  const withGoogle = directivesOf(buildContentSecurityPolicy(false, "google"));
 
   it("adds only named Google hosts, over https, with no wildcards", () => {
     const googleHosts = new Set([
@@ -113,7 +119,7 @@ describe("the policy for pages that show a map", () => {
       "blob:",
       "data:",
     ]);
-    for (const [name, sources] of Object.entries(withMaps)) {
+    for (const [name, sources] of Object.entries(withGoogle)) {
       for (const source of sources) {
         expect(
           ours.has(source) || googleHosts.has(source),
@@ -131,28 +137,70 @@ describe("the policy for pages that show a map", () => {
       "form-action",
       "frame-ancestors",
     ]) {
-      expect(withMaps[name]).toEqual(plain[name]);
+      expect(withGoogle[name]).toEqual(plain[name]);
     }
-    expect(withMaps["script-src"]).toEqual([
+    expect(withGoogle["script-src"]).toEqual([
       "'self'",
       "'unsafe-inline'",
       "https://maps.googleapis.com",
     ]);
-    expect(withMaps["script-src"]).not.toContain("'unsafe-eval'");
+    expect(withGoogle["script-src"]).not.toContain("'unsafe-eval'");
+  });
+});
+
+describe("the policy for pages that show an OpenStreetMap map", () => {
+  const plain = directivesOf(buildContentSecurityPolicy(false));
+  const withOsm = directivesOf(buildContentSecurityPolicy(false, "osm"));
+
+  it("adds one host only: the OpenStreetMap map pictures", () => {
+    const ours = new Set([
+      "'self'",
+      "'none'",
+      "'unsafe-inline'",
+      "blob:",
+      "data:",
+    ]);
+    for (const [name, sources] of Object.entries(withOsm)) {
+      for (const source of sources) {
+        expect(
+          ours.has(source) || source === "https://tile.openstreetmap.org",
+          `${name} allows ${source}`,
+        ).toBe(true);
+      }
+    }
+    expect(withOsm["img-src"]).toContain("https://tile.openstreetmap.org");
   });
 
+  it("changes nothing except where pictures may come from", () => {
+    for (const name of Object.keys(plain)) {
+      if (name === "img-src") continue;
+      expect(withOsm[name]).toEqual(plain[name]);
+    }
+  });
+});
+
+describe("the policy for map pages in general", () => {
   it("loosens the referrer rule only as far as the map needs, and only on map pages", () => {
     expect(headerValue(false, "Referrer-Policy")).toBe("same-origin");
-    const mapPage = buildSecurityHeaders(false, true).find(
-      (header) => header.key === "Referrer-Policy",
-    )?.value;
-    expect(mapPage).toBe("strict-origin-when-cross-origin");
+    // Both Google and OpenStreetMap need to see which site is asking.
+    expect(headerValue(false, "Referrer-Policy", "google")).toBe(
+      "strict-origin-when-cross-origin",
+    );
+    expect(headerValue(false, "Referrer-Policy", "osm")).toBe(
+      "strict-origin-when-cross-origin",
+    );
   });
 
-  it("never mentions Google on the pages that have no map", () => {
+  it("never mentions a map service on the pages that have no map, or the other service's hosts", () => {
     for (const isDevelopment of [false, true]) {
       expect(buildContentSecurityPolicy(isDevelopment)).not.toMatch(
+        /google|gstatic|openstreetmap/,
+      );
+      expect(buildContentSecurityPolicy(isDevelopment, "osm")).not.toMatch(
         /google|gstatic/,
+      );
+      expect(buildContentSecurityPolicy(isDevelopment, "google")).not.toMatch(
+        /openstreetmap/,
       );
     }
   });
@@ -161,10 +209,11 @@ describe("the policy for pages that show a map", () => {
 describe("the site settings", () => {
   it("apply the strict headers to every page, the map headers to map pages, and hide the framework name", async () => {
     expect(nextConfig.poweredByHeader).toBe(false);
-    // The test runs outside development, so it should get the production headers.
+    // The test runs outside development with no map setting, so it should get the OpenStreetMap
+    // headers on map pages and the production headers everywhere else.
     expect(await nextConfig.headers?.()).toEqual([
       { source: "/:path*", headers: buildSecurityHeaders(false) },
-      { source: "/trip", headers: buildSecurityHeaders(false, true) },
+      { source: "/trip", headers: buildSecurityHeaders(false, "osm") },
     ]);
   });
 });
