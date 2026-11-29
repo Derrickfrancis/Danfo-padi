@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { TripOption } from "@/lib/search";
 import { BOARDING_WAIT_MINUTES } from "@/lib/summary";
 import {
@@ -24,10 +25,17 @@ type FareBreakdownProps = {
   save: { href: string; title: string; via: string };
   // The line and dots for the map.
   map: TripMapData;
+  // Where "Start navigation" goes.
+  navigateHref: string;
 };
 
 // Every part of one trip, with what each part costs and the total.
-export function FareBreakdown({ trip, save, map }: FareBreakdownProps) {
+export function FareBreakdown({
+  trip,
+  save,
+  map,
+  navigateHref,
+}: FareBreakdownProps) {
   const { summary } = trip;
   const rows = buildTripRows(trip);
   const verified =
@@ -100,16 +108,12 @@ export function FareBreakdown({ trip, save, map }: FareBreakdownProps) {
       </section>
 
       <RouteMap data={map} />
-      {/* The first two are built in later pieces. They are switched off until then. */}
+      {/* "Report a wrong fare" is built in a later piece. It is switched off until then. */}
       <div className="flex flex-col gap-3">
-        <button
-          type="button"
-          disabled
-          title="Coming soon"
-          className={primaryButton}
-        >
+        <Link href={navigateHref} prefetch={false} className={primaryButton}>
           Start navigation
-        </button>
+        </Link>
+
         <button
           type="button"
           disabled

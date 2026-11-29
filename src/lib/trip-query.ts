@@ -46,3 +46,15 @@ export function buildTripHref(
   });
   return `/trip?${params.toString()}`;
 }
+// The address of the step-by-step guide for a trip. It takes exactly the same details as the
+// fare breakdown page, so the same strict checks read it.
+export function buildNavigateHref(
+  origin: Point,
+  destination: Point,
+  tripId: string,
+): string {
+  return buildTripHref(origin, destination, tripId).replace(
+    "/trip?",
+    "/navigate?",
+  );
+}

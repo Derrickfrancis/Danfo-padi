@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import nextConfig, {
   buildContentSecurityPolicy,
   buildSecurityHeaders,
+  MAP_PAGES,
 } from "../../next.config";
 
 // Reads a policy back into its parts: { "script-src": ["'self'", "'unsafe-inline'"], ... }
@@ -211,9 +212,11 @@ describe("the site settings", () => {
     expect(nextConfig.poweredByHeader).toBe(false);
     // The test runs outside development with no map setting, so it should get the OpenStreetMap
     // headers on map pages and the production headers everywhere else.
+    expect(MAP_PAGES).toEqual(["/trip", "/navigate"]);
     expect(await nextConfig.headers?.()).toEqual([
       { source: "/:path*", headers: buildSecurityHeaders(false) },
       { source: "/trip", headers: buildSecurityHeaders(false, "osm") },
+      { source: "/navigate", headers: buildSecurityHeaders(false, "osm") },
     ]);
   });
 });

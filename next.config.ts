@@ -107,6 +107,9 @@ export function buildSecurityHeaders(
 }
 const isDevelopment = process.env.NODE_ENV === "development";
 
+// The pages that show a map.
+export const MAP_PAGES = ["/trip", "/navigate"];
+
 // Keep this rule the same as the one in src/lib/env.ts: only the exact word "google" counts.
 const mapSetting: MapSetting =
   process.env.NEXT_PUBLIC_MAP_PROVIDER === "google" ? "google" : "osm";
@@ -122,10 +125,10 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: buildSecurityHeaders(isDevelopment) },
       // Pages that show a map may talk to the map service, and only those pages. When two rules
       // set the same header, the later one wins.
-      {
-        source: "/trip",
+      ...MAP_PAGES.map((source) => ({
+        source,
         headers: buildSecurityHeaders(isDevelopment, mapSetting),
-      },
+      })),
     ];
   },
   partialPrefetching: true,

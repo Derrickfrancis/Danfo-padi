@@ -46,10 +46,14 @@ export default function PrivacyPage() {
 
         <h2 className={heading}>Your location</h2>
         <p className={paragraph}>
-          The app asks for your location only when you tap the target icon, and
-          your browser asks your permission first. We round it to about 100
-          metres and use it only to find routes. We do not keep a copy of it in
-          a database.
+          The app asks for your location only when you tap the target icon, or
+          &ldquo;Follow my location&rdquo; during navigation, and your browser
+          asks your permission first. For searches, we round it to about 100
+          metres and use it only to find routes. When you follow your location
+          during navigation, your phone&rsquo;s position is used on your phone
+          only, to show how far the next stop is. It is not sent to us and not
+          saved. Following stops when you press Stop, when you finish the trip,
+          or when you leave the screen.
         </p>
 
         <h2 className={heading}>What our servers see</h2>

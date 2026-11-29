@@ -13,7 +13,7 @@ import { createRateLimiter, getClientKey } from "@/lib/rate-limit";
 import { parseRoutesQuery, type RawParams } from "@/lib/routes-query";
 import { searchTrips } from "@/lib/search";
 import { describeStart, viaLabel } from "@/lib/trip-format";
-import { buildTripHref } from "@/lib/trip-query";
+import { buildNavigateHref, buildTripHref } from "@/lib/trip-query";
 import { iconButton } from "@/lib/ui";
 
 // Every visit to this page runs a search, so it has its own limit too.
@@ -139,6 +139,7 @@ async function RoutesContent({ searchParams }: RoutesPageProps) {
             title={viaLabel(trip.journey.legs, (id) => stopNames.get(id))}
             highlighted={sort !== "best" && index === 0}
             detailHref={buildTripHref(origin, destination, trip.journey.id)}
+            startHref={buildNavigateHref(origin, destination, trip.journey.id)}
           />
         ))}
       </div>

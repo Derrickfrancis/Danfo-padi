@@ -12,7 +12,11 @@ import { buildRoutesHref, type RawParams } from "@/lib/routes-query";
 import { searchTrips } from "@/lib/search";
 import { buildTripMap } from "@/lib/trip-map";
 import { viaLabel } from "@/lib/trip-format";
-import { buildTripHref, parseTripQuery } from "@/lib/trip-query";
+import {
+  buildNavigateHref,
+  buildTripHref,
+  parseTripQuery,
+} from "@/lib/trip-query";
 import { iconButton } from "@/lib/ui";
 
 // Every visit to this page runs a search, so it has its own limit too.
@@ -101,6 +105,7 @@ async function TripContent({ searchParams }: TripPageProps) {
   const stopById = new Map(network.stops.map((stop) => [stop.id, stop]));
   const via = viaLabel(trip.journey.legs, (id) => stopById.get(id)?.name);
   const map = buildTripMap(trip, (id) => stopById.get(id), origin, destination);
+  const navigateHref = buildNavigateHref(origin, destination, tripId);
   const save = {
     href: buildTripHref(origin, destination, tripId),
     // Kept short enough that the saved list will always accept it.
@@ -125,7 +130,12 @@ async function TripContent({ searchParams }: TripPageProps) {
           <p className="text-[13px] text-muted">{via}</p>
         </div>
       </header>
-      <FareBreakdown trip={trip} save={save} map={map} />
+      <FareBreakdown
+        trip={trip}
+        save={save}
+        map={map}
+        navigateHref={navigateHref}
+      />
     </AppShell>
   );
 }

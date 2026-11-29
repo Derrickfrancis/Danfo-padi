@@ -17,6 +17,7 @@ type TripCardProps = {
   title: string; // for example "Via Mushin"
   highlighted: boolean; // outlined, like the top card on the Cheapest and Fastest tabs
   detailHref: string; // where "Fare breakdown" goes
+  startHref: string; // where "Start" goes
 };
 
 function Badge({ children }: { children: ReactNode }) {
@@ -33,6 +34,7 @@ export function TripCard({
   title,
   highlighted,
   detailHref,
+  startHref,
 }: TripCardProps) {
   const { summary } = trip;
   const rows = buildTripRows(trip);
@@ -85,7 +87,6 @@ export function TripCard({
         ))}
       </ul>
 
-      {/* "Start" is built in a later piece. It is switched off until then. */}
       <div className="mt-4 flex gap-3">
         <Link
           href={detailHref}
@@ -94,14 +95,13 @@ export function TripCard({
         >
           Fare breakdown
         </Link>
-        <button
-          type="button"
-          disabled
-          title="Coming soon"
-          className="min-h-11 flex-1 rounded-field bg-primary text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+        <Link
+          href={startHref}
+          prefetch={false}
+          className="flex min-h-11 flex-1 items-center justify-center rounded-field bg-primary text-sm font-bold text-white"
         >
           Start
-        </button>
+        </Link>
       </div>
     </article>
   );
