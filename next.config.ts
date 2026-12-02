@@ -111,6 +111,9 @@ const isDevelopment = process.env.NODE_ENV === "development";
 export const MAP_PAGES = ["/trip", "/navigate"];
 
 // Keep this rule the same as the one in src/lib/env.ts: only the exact word "google" counts.
+
+// Pages whose map is always OpenStreetMap, whichever service the trip maps use: the place picker on Home.
+export const OSM_ONLY_PAGES = ["/home"];
 const mapSetting: MapSetting =
   process.env.NEXT_PUBLIC_MAP_PROVIDER === "google" ? "google" : "osm";
 
@@ -128,6 +131,10 @@ const nextConfig: NextConfig = {
       ...MAP_PAGES.map((source) => ({
         source,
         headers: buildSecurityHeaders(isDevelopment, mapSetting),
+      })),
+      ...OSM_ONLY_PAGES.map((source) => ({
+        source,
+        headers: buildSecurityHeaders(isDevelopment, "osm"),
       })),
     ];
   },

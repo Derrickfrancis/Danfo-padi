@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { describeNoRoutes } from "@/lib/coverage";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -98,7 +99,7 @@ async function RoutesContent({ searchParams }: RoutesPageProps) {
     return (
       <Message
         title="No routes found yet"
-        text="We only know a few routes so far, and none of them connect these two places yet."
+        text={describeNoRoutes(network.stops, origin, destination)}
       />
     );
   }

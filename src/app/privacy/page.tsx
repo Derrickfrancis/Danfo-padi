@@ -67,9 +67,10 @@ export default function PrivacyPage() {
 
         <h2 className={heading}>The map</h2>
         <p className={paragraph}>
-          The map only loads when you tap Show map. Then your browser contacts
-          the map service, which receives your network address and the part of
-          the map you look at. At the moment that is{" "}
+          The &ldquo;pick on the map&rdquo; screen on the home page also loads
+          OpenStreetMap pictures when you open it. If you tap &ldquo;My
+          location&rdquo; there, your phone&rsquo;s position is used on your
+          phone only, to draw a circle on the map.
           <a
             href="https://wiki.osmfoundation.org/wiki/Privacy_Policy"
             target="_blank"

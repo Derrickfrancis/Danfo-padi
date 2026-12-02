@@ -3,8 +3,8 @@ import nextConfig, {
   buildContentSecurityPolicy,
   buildSecurityHeaders,
   MAP_PAGES,
+  OSM_ONLY_PAGES,
 } from "../../next.config";
-
 // Reads a policy back into its parts: { "script-src": ["'self'", "'unsafe-inline'"], ... }
 function directivesOf(policy: string): Record<string, string[]> {
   const result: Record<string, string[]> = {};
@@ -213,10 +213,12 @@ describe("the site settings", () => {
     // The test runs outside development with no map setting, so it should get the OpenStreetMap
     // headers on map pages and the production headers everywhere else.
     expect(MAP_PAGES).toEqual(["/trip", "/navigate"]);
+    expect(OSM_ONLY_PAGES).toEqual(["/home"]);
     expect(await nextConfig.headers?.()).toEqual([
       { source: "/:path*", headers: buildSecurityHeaders(false) },
       { source: "/trip", headers: buildSecurityHeaders(false, "osm") },
       { source: "/navigate", headers: buildSecurityHeaders(false, "osm") },
+      { source: "/home", headers: buildSecurityHeaders(false, "osm") },
     ]);
   });
 });
