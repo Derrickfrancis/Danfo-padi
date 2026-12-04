@@ -6,7 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { ChevronLeftIcon } from "@/components/Icons";
 import { Message } from "@/components/Message";
 import { NavigationGuide } from "@/components/NavigationGuide";
-import { RouteMap } from "@/components/RouteMap";
+
 import { getNetwork } from "@/lib/data";
 import { buildNavigationSteps } from "@/lib/navigation-steps";
 import { createRateLimiter, getClientKey } from "@/lib/rate-limit";
@@ -129,7 +129,7 @@ async function NavigateContent({ searchParams }: NavigatePageProps) {
           <p className="text-[13px] text-muted">{via}</p>
         </div>
       </header>
-      <NavigationGuide steps={steps} map={<RouteMap data={mapData} />} />
+      <NavigationGuide steps={steps} mapData={mapData} />
     </AppShell>
   );
 }

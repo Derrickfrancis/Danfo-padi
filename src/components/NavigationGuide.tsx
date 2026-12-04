@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useLocationTracking } from "@/hooks/useLocationTracking";
 import { describeDistance, hasReached, metersTo } from "@/lib/location-tracker";
 import {
@@ -9,7 +9,9 @@ import {
   previousStepIndex,
   type NavigationStep,
 } from "@/lib/navigation-steps";
+import type { TripMapData } from "@/lib/trip-map";
 import { primaryButton } from "@/lib/ui";
+import { RouteMap } from "./RouteMap";
 
 const secondaryButton =
   "flex min-h-[52px] flex-1 items-center justify-center rounded-field border border-line-mid bg-white text-base font-bold text-primary disabled:cursor-not-allowed disabled:opacity-50";
@@ -19,12 +21,13 @@ const smallButton =
 
 type NavigationGuideProps = {
   steps: NavigationStep[]; // always ends with the "you have arrived" step
-  map: ReactNode; // the map section, drawn by the page
+  mapData: TripMapData; // the line and dots for the map
 };
 
 // Shows one step of the trip at a time, with big text, Back and Next buttons, and the map below.
-// If the person chooses, it also follows their position and says how far the next stop is.
-export function NavigationGuide({ steps, map }: NavigationGuideProps) {
+// If the person chooses, it also follows their position, says how far the next stop is, and shows
+// them on the map with a dashed line to that stop.
+export function NavigationGuide({ steps, mapData }: NavigationGuideProps) {
   const [index, setIndex] = useState(0);
   const location = useLocationTracking();
 
@@ -157,9 +160,10 @@ export function NavigationGuide({ steps, map }: NavigationGuideProps) {
           {location.status === "off" && (
             <>
               <p className="mt-1 text-[13px] leading-normal text-muted">
-                Follow your location to see how far the next stop is. It stays
-                on this phone and is never sent to us. Keep this screen open,
-                because a web page cannot follow you in the background.
+                Follow your location to see how far the next stop is, and to see
+                yourself on the map. It stays on this phone and is never sent to
+                us. Keep this screen open, because a web page cannot follow you
+                in the background.
               </p>
               <button
                 type="button"
@@ -248,7 +252,12 @@ export function NavigationGuide({ steps, map }: NavigationGuideProps) {
         </section>
       )}
 
-      {map}
+      {/* While you are being followed, the map shows you and the way to the next stop. */}
+      <RouteMap
+        data={mapData}
+        you={location.status === "tracking" ? fix : null}
+        goingTo={arrived ? null : target}
+      />
     </div>
   );
 }

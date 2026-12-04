@@ -5,20 +5,32 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { publicEnv, type MapProvider } from "@/lib/env";
 import { loadGoogleMaps, onMapsAuthFailure } from "@/lib/google-maps-loader";
+import type { Fix } from "@/lib/location-tracker";
 import type { TripMapData } from "@/lib/trip-map";
 
 type Status = "idle" | "loading" | "ready" | "failed";
+type Target = { lat: number; lng: number };
+
+// What a drawn map lets the screen do afterwards: show where the person is and which way to go,
+// and take the map away again.
+type MapHandle = {
+  update: (you: Fix | null, goingTo: Target | null) => void;
+  dispose: () => void;
+};
 
 const PROVIDER_NAMES: Record<MapProvider, string> = {
   osm: "OpenStreetMap",
   google: "Google",
 };
 
+// The "how sure we are" circle is only drawn when it is small enough to be useful.
+const MAX_CIRCLE_METERS = 500;
+
 // Draws the trip on a Google map: a purple line, and a dot at every stop.
 async function drawGoogleRoute(
   element: HTMLElement,
   data: TripMapData,
-): Promise<void> {
+): Promise<MapHandle> {
   const {
     Map: GoogleMap,
     Polyline,
@@ -57,14 +69,23 @@ async function drawGoogleRoute(
     bounds.extend(stop);
   }
   map.fitBounds(bounds, 40);
+
+  return {
+    update: () => {
+      // The Google map does not show the person's position yet. That is added with the Google integration.
+    },
+    dispose: () => {
+      // Google's map has nothing to take down.
+    },
+  };
 }
 
 // Draws the same picture on an OpenStreetMap map, using the Leaflet library. Leaflet is only
-// fetched when the map is asked for. Returns a function that removes the map again.
+// fetched when the map is asked for. The handle it returns can also show where the person is.
 async function drawOpenStreetMapRoute(
   element: HTMLElement,
   data: TripMapData,
-): Promise<() => void> {
+): Promise<MapHandle> {
   const L = await import("leaflet");
 
   const map = L.map(element, {
@@ -93,52 +114,132 @@ async function drawOpenStreetMapRoute(
   }
   map.fitBounds(L.latLngBounds(points), { padding: [40, 40] });
 
-  return () => {
-    map.remove();
+  // Everything about the person lives on its own layer, so it can be cleared and redrawn on every update.
+  const youLayer = L.layerGroup().addTo(map);
+  let framedFor = ""; // which target the map was last zoomed to show
+
+  return {
+    update(you, goingTo) {
+      youLayer.clearLayers();
+      if (!you) {
+        framedFor = "";
+        return;
+      }
+
+      // How sure the phone is, as a pale circle, when that is small enough to mean something.
+      if (you.accuracy <= MAX_CIRCLE_METERS) {
+        L.circle([you.lat, you.lng], {
+          radius: you.accuracy,
+          color: "#2563EB",
+          weight: 1,
+          fillOpacity: 0.12,
+          interactive: false,
+        }).addTo(youLayer);
+      }
+
+      // A dashed line from the person to the next stop: the way to go.
+      if (goingTo) {
+        L.polyline(
+          [L.latLng(you.lat, you.lng), L.latLng(goingTo.lat, goingTo.lng)],
+          {
+            color: "#2563EB",
+            weight: 3,
+            opacity: 0.9,
+            dashArray: "6 8",
+            interactive: false,
+          },
+        ).addTo(youLayer);
+      }
+
+      // The person, as a blue dot.
+      L.circleMarker([you.lat, you.lng], {
+        radius: 7,
+        color: "#FFFFFF",
+        weight: 3,
+        fillColor: "#2563EB",
+        fillOpacity: 1,
+        interactive: false,
+      }).addTo(youLayer);
+
+      // Zoom to show the person and the next stop together, once for each new stop, so the map
+      // never fights the person's own panning on every position update.
+      const key = goingTo ? `${goingTo.lat},${goingTo.lng}` : "none";
+      if (framedFor !== key) {
+        framedFor = key;
+        const both = [
+          L.latLng(you.lat, you.lng),
+          ...(goingTo ? [L.latLng(goingTo.lat, goingTo.lng)] : []),
+        ];
+        map.fitBounds(L.latLngBounds(both), { padding: [50, 50], maxZoom: 17 });
+      }
+    },
+    dispose() {
+      map.remove();
+    },
   };
 }
 
-// Draws the trip with whichever map service is chosen. Returns a way to tidy up, if one is needed.
+// Draws the trip with whichever map service is chosen, and returns a handle to update or remove it.
 async function drawRoute(
   provider: MapProvider,
   apiKey: string | null,
   element: HTMLElement,
   data: TripMapData,
-): Promise<(() => void) | undefined> {
+): Promise<MapHandle | undefined> {
   if (provider === "google") {
     if (!apiKey) return undefined;
     await loadGoogleMaps(apiKey);
-    await drawGoogleRoute(element, data);
-    return undefined;
+    return drawGoogleRoute(element, data);
   }
   return drawOpenStreetMapRoute(element, data);
 }
 
+type RouteMapProps = {
+  data: TripMapData;
+  // Where the person is right now, if they chose to be followed, and the stop they are heading for.
+  you?: Fix | null;
+  goingTo?: Target | null;
+};
+
 // A map of one trip. Nothing is sent to the map service until the person asks to see the map.
-export function RouteMap({ data }: { data: TripMapData }) {
+export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
   const { mapProvider: provider, googleMapsApiKey: apiKey } = publicEnv;
   const available = provider === "osm" || apiKey !== null;
   const container = useRef<HTMLDivElement>(null);
+  const drawn = useRef<MapHandle | null>(null);
+  const latest = useRef<{ you: Fix | null; goingTo: Target | null }>({
+    you,
+    goingTo,
+  });
   const [requested, setRequested] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
+
+  // Tells the drawn map where the person is, every time that changes.
+  useEffect(() => {
+    latest.current = { you, goingTo };
+    drawn.current?.update(you, goingTo);
+  }, [you, goingTo]);
 
   useEffect(() => {
     const element = container.current;
     if (!requested || !available || !element) return undefined;
 
     let cancelled = false;
-    let tidyUp: (() => void) | undefined;
+    let handle: MapHandle | undefined;
     const stopListening = onMapsAuthFailure(() => {
       if (!cancelled) setStatus("failed");
     });
 
     drawRoute(provider, apiKey, element, data)
-      .then((dispose) => {
+      .then((created) => {
         if (cancelled) {
-          dispose?.();
+          created?.dispose();
           return;
         }
-        tidyUp = dispose;
+        handle = created;
+        drawn.current = created ?? null;
+        // The person may already have been found while the map was loading.
+        created?.update(latest.current.you, latest.current.goingTo);
         setStatus("ready");
       })
       .catch(() => {
@@ -148,7 +249,8 @@ export function RouteMap({ data }: { data: TripMapData }) {
     return () => {
       cancelled = true;
       stopListening();
-      tidyUp?.();
+      handle?.dispose();
+      drawn.current = null;
     };
   }, [requested, available, provider, apiKey, data]);
 
@@ -197,6 +299,11 @@ export function RouteMap({ data }: { data: TripMapData }) {
       {status === "failed" && (
         <p role="alert" className="mt-2 text-[13px] text-muted">
           The map could not load. The list below still shows the way.
+        </p>
+      )}
+      {status === "ready" && you && (
+        <p className="mt-2 text-[13px] text-muted">
+          The blue dot is you. The dashed line points to the next stop.
         </p>
       )}
 
