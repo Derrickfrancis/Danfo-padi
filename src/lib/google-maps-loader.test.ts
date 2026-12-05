@@ -10,7 +10,6 @@ import {
 type FakeScript = {
   src: string;
   async: boolean;
-  onload: (() => void) | null;
   onerror: (() => void) | null;
   removed: boolean;
   remove: () => void;
@@ -19,14 +18,16 @@ type FakeScript = {
 // A pretend page that records the scripts added to it, so nothing really loads.
 function installFakePage() {
   const added: FakeScript[] = [];
-  const fakeWindow: { gm_authFailure?: () => void } = {};
+  const fakeWindow: {
+    gm_authFailure?: () => void;
+    __danfoGoogleMapsReady?: () => void;
+  } = {};
   vi.stubGlobal("window", fakeWindow);
   vi.stubGlobal("document", {
     createElement: () => {
       const script: FakeScript = {
         src: "",
         async: false,
-        onload: null,
         onerror: null,
         removed: false,
         remove() {
@@ -58,6 +59,7 @@ describe("buildMapsScriptUrl", () => {
     expect(url.pathname).toBe("/maps/api/js");
     expect(url.searchParams.get("key")).toBe("AIza-test_key");
     expect(url.searchParams.get("loading")).toBe("async");
+    expect(url.searchParams.get("callback")).toBe("__danfoGoogleMapsReady");
     expect(url.searchParams.get("v")).toBe("quarterly");
     expect(url.searchParams.get("region")).toBe("NG");
   });
@@ -65,7 +67,7 @@ describe("buildMapsScriptUrl", () => {
   it("writes odd characters safely so they cannot change the address", () => {
     const url = new URL(buildMapsScriptUrl("a&callback=evil#x"));
     expect(url.searchParams.get("key")).toBe("a&callback=evil#x");
-    expect(url.searchParams.get("callback")).toBeNull();
+    expect(url.searchParams.get("callback")).toBe("__danfoGoogleMapsReady");
     expect(url.hash).toBe("");
   });
 });
@@ -83,10 +85,11 @@ describe("loadGoogleMaps", () => {
     ).toBe(true);
   });
 
-  it("finishes when Google's script has loaded", async () => {
-    const { added } = installFakePage();
+  it("finishes when Google's ready callback runs, not merely when the script loads", async () => {
+    const { added, fakeWindow } = installFakePage();
     const loaded = loadGoogleMaps("AIza-test_key");
-    added[0].onload?.();
+    expect(fakeWindow.__danfoGoogleMapsReady).toBeTypeOf("function");
+    fakeWindow.__danfoGoogleMapsReady?.();
     await loaded;
     // Asking again after it has loaded adds nothing and still succeeds.
     await loadGoogleMaps("AIza-test_key");
@@ -94,7 +97,7 @@ describe("loadGoogleMaps", () => {
   });
 
   it("fails clearly when the script cannot be fetched, cleans up, and lets a later try start again", async () => {
-    const { added } = installFakePage();
+    const { added, fakeWindow } = installFakePage();
     const attempt = loadGoogleMaps("AIza-test_key");
     added[0].onerror?.();
 
@@ -102,6 +105,7 @@ describe("loadGoogleMaps", () => {
     expect(error).toBeInstanceOf(MapsLoadError);
     expect((error as MapsLoadError).reason).toBe("network");
     expect(added[0].removed).toBe(true);
+    expect(fakeWindow.__danfoGoogleMapsReady).toBeUndefined();
 
     void loadGoogleMaps("AIza-test_key");
     expect(added).toHaveLength(2);

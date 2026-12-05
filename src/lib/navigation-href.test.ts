@@ -8,9 +8,9 @@ describe("buildNavigateHref", () => {
     const tripId = "seg_a>seg_b";
 
     const href = buildNavigateHref(origin, destination, tripId);
-    expect(href.startsWith("/navigate?")).toBe(true);
+    expect(href.startsWith("/navigation?")).toBe(true);
     expect(href).not.toContain(">");
-    expect(href.slice("/navigate?".length)).toBe(
+    expect(href.slice("/navigation?".length)).toBe(
       buildTripHref(origin, destination, tripId).slice("/trip?".length),
     );
   });

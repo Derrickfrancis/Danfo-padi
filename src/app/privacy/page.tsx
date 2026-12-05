@@ -55,6 +55,13 @@ export default function PrivacyPage() {
           saved. Following stops when you press Stop, when you finish the trip,
           or when you leave the screen.
         </p>
+        <p className={paragraph}>
+          If you choose &ldquo;Get directions in Google Maps&rdquo; from a
+          location-based search, the rounded starting point and selected
+          destination are sent to Google Maps to calculate directions. This
+          happens only when you open that link; Google&rsquo;s privacy policy
+          applies.
+        </p>
 
         <h2 className={heading}>What our servers see</h2>
         <p className={paragraph}>

@@ -18,6 +18,7 @@ import { PlaceField } from "@/components/PlaceField";
 import { useRecentPlaces } from "@/hooks/useRecentPlaces";
 import { LAGOS_BOUNDS } from "@/lib/api";
 import type { Point } from "@/lib/geo";
+import { buildGoogleMapsDirectionsUrl } from "@/lib/google-maps-directions";
 import type { PickerStop } from "@/lib/pin";
 import type { PlaceMatch } from "@/lib/places";
 import { rememberPlaces } from "@/lib/recent-places-store";
@@ -31,9 +32,13 @@ type LocateStatus =
   | "unsupported"
   | "outside";
 
-// A place the person has picked: a spot on the map to search from, and the suggestion it
-// came from (or nothing, when it is their own location or a spot they pinned on the map).
-type Chosen = { lat: number; lng: number; place: PlaceMatch | null };
+// A place the person has picked, including how they chose it.
+type Chosen = {
+  lat: number;
+  lng: number;
+  place: PlaceMatch | null;
+  source: "location" | "place" | "pin";
+};
 
 const HINTS: Record<LocateStatus, string> = {
   idle: "Tap the target icon to use your location",
@@ -51,7 +56,7 @@ const roundButton =
   "flex h-11 w-11 flex-none items-center justify-center rounded-pill border-0 bg-primary-light text-primary";
 
 function toChosen(place: PlaceMatch): Chosen {
-  return { lat: place.lat, lng: place.lng, place };
+  return { lat: place.lat, lng: place.lng, place, source: "place" };
 }
 
 function isInsideLagos(lat: number, lng: number): boolean {
@@ -95,7 +100,7 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
           return;
         }
         setFromText("My current location");
-        setFrom({ lat, lng, place: null });
+        setFrom({ lat, lng, place: null, source: "location" });
         setStatus("found");
       },
       () => setStatus("denied"),
@@ -130,11 +135,21 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
   function confirmPin(point: Point) {
     if (picking === "from") {
       setFromText("Pinned on the map");
-      setFrom({ lat: point.lat, lng: point.lng, place: null });
+      setFrom({
+        lat: point.lat,
+        lng: point.lng,
+        place: null,
+        source: "pin",
+      });
       setStatus("idle");
     } else if (picking === "to") {
       setToText("Pinned on the map");
-      setTo({ lat: point.lat, lng: point.lng, place: null });
+      setTo({
+        lat: point.lat,
+        lng: point.lng,
+        place: null,
+        source: "pin",
+      });
     }
     setPicking(null);
   }
@@ -249,6 +264,17 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
         >
           Find routes
         </button>
+
+        {from?.source === "location" && to && (
+          <a
+            href={buildGoogleMapsDirectionsUrl(from, to)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-11 w-full items-center justify-center rounded-field border border-line-mid bg-white text-sm font-bold text-primary"
+          >
+            Get directions in Google Maps
+          </a>
+        )}
 
         <div className="flex gap-3">
           <Link

@@ -55,6 +55,6 @@ export function buildNavigateHref(
 ): string {
   return buildTripHref(origin, destination, tripId).replace(
     "/trip?",
-    "/navigate?",
+    "/navigation?",
   );
 }

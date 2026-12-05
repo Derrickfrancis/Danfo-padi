@@ -4,6 +4,7 @@ declare global {
   interface Window {
     // Google calls this by name if it rejects our key.
     gm_authFailure?: () => void;
+    __danfoGoogleMapsReady?: () => void;
   }
 }
 
@@ -21,6 +22,7 @@ export function buildMapsScriptUrl(apiKey: string): string {
     key: apiKey,
     v: "quarterly",
     loading: "async",
+    callback: "__danfoGoogleMapsReady",
     language: "en",
     region: "NG",
   });
@@ -43,19 +45,29 @@ export function loadGoogleMaps(apiKey: string): Promise<void> {
   if (loading) return loading;
 
   loading = new Promise<void>((resolve, reject) => {
+    const script = document.createElement("script");
+    let settled = false;
+    const fail = () => {
+      if (settled) return;
+      settled = true;
+      script.remove();
+      delete window.__danfoGoogleMapsReady;
+      loading = null; // so a later try can start again
+      reject(new MapsLoadError("network"));
+    };
+
     window.gm_authFailure = () => {
       for (const listener of authFailureListeners) listener();
     };
 
-    const script = document.createElement("script");
     script.src = buildMapsScriptUrl(apiKey);
     script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => {
-      script.remove();
-      loading = null; // so a later try can start again
-      reject(new MapsLoadError("network"));
+    window.__danfoGoogleMapsReady = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
     };
+    script.onerror = fail;
     document.head.appendChild(script);
   });
 

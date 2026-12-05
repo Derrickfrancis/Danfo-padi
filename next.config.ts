@@ -108,7 +108,7 @@ export function buildSecurityHeaders(
 const isDevelopment = process.env.NODE_ENV === "development";
 
 // The pages that show a map.
-export const MAP_PAGES = ["/trip", "/navigate"];
+export const MAP_PAGES = ["/trip", "/navigation"];
 
 // Keep this rule the same as the one in src/lib/env.ts: only the exact word "google" counts.
 
