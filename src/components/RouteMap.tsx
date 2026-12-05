@@ -4,11 +4,32 @@ import "leaflet/dist/leaflet.css";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { publicEnv, type MapProvider } from "@/lib/env";
-import { loadGoogleMaps, onMapsAuthFailure } from "@/lib/google-maps-loader";
+import {
+  loadGoogleMaps,
+  MapsLoadError,
+  onMapsAuthFailure,
+} from "@/lib/google-maps-loader";
 import type { Fix } from "@/lib/location-tracker";
 import type { TripMapData } from "@/lib/trip-map";
 
 type Status = "idle" | "loading" | "ready" | "failed";
+
+// Why a map failed, in words a visitor can use. The exact technical reason goes to the browser's console.
+type Failure = "key" | "network" | "other";
+
+const FAILURE_MESSAGES: Record<Failure, string> = {
+  key: "The map service did not accept our key, so the map cannot load. The list below still shows the way.",
+  network:
+    "We could not reach the map service. Check your connection and try again. The list below still shows the way.",
+  other: "The map could not load. The list below still shows the way.",
+};
+
+// A short description of an error for the console. It is only the error's own name and message.
+function describeError(error: unknown): string {
+  return error instanceof Error
+    ? `${error.name}: ${error.message}`
+    : "unknown error";
+}
 type Target = { lat: number; lng: number };
 
 // What a drawn map lets the screen do afterwards: show where the person is and which way to go,
@@ -31,14 +52,7 @@ async function drawGoogleRoute(
   element: HTMLElement,
   data: TripMapData,
 ): Promise<MapHandle> {
-  const {
-    Map: GoogleMap,
-    Polyline,
-    Circle,
-  } = await google.maps.importLibrary("maps");
-  const { LatLngBounds } = await google.maps.importLibrary("core");
-
-  const map = new GoogleMap(element, {
+  const map = new google.maps.Map(element, {
     center: data.path[0],
     zoom: 14,
     disableDefaultUI: true, // switch off every button, then bring back only the zoom control
@@ -47,7 +61,7 @@ async function drawGoogleRoute(
     clickableIcons: false, // no pop-ups for shops and landmarks
   });
 
-  new Polyline({
+  new google.maps.Polyline({
     map,
     path: data.path,
     strokeColor: "#5B2BD6",
@@ -55,9 +69,9 @@ async function drawGoogleRoute(
     strokeWeight: 5,
   });
 
-  const bounds = new LatLngBounds();
+  const bounds = new google.maps.LatLngBounds();
   for (const stop of data.stops) {
-    new Circle({
+    new google.maps.Circle({
       map,
       center: stop,
       radius: 35,
@@ -213,6 +227,7 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
   });
   const [requested, setRequested] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
+  const [failure, setFailure] = useState<Failure>("other");
 
   // Tells the drawn map where the person is, every time that changes.
   useEffect(() => {
@@ -227,7 +242,9 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
     let cancelled = false;
     let handle: MapHandle | undefined;
     const stopListening = onMapsAuthFailure(() => {
-      if (!cancelled) setStatus("failed");
+      if (cancelled) return;
+      setFailure("key");
+      setStatus("failed");
     });
 
     drawRoute(provider, apiKey, element, data)
@@ -242,8 +259,11 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
         created?.update(latest.current.you, latest.current.goingTo);
         setStatus("ready");
       })
-      .catch(() => {
-        if (!cancelled) setStatus("failed");
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        console.error("The map could not load.", describeError(error));
+        setFailure(error instanceof MapsLoadError ? "network" : "other");
+        setStatus("failed");
       });
 
     return () => {
@@ -297,9 +317,24 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
         </p>
       )}
       {status === "failed" && (
-        <p role="alert" className="mt-2 text-[13px] text-muted">
-          The map could not load. The list below still shows the way.
-        </p>
+        <>
+          <p
+            role="alert"
+            className="mt-2 text-[13px] leading-normal text-muted"
+          >
+            {FAILURE_MESSAGES[failure]}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setRequested(false);
+              setStatus("idle");
+            }}
+            className="mt-2 flex min-h-11 w-full items-center justify-center rounded-field bg-primary-light text-sm font-bold text-primary"
+          >
+            Try again
+          </button>
+        </>
       )}
       {status === "ready" && you && (
         <p className="mt-2 text-[13px] text-muted">
