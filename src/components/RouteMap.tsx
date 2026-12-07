@@ -10,6 +10,7 @@ import {
   onMapsAuthFailure,
 } from "@/lib/google-maps-loader";
 import type { Fix } from "@/lib/location-tracker";
+import { pixelsToMeters } from "@/lib/map-scale";
 import type { TripMapData } from "@/lib/trip-map";
 
 type Status = "idle" | "loading" | "ready" | "failed";
@@ -30,6 +31,7 @@ function describeError(error: unknown): string {
     ? `${error.name}: ${error.message}`
     : "unknown error";
 }
+
 type Target = { lat: number; lng: number };
 
 // What a drawn map lets the screen do afterwards: show where the person is and which way to go,
@@ -47,12 +49,22 @@ const PROVIDER_NAMES: Record<MapProvider, string> = {
 // The "how sure we are" circle is only drawn when it is small enough to be useful.
 const MAX_CIRCLE_METERS = 500;
 
+// How big the blue dot is on the screen, in pixels, on the Google map.
+const YOU_DOT_PIXELS = 8;
+
 // Draws the trip on a Google map: a purple line, and a dot at every stop.
 async function drawGoogleRoute(
   element: HTMLElement,
   data: TripMapData,
 ): Promise<MapHandle> {
-  const map = new google.maps.Map(element, {
+  const {
+    Map: GoogleMap,
+    Polyline,
+    Circle,
+  } = await google.maps.importLibrary("maps");
+  const { LatLngBounds } = await google.maps.importLibrary("core");
+
+  const map = new GoogleMap(element, {
     center: data.path[0],
     zoom: 14,
     disableDefaultUI: true, // switch off every button, then bring back only the zoom control
@@ -61,7 +73,7 @@ async function drawGoogleRoute(
     clickableIcons: false, // no pop-ups for shops and landmarks
   });
 
-  new google.maps.Polyline({
+  new Polyline({
     map,
     path: data.path,
     strokeColor: "#5B2BD6",
@@ -69,9 +81,9 @@ async function drawGoogleRoute(
     strokeWeight: 5,
   });
 
-  const bounds = new google.maps.LatLngBounds();
+  const bounds = new LatLngBounds();
   for (const stop of data.stops) {
-    new google.maps.Circle({
+    new Circle({
       map,
       center: stop,
       radius: 35,
@@ -84,12 +96,112 @@ async function drawGoogleRoute(
   }
   map.fitBounds(bounds, 40);
 
+  // Everything about the person is kept together, so it can be cleared and redrawn on every update.
+  const youShapes: (google.maps.Circle | google.maps.Polyline)[] = [];
+  let youDot: google.maps.Circle | null = null;
+  let youLat = 0;
+  let framedFor = ""; // which target the map was last zoomed to show
+
+  // The blue dot is a circle measured in metres, so it is resized when the zoom changes to stay the same size on the screen.
+  const resizeDot = () =>
+    youDot?.setRadius(
+      pixelsToMeters(YOU_DOT_PIXELS, map.getZoom() ?? 14, youLat),
+    );
+  const zoomListener = map.addListener("zoom_changed", resizeDot);
+
+  function clearYou() {
+    for (const shape of youShapes) shape.setMap(null);
+    youShapes.length = 0;
+    youDot = null;
+  }
+
   return {
-    update: () => {
-      // The Google map does not show the person's position yet. That is added with the Google integration.
+    update(you, goingTo) {
+      clearYou();
+      if (!you) {
+        framedFor = "";
+        return;
+      }
+      youLat = you.lat;
+
+      // How sure the phone is, as a pale circle, when that is small enough to mean something.
+      if (you.accuracy <= MAX_CIRCLE_METERS) {
+        youShapes.push(
+          new Circle({
+            map,
+            center: you,
+            radius: you.accuracy,
+            strokeColor: "#2563EB",
+            strokeOpacity: 0.6,
+            strokeWeight: 1,
+            fillColor: "#2563EB",
+            fillOpacity: 0.12,
+            clickable: false,
+          }),
+        );
+      }
+
+      // A dashed line from the person to the next stop: the way to go. Google draws dashes by
+      // repeating a small mark along an invisible line.
+      if (goingTo) {
+        youShapes.push(
+          new Polyline({
+            map,
+            path: [{ lat: you.lat, lng: you.lng }, goingTo],
+            strokeOpacity: 0,
+            clickable: false,
+            icons: [
+              {
+                icon: {
+                  path: "M 0,-1 0,1",
+                  strokeOpacity: 1,
+                  strokeColor: "#2563EB",
+                  scale: 3,
+                },
+                offset: "0",
+                repeat: "14px",
+              },
+            ],
+          }),
+        );
+      }
+
+      // The person, as a blue dot.
+      youDot = new Circle({
+        map,
+        center: you,
+        radius: pixelsToMeters(YOU_DOT_PIXELS, map.getZoom() ?? 14, you.lat),
+        strokeColor: "#FFFFFF",
+        strokeWeight: 3,
+        fillColor: "#2563EB",
+        fillOpacity: 1,
+        clickable: false,
+        zIndex: 10,
+      });
+      youShapes.push(youDot);
+
+      // Zoom to show the person and the next stop together, once for each new stop, so the map
+      // never fights the person's own panning on every position update.
+      const key = goingTo ? `${goingTo.lat},${goingTo.lng}` : "none";
+      if (framedFor !== key) {
+        framedFor = key;
+        if (goingTo) {
+          const both = new LatLngBounds();
+          both.extend({ lat: you.lat, lng: you.lng });
+          both.extend(goingTo);
+          map.fitBounds(both, 50);
+          // Two points close together would zoom in far too much, so step back to street level.
+          google.maps.event.addListenerOnce(map, "idle", () => {
+            if ((map.getZoom() ?? 0) > 17) map.setZoom(17);
+          });
+        } else {
+          map.setCenter({ lat: you.lat, lng: you.lng });
+        }
+      }
     },
-    dispose: () => {
-      // Google's map has nothing to take down.
+    dispose() {
+      zoomListener.remove();
+      clearYou();
     },
   };
 }

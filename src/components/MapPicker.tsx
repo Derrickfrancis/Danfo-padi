@@ -1,8 +1,7 @@
 "use client";
 
-import "leaflet/dist/leaflet.css";
-import type { Circle, LayerGroup, Map as LeafletMap } from "leaflet";
 import { useEffect, useRef, useState } from "react";
+import { publicEnv } from "@/lib/env";
 import type { Point } from "@/lib/geo";
 import { readFix } from "@/lib/location-tracker";
 import {
@@ -13,6 +12,7 @@ import {
 } from "@/lib/pin";
 import { primaryButton } from "@/lib/ui";
 import { PinIcon } from "./Icons";
+import { createPickerEngine, type PickerEngine } from "./pickerEngines";
 
 type FindStatus =
   | "idle"
@@ -35,6 +35,7 @@ const secondaryButton =
 
 // A full-screen map for choosing a spot. A pin stays in the middle of the screen and the person
 // moves the map underneath it. Nothing is sent to the map service until the screen is opened.
+// The same screen works with whichever map service the app is set to use.
 export function MapPicker({
   title,
   stops,
@@ -42,11 +43,10 @@ export function MapPicker({
   onConfirm,
   onCancel,
 }: MapPickerProps) {
+  const { mapProvider: provider, googleMapsApiKey: apiKey } = publicEnv;
   const container = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const mapRef = useRef<LeafletMap | null>(null);
-  const youRef = useRef<LayerGroup | null>(null);
-  const leafletRef = useRef<typeof import("leaflet") | null>(null);
+  const engine = useRef<PickerEngine | null>(null);
 
   // Where the map opens. Decided once, when the screen opens.
   const [start] = useState(() => roundPin(initial ?? centerOfStops(stops)));
@@ -68,65 +68,50 @@ export function MapPicker({
     return () => window.removeEventListener("keydown", onKey);
   }, [onCancel]);
 
-  // Draws the map. Leaflet is only fetched now, when the screen opens.
+  // Draws the map. The map service's code is only fetched now, when the screen opens.
   useEffect(() => {
     const element = container.current;
     if (!element) return undefined;
 
     let cancelled = false;
-    let removeMap: (() => void) | undefined;
+    let made: PickerEngine | undefined;
 
-    import("leaflet")
-      .then((L) => {
-        if (cancelled) return;
-        const map = L.map(element, { zoomControl: true }).setView(
-          [start.lat, start.lng],
-          startZoom,
-        );
-
-        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          // OpenStreetMap requires this credit to be visible on the map.
-          attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
-        }).addTo(map);
-
-        // Every stop we know, so the person can see where we cover.
-        for (const stop of stops) {
-          L.circleMarker([stop.lat, stop.lng], {
-            radius: 6,
-            color: "#5B2BD6",
-            weight: 2,
-            fillColor: "#5B2BD6",
-            fillOpacity: 0.85,
-            interactive: false,
-          }).addTo(map);
+    createPickerEngine(provider, apiKey, {
+      element,
+      start,
+      zoom: startZoom,
+      stops,
+      onMove: setCenter,
+    })
+      .then((created) => {
+        if (cancelled) {
+          created?.dispose();
+          return;
         }
-
-        map.on("moveend", () => {
-          const middle = map.getCenter();
-          setCenter(roundPin({ lat: middle.lat, lng: middle.lng }));
-        });
-
-        leafletRef.current = L;
-        mapRef.current = map;
-        youRef.current = L.layerGroup().addTo(map);
-
-        removeMap = () => {
-          map.remove();
-          mapRef.current = null;
-          youRef.current = null;
-        };
+        if (!created) {
+          setMapFailed(true);
+          return;
+        }
+        made = created;
+        engine.current = created;
       })
-      .catch(() => {
-        if (!cancelled) setMapFailed(true);
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        console.error(
+          "The map picker could not load.",
+          error instanceof Error
+            ? `${error.name}: ${error.message}`
+            : "unknown error",
+        );
+        setMapFailed(true);
       });
 
     return () => {
       cancelled = true;
-      removeMap?.();
+      made?.dispose();
+      engine.current = null;
     };
-  }, [start, startZoom, stops]);
+  }, [provider, apiKey, start, startZoom, stops]);
 
   // Shows where the phone thinks it is, with a circle for how unsure that is. The person then moves
   // the map until the pin is on their real spot. This only runs when the button is tapped.
@@ -139,33 +124,11 @@ export function MapPicker({
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const fix = readFix(position);
-        const L = leafletRef.current;
-        const map = mapRef.current;
-        const layer = youRef.current;
         if (!fix) {
           setFind({ status: "outside", accuracy: null });
           return;
         }
-        if (L && map && layer) {
-          layer.clearLayers();
-          const circle: Circle = L.circle([fix.lat, fix.lng], {
-            radius: fix.accuracy,
-            color: "#2563EB",
-            weight: 1,
-            fillOpacity: 0.12,
-            interactive: false,
-          }).addTo(layer);
-          L.circleMarker([fix.lat, fix.lng], {
-            radius: 6,
-            color: "#FFFFFF",
-            weight: 2,
-            fillColor: "#2563EB",
-            fillOpacity: 1,
-            interactive: false,
-          }).addTo(layer);
-          // Zoom so the whole circle is visible, but never closer than street level.
-          map.fitBounds(circle.getBounds(), { maxZoom: 17 });
-        }
+        engine.current?.showDevice(fix);
         setFind({ status: "found", accuracy: fix.accuracy });
       },
       (error) =>

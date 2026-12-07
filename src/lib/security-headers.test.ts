@@ -3,7 +3,6 @@ import nextConfig, {
   buildContentSecurityPolicy,
   buildSecurityHeaders,
   MAP_PAGES,
-  OSM_ONLY_PAGES,
 } from "../../next.config";
 // Reads a policy back into its parts: { "script-src": ["'self'", "'unsafe-inline'"], ... }
 function directivesOf(policy: string): Record<string, string[]> {
@@ -210,15 +209,13 @@ describe("the policy for map pages in general", () => {
 describe("the site settings", () => {
   it("apply the strict headers to every page, the map headers to map pages, and hide the framework name", async () => {
     expect(nextConfig.poweredByHeader).toBe(false);
-    // The test runs outside development with no map setting, so it should get the OpenStreetMap
-    // headers on map pages and the production headers everywhere else.
-    expect(MAP_PAGES).toEqual(["/trip", "/navigation"]);
-    expect(OSM_ONLY_PAGES).toEqual(["/home"]);
+    // Trip, navigation, and home maps use Google; all other pages keep the strict policy.
+    expect(MAP_PAGES).toEqual(["/trip", "/navigation", "/home"]);
     expect(await nextConfig.headers?.()).toEqual([
       { source: "/:path*", headers: buildSecurityHeaders(false) },
-      { source: "/trip", headers: buildSecurityHeaders(false, "osm") },
-      { source: "/navigation", headers: buildSecurityHeaders(false, "osm") },
-      { source: "/home", headers: buildSecurityHeaders(false, "osm") },
+      { source: "/trip", headers: buildSecurityHeaders(false, "google") },
+      { source: "/navigation", headers: buildSecurityHeaders(false, "google") },
+      { source: "/home", headers: buildSecurityHeaders(false, "google") },
     ]);
   });
 });

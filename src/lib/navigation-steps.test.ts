@@ -140,6 +140,30 @@ describe("buildNavigationSteps", () => {
       lng: 3.379,
     });
   });
+
+  it("does not repeat an identical direction to the same physical stop", () => {
+    const [firstLeg, ...remainingLegs] = viaMushin.journey.legs;
+    const tripWithRepeatedLeg = {
+      ...viaMushin,
+      journey: {
+        ...viaMushin.journey,
+        legs: [firstLeg, firstLeg, ...remainingLegs],
+      },
+    };
+
+    const steps = buildNavigationSteps(
+      tripWithRepeatedLeg,
+      stopById,
+      hospital,
+    );
+
+    expect(steps.map((step) => step.title)).toEqual([
+      "Keke to Mushin",
+      "Bus to Onipan",
+      "Walk to National Orthopaedic Hospital",
+      "You have arrived",
+    ]);
+  });
 });
 
 describe("moving through the steps", () => {

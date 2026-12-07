@@ -84,4 +84,26 @@ describe("buildTripMap", () => {
       }
     }
   });
+
+  it("does not repeat a stop when different stop IDs share coordinates", () => {
+    const trip = tripEndingWith(
+      searchTrips(network, ishaga, hospital),
+      "seg_walk_onipan_hospital",
+    );
+    const stopByIdWithDuplicateCoordinates = (id: string) =>
+      id === "stop_onipan" ? stopById("stop_mushin") : stopById(id);
+
+    const map = buildTripMap(
+      trip,
+      stopByIdWithDuplicateCoordinates,
+      ishaga,
+      hospital,
+    );
+
+    expect(map.stops.map((stop) => stop.label)).toEqual([
+      "Ishaga bus stop",
+      "Mushin",
+      "National Orthopaedic Hospital",
+    ]);
+  });
 });

@@ -1,5 +1,5 @@
 import type { Stop } from "./domain";
-import type { Point } from "./geo";
+import { distanceMeters, type Point } from "./geo";
 import type { TripOption } from "./search";
 
 export type MapPoint = { lat: number; lng: number };
@@ -11,14 +11,11 @@ export type TripMapData = {
   stops: MapStop[]; // the dots, in order, with a name for each
 };
 
-// About two metres. Points closer than this are the same place.
-const SAME_SPOT_DEGREES = 0.00002;
+// Stops within eight metres are the same map point, even when their coordinates differ slightly.
+const SAME_SPOT_METERS = 8;
 
 function sameSpot(a: MapPoint, b: MapPoint): boolean {
-  return (
-    Math.abs(a.lat - b.lat) < SAME_SPOT_DEGREES &&
-    Math.abs(a.lng - b.lng) < SAME_SPOT_DEGREES
-  );
+  return distanceMeters(a, b) <= SAME_SPOT_METERS;
 }
 
 // Works out what to draw for one trip: from where the person starts, through each stop
@@ -33,14 +30,16 @@ export function buildTripMap(
     { lat: origin.lat, lng: origin.lng, label: "Your start" },
   ];
 
-  // Adds a place, or, if it is the very same spot as the last one, names that one instead.
+  // Keep the route ordered, but only include one marker for each physical stop.
   function add(point: MapPoint, label: string): void {
-    const last = stops[stops.length - 1];
-    if (last && sameSpot(last, point)) {
-      stops[stops.length - 1] = { lat: last.lat, lng: last.lng, label };
-    } else {
-      stops.push({ lat: point.lat, lng: point.lng, label });
+    const existing = stops.find((stop) => sameSpot(stop, point));
+    if (existing) {
+      if (existing === stops[stops.length - 1]) {
+        existing.label = label;
+      }
+      return;
     }
+    stops.push({ lat: point.lat, lng: point.lng, label });
   }
 
   const stopIds = [
@@ -52,9 +51,8 @@ export function buildTripMap(
     if (stop) add(stop, stop.name);
   }
 
-  // The destination only gets its own dot if it is somewhere new.
-  const last = stops[stops.length - 1];
-  if (!sameSpot(last, destination)) {
+  // The destination only gets its own dot if it is not already represented by a stop.
+  if (!stops.some((stop) => sameSpot(stop, destination))) {
     stops.push({
       lat: destination.lat,
       lng: destination.lng,
