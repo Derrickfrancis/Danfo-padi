@@ -60,7 +60,8 @@ export default function PrivacyPage() {
           location-based search, the rounded starting point and selected
           destination are sent to Google Maps to calculate directions. This
           happens only when you open that link; Google&rsquo;s privacy policy
-          applies.
+          applies. When the app is using Google and you tap the target icon,
+          your position is also sent to Google to look up your street address.
         </p>
 
         <h2 className={heading}>What our servers see</h2>
@@ -74,10 +75,9 @@ export default function PrivacyPage() {
 
         <h2 className={heading}>The map</h2>
         <p className={paragraph}>
-          The &ldquo;pick on the map&rdquo; screen on the home page also loads
-          map pictures from the map service when you open it. If you tap
-          &ldquo;My location&rdquo; there, your phone&rsquo;s position is used
-          on your phone only, to draw a circle on the map.
+          Map screens load map pictures from Google when you open them. If
+          Google cannot load, the map uses OpenStreetMap instead. Each provider
+          has its own privacy policy:{" "}
           <a
             href="https://wiki.osmfoundation.org/wiki/Privacy_Policy"
             target="_blank"
@@ -86,7 +86,7 @@ export default function PrivacyPage() {
           >
             OpenStreetMap
           </a>
-          . We may switch to{" "}
+          {" and "}
           <a
             href="https://policies.google.com/privacy"
             target="_blank"
@@ -95,7 +95,17 @@ export default function PrivacyPage() {
           >
             Google Maps
           </a>
-          , which has its own privacy policy.
+          . If you tap &ldquo;My location&rdquo; in the picker, your
+          phone&rsquo;s position is used on your phone only to draw a circle on
+          the map.
+        </p>
+
+        <h2 className={heading}>Searching for addresses</h2>
+        <p className={paragraph}>
+          When the app is using Google, the text you type into the two place
+          boxes (three or more letters) is sent to Google to suggest addresses,
+          and choosing a suggestion asks Google for its exact position. We do
+          not keep what you type.
         </p>
 
         <h2 className={heading}>About the fares</h2>

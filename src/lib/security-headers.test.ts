@@ -72,7 +72,12 @@ describe("the other security headers", () => {
 
   it("gives each header one clean line, and none twice", () => {
     for (const isDevelopment of [false, true]) {
-      for (const maps of ["none", "osm", "google"] as const) {
+      for (const maps of [
+        "none",
+        "osm",
+        "google",
+        "googleWithOsmFallback",
+      ] as const) {
         const headers = buildSecurityHeaders(isDevelopment, maps);
         const keys = headers.map((header) => header.key);
         expect(new Set(keys).size).toBe(keys.length);
@@ -111,6 +116,7 @@ describe("the policy for pages that show a Google map", () => {
       "https://khms3.googleapis.com",
       "https://fonts.googleapis.com",
       "https://fonts.gstatic.com",
+      "https://places.googleapis.com",
     ]);
     const ours = new Set([
       "'self'",
@@ -171,6 +177,24 @@ describe("the policy for pages that show an OpenStreetMap map", () => {
     expect(withOsm["img-src"]).toContain("https://tile.openstreetmap.org");
   });
 
+  describe("the policy for Google maps with the home-page OSM fallback", () => {
+    const withFallback = directivesOf(
+      buildContentSecurityPolicy(false, "googleWithOsmFallback"),
+    );
+    const google = directivesOf(buildContentSecurityPolicy(false, "google"));
+
+    it("adds only the OpenStreetMap tile host to image sources", () => {
+      expect(withFallback["img-src"]).toEqual([
+        ...google["img-src"],
+        "https://tile.openstreetmap.org",
+      ]);
+      for (const name of Object.keys(google)) {
+        if (name === "img-src") continue;
+        expect(withFallback[name]).toEqual(google[name]);
+      }
+    });
+  });
+
   it("changes nothing except where pictures may come from", () => {
     for (const name of Object.keys(plain)) {
       if (name === "img-src") continue;
@@ -202,6 +226,9 @@ describe("the policy for map pages in general", () => {
       expect(buildContentSecurityPolicy(isDevelopment, "google")).not.toMatch(
         /openstreetmap/,
       );
+      expect(
+        buildContentSecurityPolicy(isDevelopment, "googleWithOsmFallback"),
+      ).toContain("https://tile.openstreetmap.org");
     }
   });
 });
@@ -213,9 +240,10 @@ describe("the site settings", () => {
     expect(MAP_PAGES).toEqual(["/trip", "/navigation", "/home"]);
     expect(await nextConfig.headers?.()).toEqual([
       { source: "/:path*", headers: buildSecurityHeaders(false) },
-      { source: "/trip", headers: buildSecurityHeaders(false, "google") },
-      { source: "/navigation", headers: buildSecurityHeaders(false, "google") },
-      { source: "/home", headers: buildSecurityHeaders(false, "google") },
+      ...MAP_PAGES.map((source) => ({
+        source,
+        headers: buildSecurityHeaders(false, "googleWithOsmFallback"),
+      })),
     ]);
   });
 });

@@ -1,14 +1,22 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useAddressSearch } from "@/hooks/useAddressSearch";
+import { useAddressSuggestions } from "@/hooks/useAddressSuggestions";
 import {
   MIN_QUERY_CHARS,
   usePlaceSuggestions,
 } from "@/hooks/usePlaceSuggestions";
+import type { AddressSuggestion, ResolvedAddress } from "@/lib/address-search";
 import type { PlaceMatch } from "@/lib/places";
 import type { FetchPlacesFailure } from "@/lib/places-client";
+import {
+  buildOptions,
+  stepActive,
+  type SuggestionOption,
+} from "@/lib/suggestion-options";
 
-// What to tell the person when suggestions cannot be loaded.
+// What to say when our stop lookup fails. "aborted" means a newer search replaced it: say nothing.
 const FAILURE_MESSAGES: Record<FetchPlacesFailure, string> = {
   aborted: "",
   network: "No connection. Check your data and try again.",
@@ -19,14 +27,15 @@ const FAILURE_MESSAGES: Record<FetchPlacesFailure, string> = {
 };
 
 type PlaceFieldProps = {
-  label: string; // the name screen readers announce
+  label: string; // for example "Where you Dey"
   placeholder: string;
   icon: ReactNode;
-  text: string; // what is typed in the box
-  isChosen: boolean; // true once a suggestion has been picked
+  text: string;
+  isChosen: boolean; // true once a place has been picked, so we stop suggesting
   onTextChange: (text: string) => void;
-  onPick: (place: PlaceMatch) => void;
-  trailing?: ReactNode; // for example the "use my location" button
+  onPick: (place: PlaceMatch) => void; // a stop from our own list
+  onPickAddress: (address: ResolvedAddress) => void; // an address, with its exact spot
+  trailing?: ReactNode; // for example the buttons at the end of the row
 };
 
 const rowClass =
@@ -34,7 +43,9 @@ const rowClass =
 const inputClass =
   "h-12 w-full min-w-0 flex-1 border-0 bg-transparent text-[15px] font-semibold text-ink outline-none placeholder:font-semibold placeholder:text-muted";
 
-// A text box that suggests places as you type. Works with mouse, touch and keyboard.
+// A text box that suggests places as you type: our own stops first, then, when address search is
+// switched on, real addresses and landmarks. It follows the standard "combobox" pattern, so a
+// keyboard and a screen reader work with it.
 export function PlaceField({
   label,
   placeholder,
@@ -43,26 +54,59 @@ export function PlaceField({
   isChosen,
   onTextChange,
   onPick,
+  onPickAddress,
   trailing,
 }: PlaceFieldProps) {
   const listId = useId();
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1); // which suggestion the arrow keys are on
+  const [active, setActive] = useState(-1);
+  const [resolving, setResolving] = useState(false);
+  const [addressProblem, setAddressProblem] = useState(false);
 
-  // Once a place is picked we stop asking for suggestions.
+  const addressApi = useAddressSearch();
   const { places, loading, failure } = usePlaceSuggestions(
     isChosen ? "" : text,
+  );
+  // Addresses are only searched for while the list is open, so nothing is sent while the box is idle.
+  const addresses = useAddressSuggestions(
+    open && !isChosen ? text : "",
+    addressApi,
   );
 
   const wanted = !isChosen && text.trim().length >= MIN_QUERY_CHARS;
   const showList = open && wanted;
-  // The list can change under the arrow keys, so only use the position if it still exists.
-  const activeIndex = active >= 0 && active < places.length ? active : -1;
+  const options = buildOptions(places, addresses.suggestions);
+  // Keep the highlighted line valid even if the list got shorter since the last key press.
+  const activeIndex = active >= 0 && active < options.length ? active : -1;
 
-  function pick(place: PlaceMatch) {
-    onPick(place);
+  function close() {
     setOpen(false);
     setActive(-1);
+  }
+
+  async function pickAddress(suggestion: AddressSuggestion) {
+    if (!addressApi) return;
+    close();
+    setResolving(true);
+    setAddressProblem(false);
+    try {
+      const resolved = await addressApi.resolve(suggestion.id);
+      if (resolved) onPickAddress(resolved);
+      else setAddressProblem(true);
+    } catch {
+      setAddressProblem(true);
+    } finally {
+      setResolving(false);
+    }
+  }
+
+  function choose(option: SuggestionOption) {
+    if (option.kind === "stop") {
+      onPick(option.place);
+      close();
+    } else {
+      void pickAddress(option.suggestion);
+    }
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
@@ -74,25 +118,29 @@ export function PlaceField({
       setOpen(true);
       return;
     }
-    if (!showList || places.length === 0) return;
+    if (!showList || options.length === 0) return;
 
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActive(activeIndex + 1 >= places.length ? 0 : activeIndex + 1);
+      setActive(stepActive(activeIndex, options.length, "down"));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setActive(activeIndex <= 0 ? places.length - 1 : activeIndex - 1);
+      setActive(stepActive(activeIndex, options.length, "up"));
     } else if (e.key === "Enter" && activeIndex >= 0) {
-      e.preventDefault(); // choose the suggestion instead of submitting the form
-      pick(places[activeIndex]);
+      e.preventDefault();
+      choose(options[activeIndex]);
     }
   }
 
+  // What to say when there is nothing to list.
+  const searching = loading || addresses.loading;
   const emptyMessage = failure
     ? FAILURE_MESSAGES[failure]
-    : loading
+    : searching
       ? "Looking for places..."
-      : "No match yet. We only know a few stops so far.";
+      : addressApi
+        ? "No match found. Try a landmark or a street name."
+        : "No match yet. We only know a few stops so far.";
 
   return (
     <div className="relative">
@@ -113,6 +161,7 @@ export function PlaceField({
           autoComplete="off"
           onChange={(e) => {
             onTextChange(e.target.value);
+            setAddressProblem(false);
             setOpen(true);
             setActive(-1);
           }}
@@ -130,35 +179,66 @@ export function PlaceField({
           aria-label={`${label} suggestions`}
           className="absolute top-full right-0 left-0 z-20 mt-1 max-h-64 overflow-auto rounded-card border border-line-mid bg-white py-1 text-ink shadow-xl"
         >
-          {places.map((place, index) => (
+          {options.map((option, index) => (
             <li
-              key={place.id}
+              key={option.key}
               id={`${listId}-option-${index}`}
               role="option"
               aria-selected={index === activeIndex}
-              className={`flex min-h-11 cursor-pointer flex-col justify-center px-4 py-1.5 ${
-                index === activeIndex ? "bg-primary-light" : ""
-              }`}
-              // Pressing a suggestion must not take focus from the box, or the list would close first.
+              className={`flex min-h-11 cursor-pointer flex-col justify-center px-4 py-1.5 ${index === activeIndex ? "bg-primary-light" : ""}`}
+              // Keeps the box focused, so a tap picks the line instead of first closing the list.
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => pick(place)}
+              onClick={() => choose(option)}
             >
-              <span className="text-[15px] font-semibold">{place.name}</span>
-              <span className="text-xs text-muted">{place.area}</span>
+              {option.kind === "stop" ? (
+                <>
+                  <span className="text-[15px] font-semibold">
+                    {option.place.name}
+                  </span>
+                  <span className="text-xs text-muted">{`Stop · ${option.place.area}`}</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-[15px] font-semibold">
+                    {option.suggestion.main}
+                  </span>
+                  <span className="text-xs text-muted">
+                    {option.suggestion.secondary
+                      ? `Address · ${option.suggestion.secondary}`
+                      : "Address"}
+                  </span>
+                </>
+              )}
             </li>
           ))}
-          {places.length === 0 && (
+          {options.length === 0 && (
             <li role="presentation" className="px-4 py-3 text-sm text-muted">
               {emptyMessage}
+            </li>
+          )}
+          {options.length > 0 && addresses.failed && (
+            <li role="presentation" className="px-4 py-2 text-xs text-muted">
+              Address search is not available right now.
             </li>
           )}
         </ul>
       )}
 
-      {/* Read out by screen readers when the number of suggestions changes. */}
+      {resolving && (
+        <p role="status" className="px-1 pb-1 text-xs text-muted">
+          Finding that spot...
+        </p>
+      )}
+      {addressProblem && (
+        <p role="alert" className="px-1 pb-1 text-xs text-muted">
+          We could not use that address. Try another, or pick it on the map.
+        </p>
+      )}
+
+      {/* Tells a screen reader how many lines are available, once we know. */}
       <span role="status" className="sr-only">
-        {showList && !loading && !failure
-          ? `${places.length} suggestions available`
+        {showList && !searching && !failure
+          ? `${options.length} suggestions available`
           : ""}
       </span>
     </div>

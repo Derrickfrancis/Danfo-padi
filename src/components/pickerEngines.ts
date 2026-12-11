@@ -8,6 +8,7 @@ import { roundPin, type PickerStop } from "@/lib/pin";
 
 // What the picker screen can ask a map to do, whichever map service draws it.
 export type PickerEngine = {
+  provider: MapProvider;
   // Shows where the device thinks it is, with a circle for how unsure that is, and zooms to show it.
   showDevice: (fix: Fix) => void;
   dispose: () => void;
@@ -35,8 +36,12 @@ async function createLeafletEngine({
   zoom,
   stops,
   onMove,
-}: PickerInput): Promise<PickerEngine> {
+}: PickerInput, signal?: AbortSignal): Promise<PickerEngine> {
   const L = await import("leaflet");
+  if (signal?.aborted) {
+    throw new DOMException("Map creation was cancelled.", "AbortError");
+  }
+
   const map = L.map(element, { zoomControl: true }).setView(
     [start.lat, start.lng],
     zoom,
@@ -68,6 +73,7 @@ async function createLeafletEngine({
   const deviceLayer = L.layerGroup().addTo(map);
 
   return {
+    provider: "osm",
     showDevice(fix) {
       deviceLayer.clearLayers();
       const circle = L.circle([fix.lat, fix.lng], {
@@ -98,11 +104,14 @@ async function createLeafletEngine({
 async function createGoogleEngine(
   apiKey: string,
   { element, start, zoom, stops, onMove }: PickerInput,
+  signal?: AbortSignal,
 ): Promise<PickerEngine> {
   await loadGoogleMaps(apiKey);
-  const { Map: GoogleMap, Circle } = await google.maps.importLibrary("maps");
+  if (signal?.aborted) {
+    throw new DOMException("Map creation was cancelled.", "AbortError");
+  }
 
-  const map = new GoogleMap(element, {
+  const map = new google.maps.Map(element, {
     center: start,
     zoom,
     disableDefaultUI: true, // switch off every button, then bring back only the zoom control
@@ -125,7 +134,7 @@ async function createGoogleEngine(
     pixels: number,
     options: google.maps.CircleOptions,
   ) => {
-    const circle = new Circle({
+    const circle = new google.maps.Circle({
       ...options,
       map,
       center: at,
@@ -159,6 +168,7 @@ async function createGoogleEngine(
   } | null = null;
 
   return {
+    provider: "google",
     showDevice(fix) {
       accuracyCircle?.setMap(null);
       if (deviceDot) {
@@ -166,7 +176,7 @@ async function createGoogleEngine(
         sized.splice(sized.indexOf(deviceDot), 1);
       }
 
-      accuracyCircle = new Circle({
+      accuracyCircle = new google.maps.Circle({
         map,
         center: fix,
         radius: fix.accuracy,
@@ -178,7 +188,7 @@ async function createGoogleEngine(
         clickable: false,
       });
       deviceDot = {
-        circle: new Circle({
+        circle: new google.maps.Circle({
           map,
           center: fix,
           radius: pixelsToMeters(
@@ -221,10 +231,22 @@ export async function createPickerEngine(
   provider: MapProvider,
   apiKey: string | null,
   input: PickerInput,
+  signal?: AbortSignal,
 ): Promise<PickerEngine | undefined> {
+  if (signal?.aborted) return undefined;
+
   if (provider === "google") {
     if (!apiKey) return undefined;
-    return createGoogleEngine(apiKey, input);
+    try {
+      return await createGoogleEngine(apiKey, input, signal);
+    } catch (error) {
+      if (signal?.aborted) return undefined;
+      console.warn(
+        "Google Maps could not load for the picker; using OpenStreetMap instead.",
+        error instanceof Error ? `${error.name}: ${error.message}` : error,
+      );
+      return createLeafletEngine(input, signal);
+    }
   }
-  return createLeafletEngine(input);
+  return createLeafletEngine(input, signal);
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
 import { BottomNav } from "@/components/BottomNav";
 import {
@@ -16,12 +16,15 @@ import {
 import { MapPicker } from "@/components/MapPicker";
 import { PlaceField } from "@/components/PlaceField";
 import { useRecentPlaces } from "@/hooks/useRecentPlaces";
+import type { ResolvedAddress } from "@/lib/address-search";
 import { LAGOS_BOUNDS } from "@/lib/api";
+import { publicEnv } from "@/lib/env";
 import type { Point } from "@/lib/geo";
-import { buildGoogleMapsDirectionsUrl } from "@/lib/google-maps-directions";
+import { loadGeocoder } from "@/lib/google-places";
 import type { PickerStop } from "@/lib/pin";
 import type { PlaceMatch } from "@/lib/places";
 import { rememberPlaces } from "@/lib/recent-places-store";
+import { addressFor, labelForPosition } from "@/lib/reverse-geocode";
 import { primaryButton } from "@/lib/ui";
 
 type LocateStatus =
@@ -32,18 +35,13 @@ type LocateStatus =
   | "unsupported"
   | "outside";
 
-// A place the person has picked, including how they chose it.
-type Chosen = {
-  lat: number;
-  lng: number;
-  place: PlaceMatch | null;
-  source: "location" | "place" | "pin";
-};
+// A place the person has picked: a spot on the map to search from, and the suggestion it
+// came from (or nothing, when it is their own location, an address, or a spot they pinned on the map).
+type Chosen = { lat: number; lng: number; place: PlaceMatch | null };
 
-const HINTS: Record<LocateStatus, string> = {
+const HINTS: Record<Exclude<LocateStatus, "found">, string> = {
   idle: "Tap the target icon to use your location",
   finding: "Finding where you dey...",
-  found: "Location found. Not right? Tap the map icon to correct it.",
   denied:
     "We could not get your location. Type where you dey, or pick it on the map.",
   unsupported:
@@ -56,7 +54,7 @@ const roundButton =
   "flex h-11 w-11 flex-none items-center justify-center rounded-pill border-0 bg-primary-light text-primary";
 
 function toChosen(place: PlaceMatch): Chosen {
-  return { lat: place.lat, lng: place.lng, place, source: "place" };
+  return { lat: place.lat, lng: place.lng, place };
 }
 
 function isInsideLagos(lat: number, lng: number): boolean {
@@ -82,8 +80,32 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
   const [toText, setToText] = useState("");
   const [to, setTo] = useState<Chosen | null>(null);
   const [status, setStatus] = useState<LocateStatus>("idle");
+  // How sure the phone said it was, in metres, after the target icon was used.
+  const [accuracy, setAccuracy] = useState<number | null>(null);
   // Which box the map is open for, if any.
   const [picking, setPicking] = useState<"from" | "to" | null>(null);
+  // Numbers each "find me" request, so an old answer can never overwrite something typed since.
+  const lookup = useRef(0);
+
+  function cancelLookup() {
+    lookup.current += 1;
+    setAccuracy(null);
+  }
+
+  // Looks up the street address for a position, when the app uses Google. The position is sent to
+  // Google only because the person tapped the target icon. If anything goes wrong, the nearest
+  // stop (already shown) stays as the label.
+  async function findAddress(here: Point, mine: number) {
+    const { mapProvider, googleMapsApiKey } = publicEnv;
+    if (mapProvider !== "google" || googleMapsApiKey === null) return;
+    try {
+      const geocoder = await loadGeocoder(googleMapsApiKey);
+      const address = await addressFor(geocoder, here);
+      if (address && lookup.current === mine) setFromText(address);
+    } catch {
+      // Keep the nearest-stop wording.
+    }
+  }
 
   function locate() {
     if (!("geolocation" in navigator)) {
@@ -91,17 +113,24 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
       return;
     }
     setStatus("finding");
+    const mine = ++lookup.current;
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        if (lookup.current !== mine) return;
         const lat = roundForPrivacy(pos.coords.latitude);
         const lng = roundForPrivacy(pos.coords.longitude);
         if (!isInsideLagos(lat, lng)) {
           setStatus("outside");
           return;
         }
-        setFromText("My current location");
-        setFrom({ lat, lng, place: null, source: "location" });
+        // The exact position is used only to find the address and the nearest stop. What goes in the
+        // address of the results page is the rounded one.
+        const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setFromText(labelForPosition(here, stops));
+        setFrom({ lat, lng, place: null });
+        setAccuracy(Math.round(pos.coords.accuracy));
         setStatus("found");
+        void findAddress(here, mine);
       },
       () => setStatus("denied"),
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
@@ -110,14 +139,23 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
 
   // Typing again undoes the choice, so the box can never say one thing and mean another.
   function changeFrom(text: string) {
+    cancelLookup();
     setFromText(text);
     setFrom(null);
     setStatus("idle");
   }
 
   function pickFrom(place: PlaceMatch) {
+    cancelLookup();
     setFromText(place.name);
     setFrom(toChosen(place));
+    setStatus("idle");
+  }
+
+  function pickFromAddress(address: ResolvedAddress) {
+    cancelLookup();
+    setFromText(address.label);
+    setFrom({ lat: address.lat, lng: address.lng, place: null });
     setStatus("idle");
   }
 
@@ -131,25 +169,21 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
     setTo(toChosen(place));
   }
 
+  function pickToAddress(address: ResolvedAddress) {
+    setToText(address.label);
+    setTo({ lat: address.lat, lng: address.lng, place: null });
+  }
+
   // A spot chosen on the map. It is not a named stop, so it is never saved as a recent place.
   function confirmPin(point: Point) {
     if (picking === "from") {
+      cancelLookup();
       setFromText("Pinned on the map");
-      setFrom({
-        lat: point.lat,
-        lng: point.lng,
-        place: null,
-        source: "pin",
-      });
+      setFrom({ lat: point.lat, lng: point.lng, place: null });
       setStatus("idle");
     } else if (picking === "to") {
       setToText("Pinned on the map");
-      setTo({
-        lat: point.lat,
-        lng: point.lng,
-        place: null,
-        source: "pin",
-      });
+      setTo({ lat: point.lat, lng: point.lng, place: null });
     }
     setPicking(null);
   }
@@ -159,7 +193,7 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
     if (!from || !to) return;
 
     // Remember the named places that were searched, with the destination last so it is newest.
-    // Your own location and pinned spots are never kept, only places from our list.
+    // Your own location, addresses and pinned spots are never kept, only stops from our list.
     rememberPlaces(
       [from.place, to.place].filter(
         (place): place is PlaceMatch => place !== null,
@@ -178,11 +212,13 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
   const typedButNotPicked =
     (fromText.trim() !== "" && !from) || (toText.trim() !== "" && !to);
   const hint =
-    status !== "idle"
-      ? HINTS[status]
-      : typedButNotPicked
-        ? "Pick a place from the list to continue"
-        : HINTS.idle;
+    status === "found"
+      ? `Accuracy about ${accuracy ?? "?"} m. Not right? Tap the map icon to correct it.`
+      : status !== "idle"
+        ? HINTS[status]
+        : typedButNotPicked
+          ? "Pick a place from the list to continue"
+          : HINTS.idle;
 
   return (
     <AppShell>
@@ -202,6 +238,7 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
               isChosen={from !== null}
               onTextChange={changeFrom}
               onPick={pickFrom}
+              onPickAddress={pickFromAddress}
               trailing={
                 <>
                   <button
@@ -232,6 +269,7 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
               isChosen={to !== null}
               onTextChange={changeTo}
               onPick={pickTo}
+              onPickAddress={pickToAddress}
               trailing={
                 <button
                   type="button"
@@ -264,17 +302,6 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
         >
           Find routes
         </button>
-
-        {from?.source === "location" && to && (
-          <a
-            href={buildGoogleMapsDirectionsUrl(from, to)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-11 w-full items-center justify-center rounded-field border border-line-mid bg-white text-sm font-bold text-primary"
-          >
-            Get directions in Google Maps
-          </a>
-        )}
 
         <div className="flex gap-3">
           <Link

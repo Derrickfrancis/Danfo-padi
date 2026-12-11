@@ -22,6 +22,7 @@ const MAP_SOURCES = {
     connect: [
       "https://maps.googleapis.com",
       "https://mapsresources-pa.googleapis.com",
+      "https://places.googleapis.com",
     ],
     img: [
       "https://maps.googleapis.com",
@@ -31,6 +32,26 @@ const MAP_SOURCES = {
       "https://khms1.googleapis.com",
       "https://khms2.googleapis.com",
       "https://khms3.googleapis.com",
+    ],
+    style: ["https://fonts.googleapis.com"],
+    font: ["https://fonts.gstatic.com"],
+  },
+  googleWithOsmFallback: {
+    script: ["https://maps.googleapis.com"],
+    connect: [
+      "https://maps.googleapis.com",
+      "https://mapsresources-pa.googleapis.com",
+      "https://places.googleapis.com",
+    ],
+    img: [
+      "https://maps.googleapis.com",
+      "https://maps.gstatic.com",
+      "https://mapsresources-pa.googleapis.com",
+      "https://khms0.googleapis.com",
+      "https://khms1.googleapis.com",
+      "https://khms2.googleapis.com",
+      "https://khms3.googleapis.com",
+      "https://tile.openstreetmap.org",
     ],
     style: ["https://fonts.googleapis.com"],
     font: ["https://fonts.gstatic.com"],
@@ -127,7 +148,7 @@ const nextConfig: NextConfig = {
       // set the same header, the later one wins.
       ...MAP_PAGES.map((source) => ({
         source,
-        headers: buildSecurityHeaders(isDevelopment, "google"),
+        headers: buildSecurityHeaders(isDevelopment, "googleWithOsmFallback"),
       })),
     ];
   },

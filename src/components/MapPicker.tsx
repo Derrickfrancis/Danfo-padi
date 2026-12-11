@@ -53,6 +53,7 @@ export function MapPicker({
   const [startZoom] = useState(() => (initial ? 16 : 14));
   const [center, setCenter] = useState<Point>(start);
   const [mapFailed, setMapFailed] = useState(false);
+  const [usingFallback, setUsingFallback] = useState(false);
   const [find, setFind] = useState<{
     status: FindStatus;
     accuracy: number | null;
@@ -73,6 +74,7 @@ export function MapPicker({
     const element = container.current;
     if (!element) return undefined;
 
+    const controller = new AbortController();
     let cancelled = false;
     let made: PickerEngine | undefined;
 
@@ -82,7 +84,7 @@ export function MapPicker({
       zoom: startZoom,
       stops,
       onMove: setCenter,
-    })
+    }, controller.signal)
       .then((created) => {
         if (cancelled) {
           created?.dispose();
@@ -94,6 +96,7 @@ export function MapPicker({
         }
         made = created;
         engine.current = created;
+        setUsingFallback(created.provider !== provider);
       })
       .catch((error: unknown) => {
         if (cancelled) return;
@@ -108,6 +111,7 @@ export function MapPicker({
 
     return () => {
       cancelled = true;
+      controller.abort();
       made?.dispose();
       engine.current = null;
     };
@@ -185,6 +189,14 @@ export function MapPicker({
       </div>
 
       <div className="flex flex-col gap-3 px-6 pt-4 pb-safe">
+        {usingFallback && (
+          <p
+            role="status"
+            className="rounded-chip bg-primary-light px-3.5 py-2.5 text-[13px] font-semibold text-primary-deep"
+          >
+            Google Maps could not load, so this picker is using OpenStreetMap.
+          </p>
+        )}
         <p role="status" className="text-sm leading-normal font-semibold">
           {description.text}
         </p>

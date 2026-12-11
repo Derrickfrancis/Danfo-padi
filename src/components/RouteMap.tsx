@@ -37,6 +37,7 @@ type Target = { lat: number; lng: number };
 // What a drawn map lets the screen do afterwards: show where the person is and which way to go,
 // and take the map away again.
 type MapHandle = {
+  provider: MapProvider;
   update: (you: Fix | null, goingTo: Target | null) => void;
   dispose: () => void;
 };
@@ -57,14 +58,7 @@ async function drawGoogleRoute(
   element: HTMLElement,
   data: TripMapData,
 ): Promise<MapHandle> {
-  const {
-    Map: GoogleMap,
-    Polyline,
-    Circle,
-  } = await google.maps.importLibrary("maps");
-  const { LatLngBounds } = await google.maps.importLibrary("core");
-
-  const map = new GoogleMap(element, {
+  const map = new google.maps.Map(element, {
     center: data.path[0],
     zoom: 14,
     disableDefaultUI: true, // switch off every button, then bring back only the zoom control
@@ -73,7 +67,7 @@ async function drawGoogleRoute(
     clickableIcons: false, // no pop-ups for shops and landmarks
   });
 
-  new Polyline({
+  new google.maps.Polyline({
     map,
     path: data.path,
     strokeColor: "#5B2BD6",
@@ -81,9 +75,9 @@ async function drawGoogleRoute(
     strokeWeight: 5,
   });
 
-  const bounds = new LatLngBounds();
+  const bounds = new google.maps.LatLngBounds();
   for (const stop of data.stops) {
-    new Circle({
+    new google.maps.Circle({
       map,
       center: stop,
       radius: 35,
@@ -116,6 +110,7 @@ async function drawGoogleRoute(
   }
 
   return {
+    provider: "google",
     update(you, goingTo) {
       clearYou();
       if (!you) {
@@ -127,7 +122,7 @@ async function drawGoogleRoute(
       // How sure the phone is, as a pale circle, when that is small enough to mean something.
       if (you.accuracy <= MAX_CIRCLE_METERS) {
         youShapes.push(
-          new Circle({
+          new google.maps.Circle({
             map,
             center: you,
             radius: you.accuracy,
@@ -145,7 +140,7 @@ async function drawGoogleRoute(
       // repeating a small mark along an invisible line.
       if (goingTo) {
         youShapes.push(
-          new Polyline({
+          new google.maps.Polyline({
             map,
             path: [{ lat: you.lat, lng: you.lng }, goingTo],
             strokeOpacity: 0,
@@ -167,7 +162,7 @@ async function drawGoogleRoute(
       }
 
       // The person, as a blue dot.
-      youDot = new Circle({
+      youDot = new google.maps.Circle({
         map,
         center: you,
         radius: pixelsToMeters(YOU_DOT_PIXELS, map.getZoom() ?? 14, you.lat),
@@ -186,7 +181,7 @@ async function drawGoogleRoute(
       if (framedFor !== key) {
         framedFor = key;
         if (goingTo) {
-          const both = new LatLngBounds();
+          const both = new google.maps.LatLngBounds();
           both.extend({ lat: you.lat, lng: you.lng });
           both.extend(goingTo);
           map.fitBounds(both, 50);
@@ -245,6 +240,7 @@ async function drawOpenStreetMapRoute(
   let framedFor = ""; // which target the map was last zoomed to show
 
   return {
+    provider: "osm",
     update(you, goingTo) {
       youLayer.clearLayers();
       if (!you) {
@@ -314,8 +310,16 @@ async function drawRoute(
 ): Promise<MapHandle | undefined> {
   if (provider === "google") {
     if (!apiKey) return undefined;
-    await loadGoogleMaps(apiKey);
-    return drawGoogleRoute(element, data);
+    try {
+      await loadGoogleMaps(apiKey);
+      return await drawGoogleRoute(element, data);
+    } catch (error) {
+      console.warn(
+        "Google Maps could not load for this route; using OpenStreetMap instead.",
+        describeError(error),
+      );
+      return drawOpenStreetMapRoute(element, data);
+    }
   }
   return drawOpenStreetMapRoute(element, data);
 }
@@ -340,6 +344,7 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
   const [requested, setRequested] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [failure, setFailure] = useState<Failure>("other");
+  const [drawnProvider, setDrawnProvider] = useState<MapProvider | null>(null);
 
   // Tells the drawn map where the person is, every time that changes.
   useEffect(() => {
@@ -367,6 +372,7 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
         }
         handle = created;
         drawn.current = created ?? null;
+        setDrawnProvider(created?.provider ?? null);
         // The person may already have been found while the map was loading.
         created?.update(latest.current.you, latest.current.goingTo);
         setStatus("ready");
@@ -448,10 +454,17 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
           </button>
         </>
       )}
-      {status === "ready" && you && (
-        <p className="mt-2 text-[13px] text-muted">
-          The blue dot is you. The dashed line points to the next stop.
-        </p>
+      {status === "ready" && drawnProvider !== null && (
+        <div className="mt-2 text-[13px] text-muted">
+          {drawnProvider !== provider && (
+            <p role="status">
+              Google Maps could not load, so this map is using OpenStreetMap.
+            </p>
+          )}
+          {you && (
+            <p>The blue dot is you. The dashed line points to the next stop.</p>
+          )}
+        </div>
       )}
 
       <ol className="mt-3 flex list-decimal flex-col gap-1 pl-5 text-[13px] font-semibold">
@@ -461,7 +474,7 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
       </ol>
 
       <p className="mt-2 text-[13px] leading-normal text-muted">
-        {`Straight lines between stops, not the exact road. Showing the map contacts ${PROVIDER_NAMES[provider]}.`}{" "}
+        {`Straight lines between stops, not the exact road. Showing the map contacts ${PROVIDER_NAMES[drawnProvider ?? provider]}.`}{" "}
         <Link href="/privacy" className="font-semibold text-primary underline">
           Privacy notice
         </Link>
