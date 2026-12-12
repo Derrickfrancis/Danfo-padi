@@ -114,6 +114,27 @@ export default function PrivacyPage() {
           negotiated and change with the time of day and traffic, so the price
           you pay can differ.
         </p>
+        <h2 className={heading}>Fare reports</h2>
+        <p className={paragraph}>
+          If you send a fare report, we save the ride you chose, the amount you
+          say you paid, the part of the day it was sent (worked out from our
+          clock), and your note if you write one. We do not ask for your name or
+          phone number and we do not save your location, so please do not put
+          personal details in the note. A person checks reports before they
+          change anything. They are kept in our database, which is provided by
+          Supabase.
+        </p>
+
+        <h2 className={heading}>Fare reports</h2>
+        <p className={paragraph}>
+          If you send a fare report, we save the ride you chose, the amount you
+          say you paid, the part of the day it was sent (worked out from our
+          clock), and your note if you write one. We do not ask for your name or
+          phone number and we do not save your location, so please do not put
+          personal details in the note. A person checks reports before they
+          change anything. They are kept in our database, which is provided by
+          Supabase.
+        </p>
 
         <h2 className={heading}>Questions</h2>
         <p className={paragraph}>
