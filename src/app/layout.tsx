@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { ALLOW_SEARCH_ENGINES, buildRobotsMeta } from "@/lib/site";
+import { ALLOW_SEARCH_ENGINES, SITE_URL, buildRobotsMeta } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme";
 
 // The font file comes from our own project (installed as a package), so nothing is fetched
@@ -14,12 +14,49 @@ const jakarta = localFont({
   display: "swap",
 });
 
+const DESCRIPTION =
+  "Know which bus or keke to take, how much to pay, and how to get there.";
+
 export const metadata: Metadata = {
+  // Lets links in the tags below be written as /paths.
+  metadataBase: new URL(SITE_URL),
   title: "Danfo Padi",
   applicationName: "Danfo Padi",
   robots: buildRobotsMeta(ALLOW_SEARCH_ENGINES),
-  description:
-    "Know which bus or keke to take, how much to pay, and how to get there.",
+  description: DESCRIPTION,
+  keywords: [
+    "Lagos bus routes",
+    "danfo",
+    "keke",
+    "korope",
+    "bus fare",
+    "Lagos transport",
+    "Isolo",
+    "Oshodi",
+  ],
+  // What WhatsApp, X and others show when someone shares a link to the app.
+  openGraph: {
+    type: "website",
+    siteName: "Danfo Padi",
+    title: "Danfo Padi: Lagos bus and keke routes with fares",
+    description: DESCRIPTION,
+    url: "/",
+    locale: "en_NG",
+    images: [
+      {
+        url: "/icons/icon-512.png",
+        width: 512,
+        height: 512,
+        alt: "Danfo Padi",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "Danfo Padi: Lagos bus and keke routes with fares",
+    description: DESCRIPTION,
+    images: ["/icons/icon-512.png"],
+  },
   // The tile on a light tab strip, the white pin on a dark one, and the classic .ico for browsers
   // that ignore the others (it comes last, so the matching one above is preferred).
   icons: {

@@ -50,8 +50,11 @@ The app runs with an empty `.env.local`: it uses OpenStreetMap and fare reports 
 | --- | --- | --- |
 | `NEXT_PUBLIC_MAP_PROVIDER` | Google maps | Leave empty for OpenStreetMap, or set to `google`. |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Google maps, address search, the data scripts | A browser key. Restrict it to your website and to the Maps JavaScript, Places (New), Geocoding and Routes APIs. |
+| `NEXT_PUBLIC_SITE_URL` | Your own domain | Optional. Used in search-engine and link-preview tags. On Vercel the address is found automatically. |
 | `SUPABASE_URL` | Fare reports | Your project address, like `https://abcdefghijklmnop.supabase.co`. |
 | `SUPABASE_SECRET_KEY` | Fare reports | Starts with `sb_secret_`. Server only: never give it a `NEXT_PUBLIC_` name. |
+
+Search engines are kept out while the app is a private preview: set `ALLOW_SEARCH_ENGINES` in `src/lib/site.ts` to `true` (and update its test) on launch day.
 
 Never commit `.env.local`. Only `.env.example`, which holds no values, belongs in git.
 
