@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Privacy notice" };
 
@@ -150,7 +151,14 @@ export default function PrivacyPage() {
 
         <h2 className={heading}>Questions</h2>
         <p className={paragraph}>
-          [Add a contact email here before the app is opened to the public.]
+          Questions about your privacy or the app? Email us at{" "}
+          <a
+            className="font-semibold text-accent underline"
+            href={`mailto:${CONTACT_EMAIL}`}
+          >
+            {CONTACT_EMAIL}
+          </a>
+          .
         </p>
       </div>
     </AppShell>

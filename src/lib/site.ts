@@ -5,6 +5,10 @@ import type { Metadata, MetadataRoute } from "next";
 // Change it only together with the test that guards it, so the change is always deliberate.
 export const ALLOW_SEARCH_ENGINES = true;
 
+// Where people can write to us. A placeholder for now: the Gmail account for the app has not been
+// created yet. Gmail does not allow hyphens, so the app's name is written with a dot.
+export const CONTACT_EMAIL = "danfo.padi@gmail.com";
+
 // The pages worth finding in a search. Routes, trips and navigation depend on what someone
 // searched for, and saved trips live only on a phone, so they are left out.
 const PUBLIC_PAGES = ["/", "/home", "/privacy"] as const;
