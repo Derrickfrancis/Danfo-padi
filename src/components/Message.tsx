@@ -13,6 +13,7 @@ type MessageProps = {
   href?: string; // where the back arrow and the button go
   actionLabel?: string;
   lang?: LangCode; // the language this visitor chose, for the fixed words on the screen
+  secondary?: { href: string; label: string }; // a second, quieter link under the button
 };
 
 // A simple screen for when there is nothing to show: a bad link, too many tries, no routes.
@@ -22,6 +23,7 @@ export function Message({
   href = "/home",
   actionLabel,
   lang = "en",
+  secondary,
 }: MessageProps) {
   const t = translator(lang);
   return (
@@ -38,6 +40,14 @@ export function Message({
         <Link href={href} className={primaryButton}>
           {actionLabel ?? t("common.searchAgain")}
         </Link>
+        {secondary && (
+          <Link
+            href={secondary.href}
+            className="flex min-h-11 items-center justify-center text-sm font-semibold text-accent underline"
+          >
+            {secondary.label}
+          </Link>
+        )}
       </div>
     </AppShell>
   );

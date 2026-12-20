@@ -126,7 +126,7 @@ export const shortCode = (id: string) => id.slice(0, SHORT_CODE_LENGTH);
 // that matches nothing, or more than one report, stops everything: nothing is guessed.
 export function resolveIds(
   codes: readonly string[],
-  shown: readonly ReportRecord[],
+  shown: readonly { id: string }[],
 ): { ids: string[] } | { error: string } {
   if (codes.length === 0)
     return {

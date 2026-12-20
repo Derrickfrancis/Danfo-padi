@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Downloaded by npm run osm-stops -- --save; regenerate it instead of committing it
+/scripts/osm-stops.json

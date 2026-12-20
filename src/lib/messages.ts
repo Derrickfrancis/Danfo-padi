@@ -49,6 +49,60 @@ const en = {
   "home.hint.outside":
     "We only cover Lagos for now. Type where you dey, or pick it on the map.",
   "home.hint.pick": "Pick a place from the list to continue",
+  "suggest.title":
+    "Suggest a stop or ride",
+  "suggest.subtitle":
+    "Tell us what is missing",
+  "suggest.link":
+    "Know a stop or ride we're missing? Suggest it",
+  "suggest.kindRide":
+    "A ride",
+  "suggest.kindStop":
+    "A stop",
+  "suggest.from":
+    "Where it starts",
+  "suggest.to":
+    "Where it goes",
+  "suggest.vehicle":
+    "Vehicle",
+  "suggest.vehicle.keke":
+    "Keke",
+  "suggest.vehicle.danfo":
+    "Danfo",
+  "suggest.vehicle.korope":
+    "Korope",
+  "suggest.vehicle.brt":
+    "BRT",
+  "suggest.vehicle.other":
+    "Other",
+  "suggest.fare":
+    "Fare you paid in naira (optional)",
+  "suggest.place":
+    "Stop name and where it is",
+  "suggest.placeHint":
+    "For example: Ijesha bus stop, on the expressway by the bridge",
+  "suggest.note":
+    "Anything else? (optional)",
+  "suggest.privacy":
+    "Please don't include your name or phone number. A person checks every suggestion before anything changes.",
+  "suggest.send":
+    "Send suggestion",
+  "suggest.sending":
+    "Sending...",
+  "suggest.sent":
+    "Thank you! We will check it and add it if it is right.",
+  "suggest.another":
+    "Suggest another",
+  "suggest.network":
+    "Could not reach Danfo Padi. Check your connection and try again.",
+  "suggest.rateLimited":
+    "You have sent several suggestions. Please wait a few minutes.",
+  "suggest.badRequest":
+    "Please fill in the boxes, and keep each one short.",
+  "suggest.switchedOff":
+    "Suggestions are not switched on yet. Please try again later.",
+  "suggest.serverError":
+    "We could not save your suggestion. Please try again later.",
   "nav.help":
     "Help",
   "help.title":
@@ -360,6 +414,60 @@ const pcm: Messages = {
   "home.hint.outside":
     "Na only Lagos we dey cover for now. Type where you dey, or pick am for map.",
   "home.hint.pick": "Pick one place from the list make you continue",
+  "suggest.title":
+    "Tell us about bus stop or ride",
+  "suggest.subtitle":
+    "Tell us wetin we never get",
+  "suggest.link":
+    "You know bus stop or ride wey we never get? Tell us",
+  "suggest.kindRide":
+    "Ride",
+  "suggest.kindStop":
+    "Bus stop",
+  "suggest.from":
+    "Where e dey start",
+  "suggest.to":
+    "Where e dey go",
+  "suggest.vehicle":
+    "Motor",
+  "suggest.vehicle.keke":
+    "Keke",
+  "suggest.vehicle.danfo":
+    "Danfo",
+  "suggest.vehicle.korope":
+    "Korope",
+  "suggest.vehicle.brt":
+    "BRT",
+  "suggest.vehicle.other":
+    "Another one",
+  "suggest.fare":
+    "How much you pay for naira (if you like)",
+  "suggest.place":
+    "Bus stop name and where e dey",
+  "suggest.placeHint":
+    "Like: Ijesha bus stop, for expressway near the bridge",
+  "suggest.note":
+    "Anything else? (if you like)",
+  "suggest.privacy":
+    "Abeg no put your name or phone number. Person go check every one before anything change.",
+  "suggest.send":
+    "Send am",
+  "suggest.sending":
+    "E dey send...",
+  "suggest.sent":
+    "Thank you! We go check am, and add am if e correct.",
+  "suggest.another":
+    "Tell us another one",
+  "suggest.network":
+    "We no fit reach Danfo Padi. Check your network, then try again.",
+  "suggest.rateLimited":
+    "You don send plenty already. Abeg wait small.",
+  "suggest.badRequest":
+    "Abeg fill the boxes, and make each one short.",
+  "suggest.switchedOff":
+    "This one never start yet. Abeg try again later.",
+  "suggest.serverError":
+    "We no fit save am. Abeg try again later.",
   "nav.help":
     "Help",
   "help.title":
@@ -657,6 +765,60 @@ const yo: Messages = {
   "home.hint.outside":
     "Èkó nìkan la ń bójú tó báyìí. Kọ ibi tí o wà, tàbí yàn án lórí máàpù.",
   "home.hint.pick": "Yan ibì kan nínú àkójọ láti tẹ̀síwájú",
+  "suggest.title":
+    "Dábàá ibùdókọ̀ tàbí ọkọ̀",
+  "suggest.subtitle":
+    "Sọ ohun tí kò sí fún wa",
+  "suggest.link":
+    "Ṣé o mọ ibùdókọ̀ tàbí ọkọ̀ tí a kò ní? Dábàá rẹ̀",
+  "suggest.kindRide":
+    "Ọkọ̀",
+  "suggest.kindStop":
+    "Ibùdókọ̀",
+  "suggest.from":
+    "Ibi tí ó ti bẹ̀rẹ̀",
+  "suggest.to":
+    "Ibi tí ó ń lọ",
+  "suggest.vehicle":
+    "Irú ọkọ̀",
+  "suggest.vehicle.keke":
+    "Kẹkẹ",
+  "suggest.vehicle.danfo":
+    "Dánfó",
+  "suggest.vehicle.korope":
+    "Kòrópé",
+  "suggest.vehicle.brt":
+    "BRT",
+  "suggest.vehicle.other":
+    "Òmíràn",
+  "suggest.fare":
+    "Owó tí o san ní náírà (tí o bá fẹ́)",
+  "suggest.place":
+    "Orúkọ ibùdókọ̀ àti ibi tí ó wà",
+  "suggest.placeHint":
+    "Bí àpẹẹrẹ: ibùdókọ̀ Ijesha, lójú ọ̀nà márosẹ̀ lẹ́gbẹ̀ẹ́ afárá",
+  "suggest.note":
+    "Ṣé ohun mìíràn wà? (tí o bá fẹ́)",
+  "suggest.privacy":
+    "Jọ̀wọ́ má fi orúkọ tàbí nọ́mbà fóònù rẹ sí i. Ènìyàn kan ń ṣàyẹ̀wò gbogbo àbá kí ohunkóhun tó yí padà.",
+  "suggest.send":
+    "Fi àbá ránṣẹ́",
+  "suggest.sending":
+    "Ó ń ránṣẹ́...",
+  "suggest.sent":
+    "A dúpẹ́! A ó ṣàyẹ̀wò rẹ̀, a ó sì fi kún un tí ó bá tọ̀nà.",
+  "suggest.another":
+    "Dábàá òmíràn",
+  "suggest.network":
+    "A kò lè dé Danfo Padi. Ṣàyẹ̀wò ìsopọ̀ rẹ kí o sì gbìyànjú lẹ́ẹ̀kan sí i.",
+  "suggest.rateLimited":
+    "O ti fi àbá púpọ̀ ránṣẹ́. Jọ̀wọ́ dúró ìṣẹ́jú díẹ̀.",
+  "suggest.badRequest":
+    "Jọ̀wọ́ kún àwọn àpótí náà, kí o sì jẹ́ kí ọ̀kọ̀ọ̀kan kúrú.",
+  "suggest.switchedOff":
+    "Àbá kò tíì bẹ̀rẹ̀ iṣẹ́. Jọ̀wọ́ gbìyànjú lẹ́yìn náà.",
+  "suggest.serverError":
+    "A kò lè fi àbá rẹ pamọ́. Jọ̀wọ́ gbìyànjú lẹ́yìn náà.",
   "nav.help":
     "Ìrànlọ́wọ́",
   "help.title":
@@ -954,6 +1116,60 @@ const ha: Messages = {
   "home.hint.outside":
     "Legas kaɗai muke rufewa a yanzu. Rubuta inda kake, ko zaɓe shi a taswira.",
   "home.hint.pick": "Zaɓi wuri daga jerin don ci gaba",
+  "suggest.title":
+    "Ba da shawarar tasha ko hanyar mota",
+  "suggest.subtitle":
+    "Gaya mana abin da babu",
+  "suggest.link":
+    "Ka san tasha ko hanyar mota da ba mu da ita? Gaya mana",
+  "suggest.kindRide":
+    "Hanyar mota",
+  "suggest.kindStop":
+    "Tasha",
+  "suggest.from":
+    "Inda take farawa",
+  "suggest.to":
+    "Inda take zuwa",
+  "suggest.vehicle":
+    "Abin hawa",
+  "suggest.vehicle.keke":
+    "Keke",
+  "suggest.vehicle.danfo":
+    "Danfo",
+  "suggest.vehicle.korope":
+    "Korope",
+  "suggest.vehicle.brt":
+    "BRT",
+  "suggest.vehicle.other":
+    "Wani",
+  "suggest.fare":
+    "Kuɗin da ka biya a naira (idan ka so)",
+  "suggest.place":
+    "Sunan tasha da inda take",
+  "suggest.placeHint":
+    "Misali: tashar Ijesha, a kan babbar hanya kusa da gada",
+  "suggest.note":
+    "Akwai wani abu kuma? (idan ka so)",
+  "suggest.privacy":
+    "Don Allah kada ka saka sunanka ko lambar wayarka. Mutum yana duba kowace shawara kafin wani abu ya canza.",
+  "suggest.send":
+    "Aika shawara",
+  "suggest.sending":
+    "Ana aikawa...",
+  "suggest.sent":
+    "Na gode! Za mu duba ta, mu ƙara ta idan daidai ce.",
+  "suggest.another":
+    "Ba da wata shawara",
+  "suggest.network":
+    "Ba a iya isa Danfo Padi ba. Duba haɗin intanet ka sake gwadawa.",
+  "suggest.rateLimited":
+    "Ka aika shawarwari da yawa. Don Allah ka jira 'yan mintuna.",
+  "suggest.badRequest":
+    "Don Allah cike akwatunan, kuma kowanne ya zama gajere.",
+  "suggest.switchedOff":
+    "Ba a kunna shawarwari ba tukuna. Don Allah sake gwadawa daga baya.",
+  "suggest.serverError":
+    "Ba mu iya ajiye shawararka ba. Don Allah sake gwadawa daga baya.",
   "nav.help":
     "Taimako",
   "help.title":
@@ -1252,6 +1468,60 @@ const ig: Messages = {
   "home.hint.outside":
     "Naanị Legọs ka anyị na-ekpuchi ugbu a. Dee ebe ị nọ, ma ọ bụ họrọ ya na map.",
   "home.hint.pick": "Họrọ otu ebe site na ndepụta ka ịga n'ihu",
+  "suggest.title":
+    "Tụọ aro ebe nkwụsị ma ọ bụ ụgbọ",
+  "suggest.subtitle":
+    "Gwa anyị ihe na-adịghị",
+  "suggest.link":
+    "Ị maara ebe nkwụsị ma ọ bụ ụgbọ anyị na-enweghị? Gwa anyị",
+  "suggest.kindRide":
+    "Ụgbọ",
+  "suggest.kindStop":
+    "Ebe nkwụsị",
+  "suggest.from":
+    "Ebe ọ na-amalite",
+  "suggest.to":
+    "Ebe ọ na-aga",
+  "suggest.vehicle":
+    "Ụdị ụgbọ",
+  "suggest.vehicle.keke":
+    "Keke",
+  "suggest.vehicle.danfo":
+    "Danfo",
+  "suggest.vehicle.korope":
+    "Korope",
+  "suggest.vehicle.brt":
+    "BRT",
+  "suggest.vehicle.other":
+    "Ọzọ",
+  "suggest.fare":
+    "Ego ị kwụrụ na naira (ọ bụrụ na ịchọrọ)",
+  "suggest.place":
+    "Aha ebe nkwụsị na ebe ọ dị",
+  "suggest.placeHint":
+    "Dịka: ebe nkwụsị Ijesha, n'okporo ụzọ awara awara dị nso n'àkwà mmiri",
+  "suggest.note":
+    "Ihe ọzọ ọ dị? (ọ bụrụ na ịchọrọ)",
+  "suggest.privacy":
+    "Biko etinyela aha gị ma ọ bụ nọmba ekwentị gị. Mmadụ na-elele aro ọ bụla tupu ihe ọ bụla agbanwee.",
+  "suggest.send":
+    "Zipu aro",
+  "suggest.sending":
+    "Ọ na-ezipu...",
+  "suggest.sent":
+    "Daalụ! Anyị ga-elele ya, tinye ya ma ọ bụrụ na ọ ziri ezi.",
+  "suggest.another":
+    "Tụọ aro ọzọ",
+  "suggest.network":
+    "Enweghị ike iru Danfo Padi. Lelee njikọ gị wee nwaa ọzọ.",
+  "suggest.rateLimited":
+    "Ị zipụla ọtụtụ aro. Biko chere nkeji ole na ole.",
+  "suggest.badRequest":
+    "Biko dejupụta igbe ndị ahụ, ma mee ka nke ọ bụla dị mkpụmkpụ.",
+  "suggest.switchedOff":
+    "Agbanyebeghị aro. Biko nwaa ọzọ ma emechaa.",
+  "suggest.serverError":
+    "Anyị enweghị ike ịchekwa aro gị. Biko nwaa ọzọ ma emechaa.",
   "nav.help":
     "Enyemaka",
   "help.title":

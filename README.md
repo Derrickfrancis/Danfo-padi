@@ -6,7 +6,7 @@ stops, the walking, the expected fare and the travel time, then step-by-step gui
 
 The app speaks English, Nigerian Pidgin, Yorùbá, Hausa and Igbo, and has a light and a dark theme.
 
-Today it covers Isolo, Oshodi and the areas around them (25 stops, 88 rides). A search outside that
+Today it covers Isolo, Oshodi and the areas around them (28 stops, 127 rides). A search outside that
 area finds no routes.
 
 ## What it does
@@ -18,6 +18,7 @@ area finds no routes.
 - **Navigation:** step-by-step guidance that follows your position as you travel.
 - **Saved trips** and recent places, kept only on your phone.
 - **Help:** a chat assistant (Claude, by Anthropic) that answers questions about routes, fares and the app in the rider's language, using the app's own stop and fare data.
+- **Suggestions:** riders can tell us about a stop or ride we don't have. Each one is reviewed before anything changes.
 - **Fare reports:** riders can say what they actually paid. Reports are reviewed before they change
   anything.
 
@@ -26,10 +27,12 @@ area finds no routes.
 Each ride's fare is marked with its source:
 
 - **Survey:** collected on the road (52 rides).
-- **Sample:** estimates (36 rides). Most come from the fare rule in `src/lib/fare-rule.ts`: about ₦200 for a 5-minute ride
-  and ₦300 for Iyana Isolo to Oshodi, rounded to ₦50. The rest are boarding points along an existing
-  route (such as NNPC Isolo on the Isolo market buses), copied from that route's fares. Riders see "Sample estimate, not
-  yet verified".
+- **Sample:** estimates, shown to riders as "Sample estimate, not yet verified". Most come from the
+  fare rule in `src/lib/fare-rule.ts`, which follows road distance: ₦200 for a 3 to 5 minute ride (up
+  to about 2 km), ₦300 for Iyana Isolo to Cele (4.6 km) or Oshodi (5.2 km), ₦400-500 for Iyana Isolo
+  to Mile 2 (11.5 km), in straight lines between and rounded to ₦50. Where the ride one way was
+  surveyed, the way back copies that fare. Boarding points along an existing route (such as NNPC
+  Isolo on the Isolo market buses) copy that route's fares.
 - **Rider reports:** approved fare reports, used to correct the fares above.
 
 ## Getting started
@@ -66,7 +69,8 @@ Never commit `.env.local`. Only `.env.example`, which holds no values, belongs i
 1. Create a Supabase project.
 2. Open its SQL editor and run `supabase/fare_reports.sql` once. It creates the table, turns on Row
    Level Security and blocks the public keys, so only the secret key can read or write.
-3. Put `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env.local` and restart the app.
+3. Run `supabase/ride_suggestions.sql` too, for the suggestion form.
+4. Put `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env.local` (and in Vercel) and restart the app.
 
 ## Commands
 
@@ -80,6 +84,8 @@ Never commit `.env.local`. Only `.env.example`, which holds no values, belongs i
 | `npm run reports` | Lists fare reports waiting for review. `npm run reports -- approve <code>` and `-- reject <code>` decide them; `-- approved` compares approved reports with the fares we show. |
 | `npm run pin-stops -- "Bolade bus stop Oshodi"` | Looks a place up on Google and prints the best matches, so you can check a stop's pin. Changes nothing. |
 | `npm run price-rides` | Adds the rides in `scripts/rule-rides.json`, priced by the fare rule. Never overwrites survey or reported fares. |
+| `npm run osm-stops` | Downloads the named bus stops OpenStreetMap has around Isolo and lists the ones we don't have. `-- --all` lists every one; `-- --save` writes them to `scripts/osm-stops.json`. Changes nothing. |
+| `npm run suggestions` | Lists riders' suggestions waiting for review. `-- approve <code>` / `-- reject <code>` decide them. Add the stop or ride to the data first. |
 | `npm run road-shapes` | Fetches the road shape of new rides for the map. Add `-- --all` to fetch every shape again after moving a pin. |
 
 The data scripts use the Google key in your own `.env.local`. Riders' phones never call them.
@@ -90,7 +96,9 @@ The data scripts use the Google key in your own `.env.local`. Riders' phones nev
    `src/data/stops.json`.
 2. With a surveyed fare, add the route, its stops and the ride both ways to `routes.json`,
    `route-stops.json` and `segments.json` with `"source": "survey"`. Without one, list the ride in
-   `scripts/rule-rides.json` and run `npm run price-rides`.
+   `scripts/rule-rides.json` (a line with several stops goes under `corridors`) and run
+   `npm run price-rides`. `npm run osm-stops` helps find stop positions; OpenStreetMap data is
+   © OpenStreetMap contributors.
 3. Run `npm run road-shapes`, then `npm run check-data` and `npm test`.
 
 ## Project layout

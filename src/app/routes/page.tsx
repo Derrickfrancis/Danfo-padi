@@ -113,6 +113,7 @@ async function RoutesContent({ searchParams }: RoutesPageProps) {
           t,
         )}
         lang={lang}
+        secondary={{ href: "/suggest", label: t("suggest.link") }}
       />
     );
   }

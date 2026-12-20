@@ -130,6 +130,16 @@ export default function PrivacyPage() {
           Supabase.
         </p>
 
+        <h2 className={heading}>Suggestions</h2>
+        <p className={paragraph}>
+          If you suggest a stop or a ride, we save what you type (the place
+          names, the vehicle, the fare and your note) and the part of the day
+          it was sent. We do not ask for your name or phone number and we do not
+          save your location. A person reads each suggestion before anything in
+          the app changes. Suggestions are kept in our database, provided by
+          Supabase.
+        </p>
+
         <h2 className={heading}>The help assistant</h2>
         <p className={paragraph}>
           Answers on the Help screen are written by an AI assistant, Claude,

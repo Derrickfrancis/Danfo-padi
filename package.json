@@ -12,7 +12,9 @@
     "reports": "tsx scripts/reports.ts",
     "pin-stops": "tsx scripts/pin-stops.ts",
     "price-rides": "tsx scripts/price-rides.ts",
-    "road-shapes": "tsx scripts/road-shapes.ts"
+    "road-shapes": "tsx scripts/road-shapes.ts",
+    "osm-stops": "tsx scripts/osm-stops.ts",
+    "suggestions": "tsx scripts/suggestions.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

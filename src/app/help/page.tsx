@@ -24,6 +24,12 @@ export default function HelpPage() {
           </div>
           <ThemeToggle variant="plain" className="ml-auto" />
         </header>
+        <Link
+          href="/suggest"
+          className="mx-6 mb-3 flex min-h-11 items-center rounded-card border border-line-mid px-4 text-sm font-semibold text-accent"
+        >
+          {t("suggest.link")} →
+        </Link>
         <HelpChat />
         <BottomNav />
       </div>
