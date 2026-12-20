@@ -100,26 +100,6 @@
     "sequence": 1
   },
   {
-    "route_id": "route_keke_isolo_market_ago_round_about",
-    "stop_id": "stop_isolo_market",
-    "sequence": 0
-  },
-  {
-    "route_id": "route_keke_isolo_market_ago_round_about",
-    "stop_id": "stop_ago_round_about",
-    "sequence": 1
-  },
-  {
-    "route_id": "route_keke_ago_round_about_isolo_market",
-    "stop_id": "stop_ago_round_about",
-    "sequence": 0
-  },
-  {
-    "route_id": "route_keke_ago_round_about_isolo_market",
-    "stop_id": "stop_isolo_market",
-    "sequence": 1
-  },
-  {
     "route_id": "route_keke_aye_kpako",
     "stop_id": "stop_aye",
     "sequence": 0
@@ -227,46 +207,6 @@
   {
     "route_id": "route_keke_ago_round_about_kpako",
     "stop_id": "stop_kpako",
-    "sequence": 1
-  },
-  {
-    "route_id": "route_keke_isolo_market_ilasa",
-    "stop_id": "stop_isolo_market",
-    "sequence": 0
-  },
-  {
-    "route_id": "route_keke_isolo_market_ilasa",
-    "stop_id": "stop_ilasa",
-    "sequence": 1
-  },
-  {
-    "route_id": "route_keke_ilasa_isolo_market",
-    "stop_id": "stop_ilasa",
-    "sequence": 0
-  },
-  {
-    "route_id": "route_keke_ilasa_isolo_market",
-    "stop_id": "stop_isolo_market",
-    "sequence": 1
-  },
-  {
-    "route_id": "route_bus_isolo_market_ago",
-    "stop_id": "stop_isolo_market",
-    "sequence": 0
-  },
-  {
-    "route_id": "route_bus_isolo_market_ago",
-    "stop_id": "stop_ago",
-    "sequence": 1
-  },
-  {
-    "route_id": "route_bus_ago_isolo_market",
-    "stop_id": "stop_ago",
-    "sequence": 0
-  },
-  {
-    "route_id": "route_bus_ago_isolo_market",
-    "stop_id": "stop_isolo_market",
     "sequence": 1
   },
   {
@@ -380,32 +320,12 @@
     "sequence": 1
   },
   {
-    "route_id": "route_bus_oshodi_isolo_market",
-    "stop_id": "stop_oshodi",
-    "sequence": 0
-  },
-  {
-    "route_id": "route_bus_oshodi_isolo_market",
-    "stop_id": "stop_isolo_market",
-    "sequence": 1
-  },
-  {
     "route_id": "route_bus_cele_oshodi",
     "stop_id": "stop_cele",
     "sequence": 0
   },
   {
     "route_id": "route_bus_cele_oshodi",
-    "stop_id": "stop_oshodi",
-    "sequence": 1
-  },
-  {
-    "route_id": "route_bus_isolo_market_oshodi",
-    "stop_id": "stop_isolo_market",
-    "sequence": 0
-  },
-  {
-    "route_id": "route_bus_isolo_market_oshodi",
     "stop_id": "stop_oshodi",
     "sequence": 1
   },
@@ -480,26 +400,6 @@
     "sequence": 1
   },
   {
-    "route_id": "route_keke_jakande_gate_isolo_market",
-    "stop_id": "stop_jakande_gate",
-    "sequence": 0
-  },
-  {
-    "route_id": "route_keke_jakande_gate_isolo_market",
-    "stop_id": "stop_isolo_market",
-    "sequence": 1
-  },
-  {
-    "route_id": "route_keke_isolo_market_jakande_gate",
-    "stop_id": "stop_isolo_market",
-    "sequence": 0
-  },
-  {
-    "route_id": "route_keke_isolo_market_jakande_gate",
-    "stop_id": "stop_jakande_gate",
-    "sequence": 1
-  },
-  {
     "route_id": "route_bus_jakande_gate_oshodi",
     "stop_id": "stop_jakande_gate",
     "sequence": 0
@@ -738,5 +638,165 @@
     "route_id": "route_keke_ago_round_about_chemist_okota_road",
     "stop_id": "stop_chemist_okota_road",
     "sequence": 1
+  },
+  {
+    "route_id": "route_bus_isolo_market_ago",
+    "stop_id": "stop_nnpc_isolo",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_isolo_market_ago",
+    "stop_id": "stop_isolo_market",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_isolo_market_ago",
+    "stop_id": "stop_ago",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_ago_isolo_market",
+    "stop_id": "stop_ago",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ago_isolo_market",
+    "stop_id": "stop_isolo_market",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_ago_isolo_market",
+    "stop_id": "stop_nnpc_isolo",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_keke_isolo_market_ago_round_about",
+    "stop_id": "stop_nnpc_isolo",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_keke_isolo_market_ago_round_about",
+    "stop_id": "stop_isolo_market",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_keke_isolo_market_ago_round_about",
+    "stop_id": "stop_ago_round_about",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_keke_ago_round_about_isolo_market",
+    "stop_id": "stop_ago_round_about",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_keke_ago_round_about_isolo_market",
+    "stop_id": "stop_isolo_market",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_keke_ago_round_about_isolo_market",
+    "stop_id": "stop_nnpc_isolo",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_keke_isolo_market_ilasa",
+    "stop_id": "stop_nnpc_isolo",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_keke_isolo_market_ilasa",
+    "stop_id": "stop_isolo_market",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_keke_isolo_market_ilasa",
+    "stop_id": "stop_ilasa",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_keke_ilasa_isolo_market",
+    "stop_id": "stop_ilasa",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_keke_ilasa_isolo_market",
+    "stop_id": "stop_isolo_market",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_keke_ilasa_isolo_market",
+    "stop_id": "stop_nnpc_isolo",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_keke_isolo_market_jakande_gate",
+    "stop_id": "stop_nnpc_isolo",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_keke_isolo_market_jakande_gate",
+    "stop_id": "stop_isolo_market",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_keke_isolo_market_jakande_gate",
+    "stop_id": "stop_jakande_gate",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_keke_jakande_gate_isolo_market",
+    "stop_id": "stop_jakande_gate",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_keke_jakande_gate_isolo_market",
+    "stop_id": "stop_isolo_market",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_keke_jakande_gate_isolo_market",
+    "stop_id": "stop_nnpc_isolo",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_isolo_market_oshodi",
+    "stop_id": "stop_isolo_market",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_isolo_market_oshodi",
+    "stop_id": "stop_nnpc_isolo",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_isolo_market_oshodi",
+    "stop_id": "stop_iyana_isolo",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_isolo_market_oshodi",
+    "stop_id": "stop_oshodi",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_oshodi_isolo_market",
+    "stop_id": "stop_oshodi",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_oshodi_isolo_market",
+    "stop_id": "stop_iyana_isolo",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_oshodi_isolo_market",
+    "stop_id": "stop_nnpc_isolo",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_oshodi_isolo_market",
+    "stop_id": "stop_isolo_market",
+    "sequence": 3
   }
 ]

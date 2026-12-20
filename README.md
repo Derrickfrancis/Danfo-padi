@@ -6,7 +6,7 @@ stops, the walking, the expected fare and the travel time, then step-by-step gui
 
 The app speaks English, Nigerian Pidgin, Yorùbá, Hausa and Igbo, and has a light and a dark theme.
 
-Today it covers Isolo, Oshodi and the areas around them (25 stops, 74 rides). A search outside that
+Today it covers Isolo, Oshodi and the areas around them (25 stops, 88 rides). A search outside that
 area finds no routes.
 
 ## What it does
@@ -26,8 +26,9 @@ area finds no routes.
 Each ride's fare is marked with its source:
 
 - **Survey:** collected on the road (52 rides).
-- **Sample:** estimated by the fare rule in `src/lib/fare-rule.ts`: about ₦200 for a 5-minute ride
-  and ₦300 for Iyana Isolo to Oshodi, rounded to ₦50 (22 rides). Riders see "Sample estimate, not
+- **Sample:** estimates (36 rides). Most come from the fare rule in `src/lib/fare-rule.ts`: about ₦200 for a 5-minute ride
+  and ₦300 for Iyana Isolo to Oshodi, rounded to ₦50. The rest are boarding points along an existing
+  route (such as NNPC Isolo on the Isolo market buses), copied from that route's fares. Riders see "Sample estimate, not
   yet verified".
 - **Rider reports:** approved fare reports, used to correct the fares above.
 
