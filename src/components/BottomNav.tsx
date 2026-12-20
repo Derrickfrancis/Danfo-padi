@@ -8,6 +8,7 @@ import type { MessageKey } from "@/lib/messages";
 const ITEMS: { href: string; label: MessageKey }[] = [
   { href: "/home", label: "nav.home" },
   { href: "/saved", label: "nav.saved" },
+  { href: "/help", label: "nav.help" },
 ];
 
 export function BottomNav() {

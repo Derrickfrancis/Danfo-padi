@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
 import { BottomNav } from "@/components/BottomNav";
 import {
   DotIcon,
+  HelpIcon,
   MapIcon,
   PinIcon,
   TargetIcon,
@@ -296,7 +298,16 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
         <div className="rounded-b-sheet bg-primary px-6 pt-safe pb-[22px] text-white">
           <div className="flex items-center justify-between">
             <Logo variant="onPurple" height={30} />
-            <ThemeToggle />
+            <div className="flex items-center gap-2">
+              <Link
+                href="/help"
+                aria-label={t("help.open")}
+                className="flex h-11 w-11 flex-none items-center justify-center rounded-pill bg-black/20 text-white"
+              >
+                <HelpIcon />
+              </Link>
+              <ThemeToggle />
+            </div>
           </div>
           <h1 className="mt-4 mb-[18px] text-[28px] leading-[1.2] font-extrabold">
             {t("home.title")}

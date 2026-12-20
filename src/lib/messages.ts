@@ -49,6 +49,44 @@ const en = {
   "home.hint.outside":
     "We only cover Lagos for now. Type where you dey, or pick it on the map.",
   "home.hint.pick": "Pick a place from the list to continue",
+  "nav.help":
+    "Help",
+  "help.title":
+    "Help",
+  "help.subtitle":
+    "Ask about routes, fares or the app",
+  "help.open":
+    "Open help",
+  "help.intro":
+    "Hi! Ask me how to get somewhere, what a ride costs, or how to use Danfo Padi.",
+  "help.placeholder":
+    "Type your question",
+  "help.send":
+    "Send",
+  "help.thinking":
+    "Typing...",
+  "help.disclaimer":
+    "Answers come from an AI assistant (Claude, by Anthropic) and can be wrong. Don't share personal details.",
+  "help.try1":
+    "How much is Iyana Isolo to Oshodi?",
+  "help.try2":
+    "How do I use my current location?",
+  "help.try3":
+    "Which areas do you cover?",
+  "help.off":
+    "The help assistant is not switched on yet.",
+  "help.busy":
+    "Too many questions for now. Please wait a few minutes and try again.",
+  "help.invalid":
+    "That question could not be sent. Try a shorter one.",
+  "help.failed":
+    "Sorry, something went wrong. Please try again.",
+  "help.refused":
+    "Sorry, I can't help with that. Ask me about getting around Lagos or using Danfo Padi.",
+  "help.clear":
+    "Start over",
+  "help.full":
+    "This conversation is full. Tap Start over to ask more.",
   "home.closestStop":
     "Closest bus stop: {stop}, about {distance} away",
   "home.pinned": "Pinned on the map",
@@ -322,6 +360,44 @@ const pcm: Messages = {
   "home.hint.outside":
     "Na only Lagos we dey cover for now. Type where you dey, or pick am for map.",
   "home.hint.pick": "Pick one place from the list make you continue",
+  "nav.help":
+    "Help",
+  "help.title":
+    "Help",
+  "help.subtitle":
+    "Ask about route, money for transport, or the app",
+  "help.open":
+    "Open help",
+  "help.intro":
+    "How far! Ask me how to reach anywhere, how much one ride go cost, or how to use Danfo Padi.",
+  "help.placeholder":
+    "Type your question",
+  "help.send":
+    "Send",
+  "help.thinking":
+    "E dey type...",
+  "help.disclaimer":
+    "Na AI assistant (Claude, from Anthropic) dey give these answers, and e fit make mistake. No share your personal details.",
+  "help.try1":
+    "How much from Iyana Isolo reach Oshodi?",
+  "help.try2":
+    "How I go take use where I dey now?",
+  "help.try3":
+    "Which areas una cover?",
+  "help.off":
+    "Help assistant never start yet.",
+  "help.busy":
+    "Question don too much for now. Abeg wait small, then try again.",
+  "help.invalid":
+    "We no fit send that question. Try make am short.",
+  "help.failed":
+    "Sorry, something no work. Abeg try again.",
+  "help.refused":
+    "Sorry, I no fit help with that one. Ask me about how to move around Lagos or how to use Danfo Padi.",
+  "help.clear":
+    "Start again",
+  "help.full":
+    "This chat don full. Press Start again make you ask more.",
   "home.closestStop":
     "Bus stop wey near you pass: {stop}, e be like {distance} from you",
   "home.pinned": "You pin am for map",
@@ -581,6 +657,44 @@ const yo: Messages = {
   "home.hint.outside":
     "Èkó nìkan la ń bójú tó báyìí. Kọ ibi tí o wà, tàbí yàn án lórí máàpù.",
   "home.hint.pick": "Yan ibì kan nínú àkójọ láti tẹ̀síwájú",
+  "nav.help":
+    "Ìrànlọ́wọ́",
+  "help.title":
+    "Ìrànlọ́wọ́",
+  "help.subtitle":
+    "Béèrè nípa ọ̀nà, owó ọkọ̀, tàbí áàpù náà",
+  "help.open":
+    "Ṣí ìrànlọ́wọ́",
+  "help.intro":
+    "Ẹ n lẹ́! Bi mí bí o ṣe lè dé ibì kan, iye tí ọkọ̀ kan máa ná, tàbí bí o ṣe lè lo Danfo Padi.",
+  "help.placeholder":
+    "Kọ ìbéèrè rẹ",
+  "help.send":
+    "Fi ránṣẹ́",
+  "help.thinking":
+    "Ó ń kọ̀wé...",
+  "help.disclaimer":
+    "Olùrànlọ́wọ́ AI (Claude, láti Anthropic) ló ń fún ọ ní ìdáhùn wọ̀nyí, ó sì lè ṣàṣìṣe. Má ṣe pín àlàyé ara ẹni rẹ.",
+  "help.try1":
+    "Èló ni láti Iyana Isolo dé Oshodi?",
+  "help.try2":
+    "Báwo ni mo ṣe lè lo ibi tí mo wà báyìí?",
+  "help.try3":
+    "Àwọn agbègbè wo lẹ ń bójú tó?",
+  "help.off":
+    "Olùrànlọ́wọ́ náà kò tíì bẹ̀rẹ̀ iṣẹ́.",
+  "help.busy":
+    "Ìbéèrè ti pọ̀ jù fún báyìí. Jọ̀wọ́ dúró ìṣẹ́jú díẹ̀ kí o tó gbìyànjú lẹ́ẹ̀kan sí i.",
+  "help.invalid":
+    "A kò lè fi ìbéèrè yẹn ránṣẹ́. Gbìyànjú èyí tó kúrú.",
+  "help.failed":
+    "Má bínú, nǹkan kan ò ṣiṣẹ́. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i.",
+  "help.refused":
+    "Má bínú, mi ò lè ràn ọ́ lọ́wọ́ lórí ìyẹn. Bi mí nípa ìrìnàjò ní Èkó tàbí lílo Danfo Padi.",
+  "help.clear":
+    "Bẹ̀rẹ̀ lákọ̀tun",
+  "help.full":
+    "Ìjíròrò yìí ti kún. Tẹ Bẹ̀rẹ̀ lákọ̀tun láti béèrè sí i.",
   "home.closestStop":
     "Ibùdókọ̀ tó sún mọ́ ọ jù: {stop}, ó jìnnà tó {distance}",
   "home.pinned": "A sàmì sí i lórí máàpù",
@@ -840,6 +954,44 @@ const ha: Messages = {
   "home.hint.outside":
     "Legas kaɗai muke rufewa a yanzu. Rubuta inda kake, ko zaɓe shi a taswira.",
   "home.hint.pick": "Zaɓi wuri daga jerin don ci gaba",
+  "nav.help":
+    "Taimako",
+  "help.title":
+    "Taimako",
+  "help.subtitle":
+    "Tambaya game da hanyoyi, kuɗin mota, ko manhajar",
+  "help.open":
+    "Buɗe taimako",
+  "help.intro":
+    "Sannu! Tambaye ni yadda za ka je wani wuri, nawa ne kuɗin hawa, ko yadda ake amfani da Danfo Padi.",
+  "help.placeholder":
+    "Rubuta tambayarka",
+  "help.send":
+    "Aika",
+  "help.thinking":
+    "Yana rubutu...",
+  "help.disclaimer":
+    "Mataimakin AI (Claude, daga Anthropic) ne ke ba da waɗannan amsoshi, kuma zai iya yin kuskure. Kada ka bayyana bayananka na sirri.",
+  "help.try1":
+    "Nawa ne daga Iyana Isolo zuwa Oshodi?",
+  "help.try2":
+    "Ta yaya zan yi amfani da inda nake yanzu?",
+  "help.try3":
+    "Waɗanne yankuna kuke rufewa?",
+  "help.off":
+    "Ba a kunna mataimakin taimako ba tukuna.",
+  "help.busy":
+    "Tambayoyi sun yi yawa yanzu. Don Allah ka jira 'yan mintuna ka sake gwadawa.",
+  "help.invalid":
+    "Ba a iya aika wannan tambayar ba. Gwada gajeriya.",
+  "help.failed":
+    "Yi haƙuri, wani abu ya faru. Don Allah ka sake gwadawa.",
+  "help.refused":
+    "Yi haƙuri, ba zan iya taimakawa da wannan ba. Tambaye ni game da zirga-zirga a Legas ko amfani da Danfo Padi.",
+  "help.clear":
+    "Fara sabo",
+  "help.full":
+    "Wannan tattaunawar ta cika. Taɓa Fara sabo don ƙarin tambayoyi.",
   "home.closestStop":
     "Tashar mota mafi kusa: {stop}, nisan kusan {distance}",
   "home.pinned": "An yi alama a taswira",
@@ -1100,6 +1252,44 @@ const ig: Messages = {
   "home.hint.outside":
     "Naanị Legọs ka anyị na-ekpuchi ugbu a. Dee ebe ị nọ, ma ọ bụ họrọ ya na map.",
   "home.hint.pick": "Họrọ otu ebe site na ndepụta ka ịga n'ihu",
+  "nav.help":
+    "Enyemaka",
+  "help.title":
+    "Enyemaka",
+  "help.subtitle":
+    "Jụọ maka ụzọ, ego ụgbọ, ma ọ bụ ngwa a",
+  "help.open":
+    "Mepee enyemaka",
+  "help.intro":
+    "Ndewo! Jụọ m otú ị ga-esi rute ebe ọ bụla, ego ole ụgbọ ga-ewe, ma ọ bụ otú e si eji Danfo Padi.",
+  "help.placeholder":
+    "Dee ajụjụ gị",
+  "help.send":
+    "Zipu",
+  "help.thinking":
+    "Ọ na-ede...",
+  "help.disclaimer":
+    "Onye enyemaka AI (Claude, sitere na Anthropic) na-enye azịza ndị a, ọ nwekwara ike ime mmejọ. Ekesala ozi nzuzo gị.",
+  "help.try1":
+    "Ego ole si Iyana Isolo ruo Oshodi?",
+  "help.try2":
+    "Kedu ka m ga-esi jiri ebe m nọ ugbu a?",
+  "help.try3":
+    "Mpaghara ndị ole ka unu na-ekpuchi?",
+  "help.off":
+    "Agbanyebeghị onye enyemaka ahụ.",
+  "help.busy":
+    "Ajụjụ adịla ọtụtụ ugbu a. Biko chere nkeji ole na ole wee nwaa ọzọ.",
+  "help.invalid":
+    "Enweghị ike iziga ajụjụ ahụ. Nwaa nke dị mkpụmkpụ.",
+  "help.failed":
+    "Ndo, ihe adịghị mma mere. Biko nwaa ọzọ.",
+  "help.refused":
+    "Ndo, enweghị m ike inye aka na nke ahụ. Jụọ m maka njem na Legọs ma ọ bụ iji Danfo Padi.",
+  "help.clear":
+    "Malite ọzọ",
+  "help.full":
+    "Mkparịta ụka a ejupụtala. Pịa Malite ọzọ ka ịjụkwuo.",
   "home.closestStop":
     "Ebe nkwụsị ụgbọ ala kacha nso: {stop}, ihe dị ka {distance} site n'ebe ị nọ",
   "home.pinned": "Akara na map",

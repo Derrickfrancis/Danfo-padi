@@ -15,6 +15,7 @@
     "road-shapes": "tsx scripts/road-shapes.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@tailwindcss/postcss": "^4.3.3",
     "leaflet": "^1.9.4",

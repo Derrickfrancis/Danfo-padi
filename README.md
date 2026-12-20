@@ -17,6 +17,7 @@ area finds no routes.
 - **Trip:** each ride with its fare, a map drawn along the roads, and how sure we are of each fare.
 - **Navigation:** step-by-step guidance that follows your position as you travel.
 - **Saved trips** and recent places, kept only on your phone.
+- **Help:** a chat assistant (Claude, by Anthropic) that answers questions about routes, fares and the app in the rider's language, using the app's own stop and fare data.
 - **Fare reports:** riders can say what they actually paid. Reports are reviewed before they change
   anything.
 
@@ -51,6 +52,7 @@ The app runs with an empty `.env.local`: it uses OpenStreetMap and fare reports 
 | `NEXT_PUBLIC_MAP_PROVIDER` | Google maps | Leave empty for OpenStreetMap, or set to `google`. |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Google maps, address search, the data scripts | A browser key. Restrict it to your website and to the Maps JavaScript, Places (New), Geocoding and Routes APIs. |
 | `NEXT_PUBLIC_SITE_URL` | Your own domain | Optional. Used in search-engine and link-preview tags. On Vercel the address is found automatically. |
+| `ANTHROPIC_API_KEY` | Help assistant | From the Claude Console (platform.claude.com). Server only. Leave empty to switch the Help chat off. |
 | `SUPABASE_URL` | Fare reports | Your project address, like `https://abcdefghijklmnop.supabase.co`. |
 | `SUPABASE_SECRET_KEY` | Fare reports | Starts with `sb_secret_`. Server only: never give it a `NEXT_PUBLIC_` name. |
 

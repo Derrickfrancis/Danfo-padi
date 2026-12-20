@@ -129,6 +129,25 @@ export default function PrivacyPage() {
           Supabase.
         </p>
 
+        <h2 className={heading}>The help assistant</h2>
+        <p className={paragraph}>
+          Answers on the Help screen are written by an AI assistant, Claude,
+          made by{" "}
+          <a
+            className="font-semibold text-accent underline"
+            href="https://www.anthropic.com/legal/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Anthropic
+          </a>
+          . When you ask a question, it is sent through our server to Anthropic
+          together with the earlier messages of the same chat and the language
+          you chose. We do not save the chat: it disappears when you leave the
+          Help screen. Answers can be wrong, so check fares at the park. Please
+          do not type your name, phone number or other personal details.
+        </p>
+
         <h2 className={heading}>Questions</h2>
         <p className={paragraph}>
           [Add a contact email here before the app is opened to the public.]
