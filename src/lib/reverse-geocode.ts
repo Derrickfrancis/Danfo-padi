@@ -4,7 +4,11 @@ import type { PickerStop } from "./pin";
 
 const MAX_LABEL_CHARS = 200;
 
-type GeocoderResult = { formatted_address?: string; types?: string[] };
+type GeocoderResult = {
+  formatted_address?: string;
+  types?: string[];
+  geometry?: { location_type?: string };
+};
 
 // The small part of Google's geocoder that we use, so the tests can use a pretend one.
 export type GeocoderApi = {
@@ -13,6 +17,52 @@ export type GeocoderApi = {
     language: string;
   }): Promise<{ results: GeocoderResult[] }>;
 };
+
+// A plus code, such as "H82W+P92" or "RMVR+X3": a code, not an address a person would recognise.
+// Google sometimes puts one inside a business's address, so whole addresses are checked for it.
+const PLUS_CODE = /\b[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\b/;
+
+// How complete an address of each kind is, best first. A street address or building has a house
+// number; a business may only have a street; a road or an area is vaguer still.
+const TYPE_RANK: readonly (readonly string[])[] = [
+  ["street_address", "premise", "subpremise"],
+  ["establishment", "point_of_interest"],
+  ["route", "intersection"],
+  ["neighborhood", "sublocality", "sublocality_level_1"],
+];
+
+// How exactly Google placed it: on the building itself, estimated along the street, or the middle
+// of a road or area.
+const LOCATION_RANK = ["ROOFTOP", "RANGE_INTERPOLATED", "GEOMETRIC_CENTER", "APPROXIMATE"];
+
+function typeRank(result: GeocoderResult): number {
+  const index = TYPE_RANK.findIndex((group) =>
+    group.some((type) => result.types?.includes(type)),
+  );
+  return index === -1 ? TYPE_RANK.length : index;
+}
+
+function locationRank(result: GeocoderResult): number {
+  const index = LOCATION_RANK.indexOf(result.geometry?.location_type ?? "");
+  return index === -1 ? LOCATION_RANK.length : index;
+}
+
+// Picks the most complete address from Google's answers: a street address with a house number,
+// placed on the building, if there is one. Plus codes are never chosen. Among equally good
+// answers Google's own order wins, as it lists the closest first.
+export function bestAddress(results: readonly GeocoderResult[]): string | null {
+  const usable = results
+    .map((result, order) => ({
+      address: result.formatted_address?.replace(/\s+/g, " ").trim() ?? "",
+      type: typeRank(result),
+      location: locationRank(result),
+      order,
+      isCode: result.types?.includes("plus_code") ?? false,
+    }))
+    .filter((r) => r.address !== "" && !r.isCode && !PLUS_CODE.test(r.address))
+    .sort((x, y) => x.type - y.type || x.location - y.location || x.order - y.order);
+  return usable[0]?.address.slice(0, MAX_LABEL_CHARS) ?? null;
+}
 
 // Turns a position into a street address, or nothing if that is not possible. Failures are quiet on
 // purpose: the screen then keeps showing the coordinates.
@@ -25,13 +75,7 @@ export async function addressFor(
       location: { lat: point.lat, lng: point.lng },
       language: "en",
     });
-    // A "plus code" such as "RMVR+X3 Lagos" is a code, not an address a person would recognise.
-    const best = results.find(
-      (result) =>
-        result.formatted_address && !result.types?.includes("plus_code"),
-    );
-    const address = best?.formatted_address?.replace(/\s+/g, " ").trim();
-    return address ? address.slice(0, MAX_LABEL_CHARS) : null;
+    return bestAddress(results);
   } catch {
     return null;
   }

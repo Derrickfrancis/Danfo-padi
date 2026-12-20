@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addressFor,
+  bestAddress,
   closestStop,
   coordinatesLabel,
   type GeocoderApi,
@@ -8,10 +9,10 @@ import {
 import type { PickerStop } from "./pin";
 
 const geocoderReturning = (
-  results: { formatted_address?: string; types?: string[] }[],
+  results: Parameters<typeof bestAddress>[0],
 ): GeocoderApi => ({
   async geocode() {
-    return { results };
+    return { results: [...results] };
   },
 });
 
@@ -56,6 +57,72 @@ describe("addressFor", () => {
       { formatted_address: "a".repeat(900) },
     ]);
     expect((await addressFor(geocoder, point))?.length).toBe(200);
+  });
+});
+
+describe("bestAddress", () => {
+  // What Google really answered for a spot in Oshodi, shortened.
+  const oshodi = [
+    {
+      formatted_address: "H82W+P92, Papa Ajao, Lagos 102215, Lagos, Nigeria",
+      types: ["bar", "establishment", "point_of_interest"],
+      geometry: { location_type: "ROOFTOP" },
+    },
+    {
+      formatted_address: "H82W+Q5 Lagos, Nigeria",
+      types: ["plus_code"],
+      geometry: { location_type: "GEOMETRIC_CENTER" },
+    },
+    {
+      formatted_address: "Oworoshoki-Oshodi-Apapa Expy, Papa Ajao, Lagos 102215, Lagos, Nigeria",
+      types: ["route"],
+      geometry: { location_type: "GEOMETRIC_CENTER" },
+    },
+    {
+      formatted_address:
+        "43 Oshodi - Oworonshoki Express Way Service Ln, Orile Oshodi, Lagos 102215, Lagos, Nigeria",
+      types: ["premise", "street_address"],
+      geometry: { location_type: "ROOFTOP" },
+    },
+  ];
+
+  it("picks the full street address with a house number, even when it is not listed first", () => {
+    expect(bestAddress(oshodi)).toBe(
+      "43 Oshodi - Oworonshoki Express Way Service Ln, Orile Oshodi, Lagos 102215, Lagos, Nigeria",
+    );
+  });
+
+  it("never picks an address that is really a plus code", () => {
+    expect(bestAddress(oshodi.slice(0, 3))).toBe(
+      "Oworoshoki-Oshodi-Apapa Expy, Papa Ajao, Lagos 102215, Lagos, Nigeria",
+    );
+    expect(bestAddress(oshodi.slice(0, 2))).toBeNull();
+  });
+
+  it("prefers a rooftop address to one estimated along the street", () => {
+    expect(
+      bestAddress([
+        {
+          formatted_address: "16 Shongobiyi St, Isolo",
+          types: ["street_address"],
+          geometry: { location_type: "RANGE_INTERPOLATED" },
+        },
+        {
+          formatted_address: "14 Shongobiyi St, Isolo",
+          types: ["street_address"],
+          geometry: { location_type: "ROOFTOP" },
+        },
+      ]),
+    ).toBe("14 Shongobiyi St, Isolo");
+  });
+
+  it("keeps Google's order between equally good addresses", () => {
+    expect(
+      bestAddress([
+        { formatted_address: "1 A St", types: ["street_address"] },
+        { formatted_address: "2 B St", types: ["street_address"] },
+      ]),
+    ).toBe("1 A St");
   });
 });
 

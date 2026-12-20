@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
 import { BottomNav } from "@/components/BottomNav";
 import {
@@ -17,7 +17,7 @@ import { useRecentPlaces } from "@/hooks/useRecentPlaces";
 import type { ResolvedAddress } from "@/lib/address-search";
 import { LAGOS_BOUNDS } from "@/lib/api";
 import { publicEnv } from "@/lib/env";
-import type { Point } from "@/lib/geo";
+import { distanceMeters, type Point } from "@/lib/geo";
 import { loadGeocoder } from "@/lib/google-places";
 import type { MessageKey } from "@/lib/messages";
 import type { PickerStop } from "@/lib/pin";
@@ -74,6 +74,13 @@ function roundForPrivacy(value: number): number {
   return Math.round(value * 1000) / 1000;
 }
 
+// A phone's first position is often rough (from wifi or cell towers) and sharpens as GPS locks on.
+// So we keep listening for a while, keep the most exact reading, and stop early once it is this good.
+const GOOD_FIX_METERS = 15;
+const REFINE_FOR_MS = 12000;
+// Look the address up again only if the position has moved at least this far since the last lookup.
+const READDRESS_METERS = 10;
+
 export function HomeScreen({ stops }: { stops: PickerStop[] }) {
   const router = useRouter();
   const t = useT();
@@ -93,23 +100,29 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
   const [picking, setPicking] = useState<"from" | "to" | null>(null);
   // Numbers each "find me" request, so an old answer can never overwrite something typed since.
   const lookup = useRef(0);
+  // Stops listening to the phone's position, if we still are.
+  const stopWatching = useRef<(() => void) | null>(null);
 
   function cancelLookup() {
     lookup.current += 1;
+    stopWatching.current?.();
     setAccuracy(null);
     setNearby(null);
   }
 
+  // Leaving the screen stops the GPS, which also saves battery.
+  useEffect(() => () => stopWatching.current?.(), []);
+
   // Looks up the street address for a position, when the app uses Google. The position is sent to
   // Google only because the person tapped the target icon. If anything goes wrong, the box keeps
   // showing the coordinates.
-  async function findAddress(here: Point, mine: number) {
+  async function findAddress(here: Point, isCurrent: () => boolean) {
     const { mapProvider, googleMapsApiKey } = publicEnv;
     if (mapProvider !== "google" || googleMapsApiKey === null) return;
     try {
       const geocoder = await loadGeocoder(googleMapsApiKey);
       const address = await addressFor(geocoder, here);
-      if (address && lookup.current === mine) setFromText(address);
+      if (address && isCurrent()) setFromText(address);
     } catch {
       // Keep the coordinates.
     }
@@ -120,14 +133,45 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
       setStatus("unsupported");
       return;
     }
+    stopWatching.current?.();
     setStatus("finding");
     const mine = ++lookup.current;
-    navigator.geolocation.getCurrentPosition(
+    let bestAccuracy = Infinity;
+    let best: Point | null = null;
+    let addressed: Point | null = null;
+    let addressTicket = 0;
+
+    const lookUpAddress = (here: Point) => {
+      if (addressed && distanceMeters(addressed, here) < READDRESS_METERS) return;
+      addressed = here;
+      // Only the newest lookup may fill the box, so a slow earlier answer cannot overwrite it.
+      const ticket = ++addressTicket;
+      void findAddress(
+        here,
+        () => lookup.current === mine && ticket === addressTicket,
+      );
+    };
+
+    const stop = () => {
+      navigator.geolocation.clearWatch(watchId);
+      clearTimeout(timer);
+      if (stopWatching.current === stop) stopWatching.current = null;
+    };
+    // Settles on the best reading: its address is looked up once more if it has moved.
+    const finish = () => {
+      stop();
+      if (lookup.current === mine && best) lookUpAddress(best);
+    };
+
+    const watchId = navigator.geolocation.watchPosition(
       (pos) => {
-        if (lookup.current !== mine) return;
+        if (lookup.current !== mine) return stop();
+        // Only a sharper reading than the one we have replaces it.
+        if (pos.coords.accuracy >= bestAccuracy) return;
         const lat = roundForPrivacy(pos.coords.latitude);
         const lng = roundForPrivacy(pos.coords.longitude);
         if (!isInsideLagos(lat, lng)) {
+          stop();
           setStatus("outside");
           return;
         }
@@ -135,16 +179,31 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
         // address once Google finds it. The search starts from your own position and walks you to a
         // stop. What goes in the address of the results page is the rounded position.
         const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        setFromText(coordinatesLabel(here));
+        const first = best === null;
+        best = here;
+        bestAccuracy = pos.coords.accuracy;
+        if (first) setFromText(coordinatesLabel(here));
         setNearby(closestStop(here, stops));
         setFrom({ lat, lng, place: null });
         setAccuracy(Math.round(pos.coords.accuracy));
         setStatus("found");
-        void findAddress(here, mine);
+        // The first reading gets an address straight away, so you are not left waiting. Later,
+        // sharper readings update it when the search settles.
+        if (first) lookUpAddress(here);
+        if (pos.coords.accuracy <= GOOD_FIX_METERS) finish();
       },
-      () => setStatus("denied"),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+      () => {
+        // A failure after a good reading just ends the search: we keep what we have.
+        if (lookup.current !== mine) return stop();
+        if (best) return finish();
+        stop();
+        setStatus("denied");
+      },
+      // maximumAge 0: never reuse an old position from before you moved.
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
+    const timer = setTimeout(finish, REFINE_FOR_MS);
+    stopWatching.current = stop;
   }
 
   // Typing again undoes the choice, so the box can never say one thing and mean another.
