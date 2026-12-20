@@ -37,9 +37,9 @@ describe("search engine settings", () => {
     ]);
   });
 
-  it("is switched off right now", () => {
-    // On launch day, change ALLOW_SEARCH_ENGINES and this line together, on purpose.
-    expect(ALLOW_SEARCH_ENGINES).toBe(false);
+  it("is switched on since launch", () => {
+    // To hide the app again, change ALLOW_SEARCH_ENGINES and this line together, on purpose.
+    expect(ALLOW_SEARCH_ENGINES).toBe(true);
   });
 });
 

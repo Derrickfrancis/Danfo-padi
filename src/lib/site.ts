@@ -1,9 +1,9 @@
 import type { Metadata, MetadataRoute } from "next";
 
 // The one switch that decides whether search engines may list this app.
-// It stays false while the app is a private preview. Flip it to true on launch day,
-// and update the test that guards it, so the change is always deliberate.
-export const ALLOW_SEARCH_ENGINES = false;
+// It was false while the app was a private preview, and is true since launch (2026-12-20).
+// Change it only together with the test that guards it, so the change is always deliberate.
+export const ALLOW_SEARCH_ENGINES = true;
 
 // The pages worth finding in a search. Routes, trips and navigation depend on what someone
 // searched for, and saved trips live only on a phone, so they are left out.

@@ -54,7 +54,7 @@ The app runs with an empty `.env.local`: it uses OpenStreetMap and fare reports 
 | `SUPABASE_URL` | Fare reports | Your project address, like `https://abcdefghijklmnop.supabase.co`. |
 | `SUPABASE_SECRET_KEY` | Fare reports | Starts with `sb_secret_`. Server only: never give it a `NEXT_PUBLIC_` name. |
 
-Search engines are kept out while the app is a private preview: set `ALLOW_SEARCH_ENGINES` in `src/lib/site.ts` to `true` (and update its test) on launch day.
+Search engines may list the app. To hide it again, set `ALLOW_SEARCH_ENGINES` in `src/lib/site.ts` to `false` and update its test.
 
 Never commit `.env.local`. Only `.env.example`, which holds no values, belongs in git.
 
