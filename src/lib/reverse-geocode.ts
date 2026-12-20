@@ -15,7 +15,7 @@ export type GeocoderApi = {
 };
 
 // Turns a position into a street address, or nothing if that is not possible. Failures are quiet on
-// purpose: the screen then keeps saying "My current location".
+// purpose: the screen then keeps showing the coordinates.
 export async function addressFor(
   geocoder: GeocoderApi,
   point: Point,
@@ -50,4 +50,10 @@ export function closestStop(
       nearest = { name: stop.name, meters };
   }
   return nearest;
+}
+
+// Your exact position as numbers, shown until (or instead of) a street address. Five decimal places
+// is about a metre, as exact as a phone's GPS gets.
+export function coordinatesLabel(point: Point): string {
+  return `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`;
 }

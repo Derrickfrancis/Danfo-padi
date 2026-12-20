@@ -24,7 +24,11 @@ import type { PickerStop } from "@/lib/pin";
 import type { PlaceMatch } from "@/lib/places";
 import { rememberPlaces } from "@/lib/recent-places-store";
 import { roughDistance } from "@/lib/coverage";
-import { addressFor, closestStop } from "@/lib/reverse-geocode";
+import {
+  addressFor,
+  closestStop,
+  coordinatesLabel,
+} from "@/lib/reverse-geocode";
 import { primaryButton } from "@/lib/ui";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -98,7 +102,7 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
 
   // Looks up the street address for a position, when the app uses Google. The position is sent to
   // Google only because the person tapped the target icon. If anything goes wrong, the box keeps
-  // saying "My current location", which still searches from the exact spot.
+  // showing the coordinates.
   async function findAddress(here: Point, mine: number) {
     const { mapProvider, googleMapsApiKey } = publicEnv;
     if (mapProvider !== "google" || googleMapsApiKey === null) return;
@@ -107,7 +111,7 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
       const address = await addressFor(geocoder, here);
       if (address && lookup.current === mine) setFromText(address);
     } catch {
-      // Keep the "My current location" wording.
+      // Keep the coordinates.
     }
   }
 
@@ -127,11 +131,11 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
           setStatus("outside");
           return;
         }
-        // The box shows where you are, not a stop: the search starts from your own position and
-        // walks you to a stop. The exact position is used only to find the street address and the
-        // closest stop. What goes in the address of the results page is the rounded one.
+        // The box shows exactly where you are, not a stop: first the coordinates, then the street
+        // address once Google finds it. The search starts from your own position and walks you to a
+        // stop. What goes in the address of the results page is the rounded position.
         const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        setFromText(t("home.currentLocation"));
+        setFromText(coordinatesLabel(here));
         setNearby(closestStop(here, stops));
         setFrom({ lat, lng, place: null });
         setAccuracy(Math.round(pos.coords.accuracy));

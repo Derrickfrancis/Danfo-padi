@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addressFor,
   closestStop,
+  coordinatesLabel,
   type GeocoderApi,
 } from "./reverse-geocode";
 import type { PickerStop } from "./pin";
@@ -75,5 +76,14 @@ describe("closestStop", () => {
 
   it("gives nothing when there are no stops", () => {
     expect(closestStop({ lat: 6.53, lng: 3.332 }, [])).toBeNull();
+  });
+});
+
+describe("coordinatesLabel", () => {
+  it("shows the exact position to about a metre", () => {
+    expect(coordinatesLabel({ lat: 6.523556, lng: 3.321758 })).toBe(
+      "6.52356, 3.32176",
+    );
+    expect(coordinatesLabel({ lat: 6.5, lng: 3.3 })).toBe("6.50000, 3.30000");
   });
 });
