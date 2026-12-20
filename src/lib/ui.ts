@@ -8,4 +8,4 @@ export const primaryButtonLarge =
   "flex h-14 w-full items-center justify-center rounded-[18px] bg-primary text-[17px] font-extrabold text-white";
 
 export const iconButton =
-  "flex h-11 w-11 flex-none items-center justify-center rounded-pill border border-line-mid bg-white text-primary";
+  "flex h-11 w-11 flex-none items-center justify-center rounded-pill border border-line-mid bg-surface text-accent";

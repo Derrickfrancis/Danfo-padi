@@ -3,13 +3,16 @@
 import "leaflet/dist/leaflet.css";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/hooks/useLanguage";
 import { publicEnv, type MapProvider } from "@/lib/env";
 import {
   loadGoogleMaps,
   MapsLoadError,
   onMapsAuthFailure,
 } from "@/lib/google-maps-loader";
+import type { LangCode } from "@/lib/i18n";
 import type { Fix } from "@/lib/location-tracker";
+import type { MessageKey } from "@/lib/messages";
 import { pixelsToMeters } from "@/lib/map-scale";
 import type { TripMapData } from "@/lib/trip-map";
 
@@ -18,11 +21,10 @@ type Status = "idle" | "loading" | "ready" | "failed";
 // Why a map failed, in words a visitor can use. The exact technical reason goes to the browser's console.
 type Failure = "key" | "network" | "other";
 
-const FAILURE_MESSAGES: Record<Failure, string> = {
-  key: "The map service did not accept our key, so the map cannot load. The list below still shows the way.",
-  network:
-    "We could not reach the map service. Check your connection and try again. The list below still shows the way.",
-  other: "The map could not load. The list below still shows the way.",
+const FAILURE_MESSAGES: Record<Failure, MessageKey> = {
+  key: "map.failKey",
+  network: "map.failNetwork",
+  other: "map.failOther",
 };
 
 // A short description of an error for the console. It is only the error's own name and message.
@@ -329,10 +331,17 @@ type RouteMapProps = {
   // Where the person is right now, if they chose to be followed, and the stop they are heading for.
   you?: Fix | null;
   goingTo?: Target | null;
+  lang?: LangCode; // the language the server built the screen in
 };
 
 // A map of one trip. Nothing is sent to the map service until the person asks to see the map.
-export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
+export function RouteMap({
+  data,
+  you = null,
+  goingTo = null,
+  lang,
+}: RouteMapProps) {
+  const t = useT(lang);
   const { mapProvider: provider, googleMapsApiKey: apiKey } = publicEnv;
   const available = provider === "osm" || apiKey !== null;
   const container = useRef<HTMLDivElement>(null);
@@ -398,12 +407,12 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
       className="rounded-card border border-line-mid p-4"
     >
       <h2 id="map-heading" className="text-xs font-bold text-primary-deep">
-        MAP
+        {t("map.heading")}
       </h2>
 
       {!available && (
         <p className="mt-1 text-[13px] text-muted">
-          The map is not available right now.
+          {t("map.unavailable")}
         </p>
       )}
 
@@ -414,9 +423,9 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
             setRequested(true);
             setStatus("loading");
           }}
-          className="mt-2 flex min-h-11 w-full items-center justify-center rounded-field bg-primary-light text-sm font-bold text-primary"
+          className="mt-2 flex min-h-11 w-full items-center justify-center rounded-field bg-primary-light text-sm font-bold text-accent"
         >
-          Show map
+          {t("map.show")}
         </button>
       )}
 
@@ -424,14 +433,14 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
         <div
           ref={container}
           role="region"
-          aria-label="Map of the trip"
+          aria-label={t("map.region")}
           className="mt-3 h-64 w-full overflow-hidden rounded-chip bg-primary-light"
         />
       )}
 
       {status === "loading" && (
         <p role="status" className="mt-2 text-[13px] text-muted">
-          Loading the map...
+          {t("map.loading")}
         </p>
       )}
       {status === "failed" && (
@@ -440,7 +449,7 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
             role="alert"
             className="mt-2 text-[13px] leading-normal text-muted"
           >
-            {FAILURE_MESSAGES[failure]}
+            {t(FAILURE_MESSAGES[failure])}
           </p>
           <button
             type="button"
@@ -448,9 +457,9 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
               setRequested(false);
               setStatus("idle");
             }}
-            className="mt-2 flex min-h-11 w-full items-center justify-center rounded-field bg-primary-light text-sm font-bold text-primary"
+            className="mt-2 flex min-h-11 w-full items-center justify-center rounded-field bg-primary-light text-sm font-bold text-accent"
           >
-            Try again
+            {t("common.tryAgain")}
           </button>
         </>
       )}
@@ -458,11 +467,11 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
         <div className="mt-2 text-[13px] text-muted">
           {drawnProvider !== provider && (
             <p role="status">
-              Google Maps could not load, so this map is using OpenStreetMap.
+              {t("map.fallback")}
             </p>
           )}
           {you && (
-            <p>The blue dot is you. The dashed line points to the next stop.</p>
+            <p>{t("map.you")}</p>
           )}
         </div>
       )}
@@ -474,9 +483,11 @@ export function RouteMap({ data, you = null, goingTo = null }: RouteMapProps) {
       </ol>
 
       <p className="mt-2 text-[13px] leading-normal text-muted">
-        {`Straight lines between stops, not the exact road. Showing the map contacts ${PROVIDER_NAMES[drawnProvider ?? provider]}.`}{" "}
-        <Link href="/privacy" className="font-semibold text-primary underline">
-          Privacy notice
+        {t("map.note", {
+          provider: PROVIDER_NAMES[drawnProvider ?? provider],
+        })}{" "}
+        <Link href="/privacy" className="font-semibold text-accent underline">
+          {t("map.privacy")}
         </Link>
       </p>
     </section>

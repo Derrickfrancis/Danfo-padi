@@ -1,3 +1,4 @@
+import { english, type Translate } from "./messages";
 import { LAGOS_BOUNDS } from "./api";
 import { distanceMeters } from "./geo";
 
@@ -53,13 +54,16 @@ export function describeDistance(
   meters: number,
   name: string,
   reached: boolean,
+  t: Translate = english,
 ): string {
-  if (reached) return `You look to be at ${name}`;
-  if (meters < 100)
-    return `About ${Math.max(Math.round(meters / 10) * 10, 10)} m to ${name}`;
-  if (meters < 1000)
-    return `About ${Math.round(meters / 50) * 50} m to ${name}`;
-  return `About ${(meters / 1000).toFixed(1)} km to ${name}`;
+  if (reached) return t("distance.at", { stop: name });
+  const distance =
+    meters < 100
+      ? `${Math.max(Math.round(meters / 10) * 10, 10)} m`
+      : meters < 1000
+        ? `${Math.round(meters / 50) * 50} m`
+        : `${(meters / 1000).toFixed(1)} km`;
+  return t("distance.to", { distance, stop: name });
 }
 
 // The part of the browser's location tool that we use. Passing it in lets the tests use a pretend one.

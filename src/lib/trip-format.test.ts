@@ -66,7 +66,7 @@ describe("number and time formatting", () => {
 
   it("writes every mode as a capital-letter tag", () => {
     const modes = ["walk", "keke", "bus", "brt", "rail", "ferry"] as const;
-    expect(modes.map(modeTag)).toEqual([
+    expect(modes.map((mode) => modeTag(mode))).toEqual([
       "WALK",
       "KEKE",
       "BUS",
@@ -98,7 +98,7 @@ describe("fares and trust", () => {
 
   it("describes each level of trust in words", () => {
     expect(
-      (["sample", "low", "medium", "high"] as const).map(confidenceLabel),
+      (["sample", "low", "medium", "high"] as const).map((level) => confidenceLabel(level)),
     ).toEqual([
       "Sample estimate, not yet verified",
       "Based on one report",

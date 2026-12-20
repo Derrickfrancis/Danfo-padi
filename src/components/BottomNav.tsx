@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useT } from "@/hooks/useLanguage";
+import type { MessageKey } from "@/lib/messages";
 
-const ITEMS = [
-  { href: "/home", label: "Home" },
-  { href: "/add-route", label: "Add route" },
-  { href: "/saved", label: "Saved" },
+const ITEMS: { href: string; label: MessageKey }[] = [
+  { href: "/home", label: "nav.home" },
+  { href: "/saved", label: "nav.saved" },
 ];
 
 export function BottomNav() {
   const pathname = usePathname();
+  const t = useT();
   return (
-    <nav aria-label="Main" className="mt-auto flex justify-between border-t border-line-soft px-10 pt-3 pb-safe">
+    <nav aria-label={t("nav.main")} className="mt-auto flex justify-between border-t border-line-soft px-10 pt-3 pb-safe">
       {ITEMS.map((item) => {
         const active = pathname === item.href;
         return (
@@ -21,10 +23,10 @@ export function BottomNav() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={`flex min-h-11 items-center justify-center text-xs ${
-              active ? "font-bold text-primary" : "font-semibold text-muted"
+              active ? "font-bold text-accent" : "font-semibold text-muted"
             }`}
           >
-            {item.label}
+            {t(item.label)}
           </Link>
         );
       })}

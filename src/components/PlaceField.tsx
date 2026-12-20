@@ -3,11 +3,13 @@
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useAddressSearch } from "@/hooks/useAddressSearch";
 import { useAddressSuggestions } from "@/hooks/useAddressSuggestions";
+import { useT } from "@/hooks/useLanguage";
 import {
   MIN_QUERY_CHARS,
   usePlaceSuggestions,
 } from "@/hooks/usePlaceSuggestions";
 import type { AddressSuggestion, ResolvedAddress } from "@/lib/address-search";
+import type { MessageKey } from "@/lib/messages";
 import type { PlaceMatch } from "@/lib/places";
 import type { FetchPlacesFailure } from "@/lib/places-client";
 import {
@@ -17,13 +19,13 @@ import {
 } from "@/lib/suggestion-options";
 
 // What to say when our stop lookup fails. "aborted" means a newer search replaced it: say nothing.
-const FAILURE_MESSAGES: Record<FetchPlacesFailure, string> = {
-  aborted: "",
-  network: "No connection. Check your data and try again.",
-  rate_limited: "Too many searches. Wait a moment and try again.",
-  bad_request: "That search was not understood. Try fewer letters.",
-  server_error: "Suggestions are not available right now.",
-  bad_response: "Suggestions are not available right now.",
+const FAILURE_MESSAGES: Record<FetchPlacesFailure, MessageKey | null> = {
+  aborted: null,
+  network: "place.network",
+  rate_limited: "place.rateLimited",
+  bad_request: "place.badRequest",
+  server_error: "place.unavailable",
+  bad_response: "place.unavailable",
 };
 
 type PlaceFieldProps = {
@@ -39,7 +41,7 @@ type PlaceFieldProps = {
 };
 
 const rowClass =
-  "flex items-center gap-3 rounded-chip text-primary focus-within:outline-3 focus-within:-outline-offset-2 focus-within:outline-glow";
+  "flex items-center gap-3 rounded-chip text-accent focus-within:outline-3 focus-within:-outline-offset-2 focus-within:outline-glow";
 const inputClass =
   "h-12 w-full min-w-0 flex-1 border-0 bg-transparent text-[15px] font-semibold text-ink outline-none placeholder:font-semibold placeholder:text-muted";
 
@@ -58,6 +60,7 @@ export function PlaceField({
   trailing,
 }: PlaceFieldProps) {
   const listId = useId();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [resolving, setResolving] = useState(false);
@@ -134,13 +137,16 @@ export function PlaceField({
 
   // What to say when there is nothing to list.
   const searching = loading || addresses.loading;
+  const failureKey = failure ? FAILURE_MESSAGES[failure] : null;
   const emptyMessage = failure
-    ? FAILURE_MESSAGES[failure]
+    ? failureKey
+      ? t(failureKey)
+      : ""
     : searching
-      ? "Looking for places..."
+      ? t("place.looking")
       : addressApi
-        ? "No match found. Try a landmark or a street name."
-        : "No match yet. We only know a few stops so far.";
+        ? t("place.noMatchAddress")
+        : t("place.noMatchStops");
 
   return (
     <div className="relative">
@@ -176,8 +182,8 @@ export function PlaceField({
         <ul
           id={listId}
           role="listbox"
-          aria-label={`${label} suggestions`}
-          className="absolute top-full right-0 left-0 z-20 mt-1 max-h-64 overflow-auto rounded-card border border-line-mid bg-white py-1 text-ink shadow-xl"
+          aria-label={t("place.suggestions", { label })}
+          className="absolute top-full right-0 left-0 z-20 mt-1 max-h-64 overflow-auto rounded-card border border-line-mid bg-surface py-1 text-ink shadow-xl"
         >
           {options.map((option, index) => (
             <li
@@ -195,7 +201,9 @@ export function PlaceField({
                   <span className="text-[15px] font-semibold">
                     {option.place.name}
                   </span>
-                  <span className="text-xs text-muted">{`Stop · ${option.place.area}`}</span>
+                  <span className="text-xs text-muted">
+                    {t("place.stop", { area: option.place.area })}
+                  </span>
                 </>
               ) : (
                 <>
@@ -204,8 +212,10 @@ export function PlaceField({
                   </span>
                   <span className="text-xs text-muted">
                     {option.suggestion.secondary
-                      ? `Address · ${option.suggestion.secondary}`
-                      : "Address"}
+                      ? t("place.addressAt", {
+                          where: option.suggestion.secondary,
+                        })
+                      : t("place.address")}
                   </span>
                 </>
               )}
@@ -218,7 +228,7 @@ export function PlaceField({
           )}
           {options.length > 0 && addresses.failed && (
             <li role="presentation" className="px-4 py-2 text-xs text-muted">
-              Address search is not available right now.
+              {t("place.addressOff")}
             </li>
           )}
         </ul>
@@ -226,19 +236,19 @@ export function PlaceField({
 
       {resolving && (
         <p role="status" className="px-1 pb-1 text-xs text-muted">
-          Finding that spot...
+          {t("place.finding")}
         </p>
       )}
       {addressProblem && (
         <p role="alert" className="px-1 pb-1 text-xs text-muted">
-          We could not use that address. Try another, or pick it on the map.
+          {t("place.addressProblem")}
         </p>
       )}
 
       {/* Tells a screen reader how many lines are available, once we know. */}
       <span role="status" className="sr-only">
         {showList && !searching && !failure
-          ? `${options.length} suggestions available`
+          ? t("place.count", { n: options.length })
           : ""}
       </span>
     </div>

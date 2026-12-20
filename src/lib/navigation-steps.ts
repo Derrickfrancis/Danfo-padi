@@ -2,7 +2,8 @@ import type { Segment, Stop } from "./domain";
 import { distanceMeters, type Point } from "./geo";
 import type { TripOption } from "./search";
 import { BOARDING_WAIT_MINUTES } from "./summary";
-import { formatMinutes, formatNaira, isEstimate } from "./trip-format";
+import { english, type MessageKey, type Translate } from "./messages";
+import { estimateSuffix, formatMinutes, formatNaira } from "./trip-format";
 
 // One screen of the step-by-step guide.
 export type NavigationStep = {
@@ -15,13 +16,13 @@ export type NavigationStep = {
   target: { name: string; lat: number; lng: number } | null;
 };
 
-const MODE_NAMES: Record<Segment["mode"], string> = {
-  walk: "Walk",
-  keke: "Keke",
-  bus: "Bus",
-  brt: "BRT",
-  rail: "Train",
-  ferry: "Ferry",
+const MODE_KEYS: Record<Segment["mode"], MessageKey> = {
+  walk: "mode.walk",
+  keke: "mode.keke",
+  bus: "mode.bus",
+  brt: "mode.brt",
+  rail: "mode.rail",
+  ferry: "mode.ferry",
 };
 
 const SAME_TARGET_METERS = 8;
@@ -51,8 +52,10 @@ export function buildNavigationSteps(
   trip: Pick<TripOption, "journey" | "access" | "egress" | "summary">,
   stopById: (id: string) => Stop | undefined,
   destination: Point,
+  t: Translate = english,
 ): NavigationStep[] {
-  const nameOf = (id: string) => stopById(id)?.name ?? "the next stop";
+  const nameOf = (id: string) => stopById(id)?.name ?? t("step.nextStop");
+  const minutes = (min: number, max: number) => formatMinutes(min, max, t);
   // Where a step ends, if we know the stop.
   const targetOf = (id: string) => {
     const stop = stopById(id);
@@ -68,10 +71,14 @@ export function buildNavigationSteps(
   if (trip.access.walkMinutes > 0) {
     addStep({
       kind: "walk",
-      tag: "WALK",
-      title: `Walk to ${trip.access.stop.name}`,
-      detail: `It is about ${trip.access.meters} m from where you are.`,
-      facts: [`About ${trip.access.walkMinutes} min`],
+      tag: t("tag.walk"),
+      title: t("step.walkTo", { stop: trip.access.stop.name }),
+      detail: t("step.walkFromHere", { m: trip.access.meters }),
+      facts: [
+        t("step.about", {
+          time: minutes(trip.access.walkMinutes, trip.access.walkMinutes),
+        }),
+      ],
       target: targetOf(trip.access.stop.id),
     });
   }
@@ -83,10 +90,10 @@ export function buildNavigationSteps(
     if (leg.mode === "walk") {
       addStep({
         kind: "walk",
-        tag: "WALK",
-        title: `Walk to ${to}`,
+        tag: t("tag.walk"),
+        title: t("step.walkTo", { stop: to }),
         detail: leg.description,
-        facts: [formatMinutes(leg.time_min, leg.time_max)],
+        facts: [minutes(leg.time_min, leg.time_max)],
         target: targetOf(leg.to_stop_id),
       });
       continue;
@@ -95,18 +102,20 @@ export function buildNavigationSteps(
     // Only repeat the description when it says something more than "A to B".
     const restates =
       leg.description.trim().toLowerCase() === `${from} to ${to}`.toLowerCase();
-    const name = MODE_NAMES[leg.mode];
+    const name = t(MODE_KEYS[leg.mode]);
+    const board = t("step.board", { stop: from });
     addStep({
       kind: "ride",
-      tag: name.toUpperCase(),
-      title: `${name} to ${to}`,
-      detail: restates
-        ? `Board at ${from}.`
-        : `Board at ${from}. ${sentence(leg.description)}`,
+      tag: leg.mode.toUpperCase(),
+      title: t("step.ride", { mode: name, stop: to }),
+      detail: restates ? board : `${board} ${sentence(leg.description)}`,
       facts: [
-        `${formatMinutes(leg.time_min, leg.time_max)} on board`,
-        `${formatNaira(leg.fare_min, leg.fare_max)}${isEstimate([leg]) ? " est." : ""}`,
-        `Waiting: about ${BOARDING_WAIT_MINUTES.min}\u2013${BOARDING_WAIT_MINUTES.max} min`,
+        t("step.onBoard", { time: minutes(leg.time_min, leg.time_max) }),
+        `${formatNaira(leg.fare_min, leg.fare_max)}${estimateSuffix([leg], t)}`,
+        t("step.waiting", {
+          low: BOARDING_WAIT_MINUTES.min,
+          high: BOARDING_WAIT_MINUTES.max,
+        }),
       ],
       target: targetOf(leg.to_stop_id),
     });
@@ -115,12 +124,19 @@ export function buildNavigationSteps(
   if (trip.egress.walkMinutes > 0) {
     addStep({
       kind: "walk",
-      tag: "WALK",
-      title: "Walk to your destination",
-      detail: `From ${trip.egress.stop.name}, it is about ${trip.egress.meters} m.`,
-      facts: [`About ${trip.egress.walkMinutes} min`],
+      tag: t("tag.walk"),
+      title: t("step.walkToDestination"),
+      detail: t("step.fromStop", {
+        stop: trip.egress.stop.name,
+        m: trip.egress.meters,
+      }),
+      facts: [
+        t("step.about", {
+          time: minutes(trip.egress.walkMinutes, trip.egress.walkMinutes),
+        }),
+      ],
       target: {
-        name: "your destination",
+        name: t("step.yourDestination"),
         lat: destination.lat,
         lng: destination.lng,
       },
@@ -129,13 +145,16 @@ export function buildNavigationSteps(
 
   addStep({
     kind: "arrive",
-    tag: "DONE",
-    title: "You have arrived",
-    detail:
-      "Fares and times can change, so what you pay may differ from this estimate.",
+    tag: t("tag.done"),
+    title: t("step.arrived"),
+    detail: t("step.arrivedDetail"),
     facts: [
-      `Total fare ${formatNaira(trip.summary.fareMin, trip.summary.fareMax)}${isEstimate(trip.journey.legs) ? " est." : ""}`,
-      `Trip time ${formatMinutes(trip.summary.timeMin, trip.summary.timeMax)}`,
+      t("step.totalFare", {
+        fare: `${formatNaira(trip.summary.fareMin, trip.summary.fareMax)}${estimateSuffix(trip.journey.legs, t)}`,
+      }),
+      t("step.tripTime", {
+        time: minutes(trip.summary.timeMin, trip.summary.timeMax),
+      }),
     ],
     target: null,
   });

@@ -1,0 +1,41 @@
+/* Light and dark colours for Danfo Padi, taken from the logo.
+   The theme is set by one attribute on the page: data-theme="light" or data-theme="dark". */
+
+/* Lets classes such as dark:hidden follow our own switch, not only the phone's setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  /* Cards, inputs and the phone-shaped frame. This was plain white before dark mode existed. */
+  --color-surface: #ffffff;
+  /* Purple for text, links and outlines. In dark mode it becomes the lavender from the logo. */
+  --color-accent: #5b2bd6;
+}
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-surface: #1b1530;
+  --color-accent: #b9a1ff;
+
+  --color-ink: #f3efff;
+  --color-muted: #b4aacf;
+
+  /* Buttons stay purple, a little brighter so they stand out from a dark page. White text on them is still easy to read. */
+  --color-primary: #6b3de8;
+  --color-primary-deep: #d5c8ff;
+  --color-primary-light: #2b2152;
+
+  --color-line: #4b3e78;
+  --color-line-mid: #3b3060;
+  --color-line-soft: #2e2550;
+  --color-glow: rgb(185 161 255 / 0.55);
+}
+
+/* The space around the phone-shaped frame on a wide screen. */
+:root[data-theme="dark"] body {
+  background: #0f0b1d;
+}

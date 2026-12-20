@@ -37,14 +37,9 @@ export const WELCOME: Record<LangCode, { greet: string; tagline: string; cta: st
   },
 };
 
-export const STATES: { value: string; label: string; enabled: boolean }[] = [
-  { value: "lagos", label: "Lagos", enabled: true },
-  { value: "abuja", label: "Abuja (FCT) · coming soon", enabled: false },
-  { value: "ogun", label: "Ogun · coming soon", enabled: false },
-  { value: "oyo", label: "Oyo · coming soon", enabled: false },
-  { value: "rivers", label: "Rivers · coming soon", enabled: false },
-  { value: "kano", label: "Kano · coming soon", enabled: false },
-  { value: "enugu", label: "Enugu · coming soon", enabled: false },
+// The states we cover. Add one here when its routes are in the data.
+export const STATES: { value: string; label: string }[] = [
+  { value: "lagos", label: "Lagos" },
 ];
 
 export const LANG_STORAGE_KEY = "dp.lang";

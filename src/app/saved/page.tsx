@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { BottomNav } from "@/components/BottomNav";
 import { ChevronLeftIcon } from "@/components/Icons";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useT } from "@/hooks/useLanguage";
 import { useSavedTrips } from "@/hooks/useSavedTrips";
 import { unsaveTrip } from "@/lib/saved-trips-store";
 import { formatNaira } from "@/lib/trip-format";
@@ -13,17 +15,19 @@ import { iconButton } from "@/lib/ui";
 export default function SavedPage() {
   const hydrated = useHydrated();
   const trips = useSavedTrips();
+  const t = useT();
 
   return (
     <AppShell>
       <header className="flex items-center gap-3 px-6 pt-safe pb-4">
-        <Link href="/home" className={iconButton} aria-label="Back to home">
+        <Link href="/home" className={iconButton} aria-label={t("common.backHome")}>
           <ChevronLeftIcon />
         </Link>
         <div>
-          <h1 className="text-lg font-extrabold">Saved trips</h1>
-          <p className="text-[13px] text-muted">Your routes in one place</p>
+          <h1 className="text-lg font-extrabold">{t("saved.title")}</h1>
+          <p className="text-[13px] text-muted">{t("saved.subtitle")}</p>
         </div>
+        <ThemeToggle variant="plain" className="ml-auto" />
       </header>
 
       <div className="flex flex-col gap-3 px-6">
@@ -32,18 +36,17 @@ export default function SavedPage() {
             role="status"
             className="h-20 rounded-card bg-primary-light motion-safe:animate-pulse"
           >
-            <span className="sr-only">Loading saved trips...</span>
+            <span className="sr-only">{t("saved.loading")}</span>
           </div>
         )}
 
         {hydrated && trips.length === 0 && (
           <div className="rounded-card border border-dashed border-line p-4">
-            <p className="text-sm font-bold text-primary">
-              Save a trip from any route
+            <p className="text-sm font-bold text-accent">
+              {t("saved.emptyTitle")}
             </p>
             <p className="mt-1 text-[13px] leading-normal text-muted">
-              Open a fare breakdown and tap &ldquo;Save this trip&rdquo;. Saved
-              trips stay on this phone only.
+              {t("saved.emptyText")}
             </p>
           </div>
         )}
@@ -64,16 +67,19 @@ export default function SavedPage() {
                     {trip.title}
                   </p>
                   <p className="mt-0.5 text-[13px] text-muted">
-                    {`${trip.via} · ${formatNaira(trip.fareMin, trip.fareMax)}${trip.estimate ? " est." : ""}`}
+                    {`${trip.via} · ${formatNaira(trip.fareMin, trip.fareMax)}${trip.estimate ? t("common.est") : ""}`}
                   </p>
                 </Link>
                 <button
                   type="button"
                   onClick={() => unsaveTrip(trip.href)}
-                  aria-label={`Remove saved trip: ${trip.title}, ${trip.via}`}
+                  aria-label={t("saved.removeLabel", {
+                    title: trip.title,
+                    via: trip.via,
+                  })}
                   className="min-h-11 flex-none px-3 text-[13px] font-bold text-primary-deep"
                 >
-                  Remove
+                  {t("saved.remove")}
                 </button>
               </li>
             ))}

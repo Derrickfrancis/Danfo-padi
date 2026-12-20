@@ -1,3 +1,4 @@
+import { english, type Translate } from "./messages";
 import type { Stop } from "./domain";
 import { distanceMeters, type Point } from "./geo";
 
@@ -33,23 +34,29 @@ export function describeNoRoutes(
   origin: Point,
   destination: Point,
   maxWalkMeters: number = DEFAULT_WALK_METERS,
+  t: Translate = english,
 ): string {
   const start = nearestStop(origin, stops);
   const end = nearestStop(destination, stops);
-  if (start === null || end === null) return "We do not have any stops yet.";
+  if (start === null || end === null) return t("coverage.none");
 
   const startFar = start.meters > maxWalkMeters;
   const endFar = end.meters > maxWalkMeters;
-  const detail = (label: string, near: NearestStop) =>
-    `The nearest stop to ${label} is ${near.stop.name}, about ${roughDistance(near.meters)} away.`;
+  const detail = (place: string, near: NearestStop) =>
+    t("coverage.near", {
+      place,
+      stop: near.stop.name,
+      distance: roughDistance(near.meters),
+    });
+  const yourStart = t("coverage.yourStart");
+  const yourEnd = t("coverage.yourDestination");
+  const fewAreas = t("coverage.fewAreas");
 
   if (startFar && endFar) {
-    return `${detail("your start", start)} ${detail("your destination", end)} We only cover a few areas so far.`;
+    return `${detail(yourStart, start)} ${detail(yourEnd, end)} ${fewAreas}`;
   }
-  if (startFar)
-    return `${detail("your start", start)} We only cover a few areas so far.`;
-  if (endFar)
-    return `${detail("your destination", end)} We only cover a few areas so far.`;
+  if (startFar) return `${detail(yourStart, start)} ${fewAreas}`;
+  if (endFar) return `${detail(yourEnd, end)} ${fewAreas}`;
 
-  return "We know stops near both places, but no ride connects them yet.";
+  return t("coverage.noLink");
 }

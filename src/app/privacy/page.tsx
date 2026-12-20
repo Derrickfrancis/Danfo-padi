@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const metadata: Metadata = { title: "Privacy notice" };
 
@@ -14,12 +15,15 @@ export default function PrivacyPage() {
   return (
     <AppShell>
       <div className="px-6 pt-safe pb-safe">
-        <Link
-          href="/"
-          className="flex min-h-11 items-center text-sm font-bold text-primary"
-        >
-          Back
-        </Link>
+        <div className="flex items-center justify-between">
+          <Link
+            href="/"
+            className="flex min-h-11 items-center text-sm font-bold text-accent"
+          >
+            Back
+          </Link>
+          <ThemeToggle variant="plain" />
+        </div>
 
         <h1 className="mt-2 text-[26px] leading-tight font-extrabold">
           Privacy notice
@@ -82,7 +86,7 @@ export default function PrivacyPage() {
             href="https://wiki.osmfoundation.org/wiki/Privacy_Policy"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-primary underline"
+            className="font-semibold text-accent underline"
           >
             OpenStreetMap
           </a>
@@ -91,7 +95,7 @@ export default function PrivacyPage() {
             href="https://policies.google.com/privacy"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-primary underline"
+            className="font-semibold text-accent underline"
           >
             Google Maps
           </a>
@@ -114,17 +118,6 @@ export default function PrivacyPage() {
           negotiated and change with the time of day and traffic, so the price
           you pay can differ.
         </p>
-        <h2 className={heading}>Fare reports</h2>
-        <p className={paragraph}>
-          If you send a fare report, we save the ride you chose, the amount you
-          say you paid, the part of the day it was sent (worked out from our
-          clock), and your note if you write one. We do not ask for your name or
-          phone number and we do not save your location, so please do not put
-          personal details in the note. A person checks reports before they
-          change anything. They are kept in our database, which is provided by
-          Supabase.
-        </p>
-
         <h2 className={heading}>Fare reports</h2>
         <p className={paragraph}>
           If you send a fare report, we save the ride you chose, the amount you

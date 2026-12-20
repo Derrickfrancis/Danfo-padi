@@ -1,3 +1,4 @@
+import { english, type Translate } from "./messages";
 import { LAGOS_BOUNDS } from "./api";
 import { roughDistance } from "./coverage";
 import { distanceMeters, type Point } from "./geo";
@@ -48,10 +49,11 @@ export type PinDescription = {
 export function describePin(
   point: Point,
   stops: readonly PickerStop[],
+  t: Translate = english,
 ): PinDescription {
   if (!isInsideLagos(point)) {
     return {
-      text: "That spot is outside Lagos. Move the map back.",
+      text: t("pin.outside"),
       usable: false,
     };
   }
@@ -62,12 +64,15 @@ export function describePin(
     if (nearest === null || meters < nearest.meters) nearest = { stop, meters };
   }
   if (nearest === null)
-    return { text: "We do not have any stops yet.", usable: true };
+    return { text: t("coverage.none"), usable: true };
 
-  const base = `Nearest stop: ${nearest.stop.name}, about ${roughDistance(nearest.meters)} away.`;
+  const base = t("pin.nearest", {
+    stop: nearest.stop.name,
+    distance: roughDistance(nearest.meters),
+  });
   if (nearest.meters <= WALKABLE_METERS) return { text: base, usable: true };
   return {
-    text: `${base} That is too far to walk, so no routes start here yet. The purple dots are the stops we know.`,
+    text: `${base} ${t("pin.tooFar")}`,
     usable: true,
   };
 }

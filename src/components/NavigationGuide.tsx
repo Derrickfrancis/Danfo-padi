@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useT } from "@/hooks/useLanguage";
 import { useLocationTracking } from "@/hooks/useLocationTracking";
+import type { ReportableRide } from "@/lib/fare-report-client";
+import type { LangCode } from "@/lib/i18n";
 import { describeDistance, hasReached, metersTo } from "@/lib/location-tracker";
 import {
   nextStepIndex,
@@ -11,23 +14,32 @@ import {
 } from "@/lib/navigation-steps";
 import type { TripMapData } from "@/lib/trip-map";
 import { primaryButton } from "@/lib/ui";
+import { FareReportForm } from "./FareReportForm";
 import { RouteMap } from "./RouteMap";
 
 const secondaryButton =
-  "flex min-h-[52px] flex-1 items-center justify-center rounded-field border border-line-mid bg-white text-base font-bold text-primary disabled:cursor-not-allowed disabled:opacity-50";
+  "flex min-h-[52px] flex-1 items-center justify-center rounded-field border border-line-mid bg-surface text-base font-bold text-accent disabled:cursor-not-allowed disabled:opacity-50";
 
 const smallButton =
-  "mt-3 flex min-h-11 w-full items-center justify-center rounded-field bg-primary-light text-sm font-bold text-primary";
+  "mt-3 flex min-h-11 w-full items-center justify-center rounded-field bg-primary-light text-sm font-bold text-accent";
 
 type NavigationGuideProps = {
   steps: NavigationStep[]; // always ends with the "you have arrived" step
   mapData: TripMapData; // the line and dots for the map
+  rides: ReportableRide[]; // the rides with a fare, for "Report a wrong fare" at the end
+  lang?: LangCode; // the language the server built the steps in
 };
 
 // Shows one step of the trip at a time, with big text, Back and Next buttons, and the map below.
 // If the person chooses, it also follows their position, says how far the next stop is, and shows
 // them on the map with a dashed line to that stop.
-export function NavigationGuide({ steps, mapData }: NavigationGuideProps) {
+export function NavigationGuide({
+  steps,
+  mapData,
+  rides,
+  lang,
+}: NavigationGuideProps) {
+  const t = useT(lang);
   const [index, setIndex] = useState(0);
   const location = useLocationTracking();
 
@@ -52,13 +64,15 @@ export function NavigationGuide({ steps, mapData }: NavigationGuideProps) {
     <div className="flex flex-col gap-4 px-6 pb-safe">
       <div className="flex items-center justify-between">
         <p className="text-sm font-bold text-muted">
-          {arrived ? "Finished" : `Step ${index + 1} of ${stepsToDo}`}
+          {arrived
+            ? t("navigation.finished")
+            : t("navigation.step", { n: index + 1, total: stepsToDo })}
         </p>
       </div>
 
       <div
         role="progressbar"
-        aria-label="Trip progress"
+        aria-label={t("navigation.progress")}
         aria-valuemin={0}
         aria-valuemax={stepsToDo}
         aria-valuenow={Math.min(index, stepsToDo)}
@@ -75,7 +89,7 @@ export function NavigationGuide({ steps, mapData }: NavigationGuideProps) {
       {/* A polite announcement for screen readers whenever the step changes. */}
       <section
         aria-live="polite"
-        className="rounded-card border-2 border-primary p-5"
+        className="rounded-card border-2 border-accent p-5"
       >
         <span className="rounded-md bg-primary px-2 py-0.5 text-[11px] font-extrabold text-white">
           {step.tag}
@@ -102,10 +116,10 @@ export function NavigationGuide({ steps, mapData }: NavigationGuideProps) {
       {location.status === "tracking" && reached && !arrived && target && (
         <div role="status" className="rounded-card bg-primary-light p-4">
           <p className="text-sm font-bold text-primary-deep">
-            You look to be at {target.name}.
+            {t("navigation.lookAt", { stop: target.name })}
           </p>
           <button type="button" onClick={goNext} className={smallButton}>
-            Yes, go to the next step
+            {t("navigation.yesNext")}
           </button>
         </div>
       )}
@@ -117,11 +131,11 @@ export function NavigationGuide({ steps, mapData }: NavigationGuideProps) {
           onClick={() => setIndex((current) => previousStepIndex(current))}
           className={secondaryButton}
         >
-          Back
+          {t("common.back")}
         </button>
         {arrived ? (
           <Link href="/home" className={`${primaryButton} flex-1`}>
-            Back to home
+            {t("common.backHome")}
           </Link>
         ) : (
           <button
@@ -129,20 +143,17 @@ export function NavigationGuide({ steps, mapData }: NavigationGuideProps) {
             onClick={goNext}
             className={`${primaryButton} flex-1`}
           >
-            Next step
+            {t("navigation.next")}
           </button>
         )}
       </div>
 
       {arrived && (
-        <button
-          type="button"
-          disabled
-          title="Coming soon"
-          className={`${secondaryButton} flex-none`}
-        >
-          Report a wrong fare
-        </button>
+        <FareReportForm
+          lang={lang}
+          rides={rides}
+          buttonClassName={`${secondaryButton} flex-none`}
+        />
       )}
 
       {!arrived && (
@@ -154,23 +165,20 @@ export function NavigationGuide({ steps, mapData }: NavigationGuideProps) {
             id="follow-heading"
             className="text-xs font-bold text-primary-deep"
           >
-            YOUR LOCATION
+            {t("navigation.yourLocation")}
           </h2>
 
           {location.status === "off" && (
             <>
               <p className="mt-1 text-[13px] leading-normal text-muted">
-                Follow your location to see how far the next stop is, and to see
-                yourself on the map. It stays on this phone and is never sent to
-                us. Keep this screen open, because a web page cannot follow you
-                in the background.
+                {t("navigation.followIntro")}
               </p>
               <button
                 type="button"
                 onClick={location.start}
                 className={smallButton}
               >
-                Follow my location
+                {t("navigation.follow")}
               </button>
             </>
           )}
@@ -178,14 +186,14 @@ export function NavigationGuide({ steps, mapData }: NavigationGuideProps) {
           {location.status === "searching" && (
             <>
               <p role="status" className="mt-1 text-[13px] text-muted">
-                Finding where you are...
+                {t("navigation.finding")}
               </p>
               <button
                 type="button"
                 onClick={location.stop}
                 className={smallButton}
               >
-                Stop following
+                {t("navigation.stop")}
               </button>
             </>
           )}
@@ -198,16 +206,17 @@ export function NavigationGuide({ steps, mapData }: NavigationGuideProps) {
                       metersTo(fix, target),
                       target.name,
                       reached,
+                      t,
                     )
-                  : "Following your location"}
+                  : t("navigation.following")}
               </p>
-              <p className="mt-1 text-[13px] text-muted">{`Accuracy about ${Math.round(fix.accuracy)} m. It can be off between tall buildings.`}</p>
+              <p className="mt-1 text-[13px] text-muted">{t("navigation.accuracy", { m: Math.round(fix.accuracy) })}</p>
               <button
                 type="button"
                 onClick={location.stop}
                 className={smallButton}
               >
-                Stop following
+                {t("navigation.stop")}
               </button>
             </>
           )}
@@ -218,15 +227,14 @@ export function NavigationGuide({ steps, mapData }: NavigationGuideProps) {
                 role="alert"
                 className="mt-1 text-[13px] leading-normal text-muted"
               >
-                Location is blocked for this site. Allow it in your browser
-                settings, then try again.
+                {t("navigation.denied")}
               </p>
               <button
                 type="button"
                 onClick={location.start}
                 className={smallButton}
               >
-                Try again
+                {t("common.tryAgain")}
               </button>
             </>
           )}
@@ -237,15 +245,14 @@ export function NavigationGuide({ steps, mapData }: NavigationGuideProps) {
                 role="alert"
                 className="mt-1 text-[13px] leading-normal text-muted"
               >
-                We could not get your location. Check that location is switched
-                on and you are outdoors, then try again.
+                {t("navigation.unavailable")}
               </p>
               <button
                 type="button"
                 onClick={location.start}
                 className={smallButton}
               >
-                Try again
+                {t("common.tryAgain")}
               </button>
             </>
           )}
@@ -254,6 +261,7 @@ export function NavigationGuide({ steps, mapData }: NavigationGuideProps) {
 
       {/* While you are being followed, the map shows you and the way to the next stop. */}
       <RouteMap
+        lang={lang}
         data={mapData}
         you={location.status === "tracking" ? fix : null}
         goingTo={arrived ? null : target}

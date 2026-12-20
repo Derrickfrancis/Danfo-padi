@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/hooks/useLanguage";
 import { publicEnv } from "@/lib/env";
 import type { Point } from "@/lib/geo";
 import { readFix } from "@/lib/location-tracker";
@@ -31,7 +32,7 @@ type MapPickerProps = {
 };
 
 const secondaryButton =
-  "flex min-h-[52px] flex-1 items-center justify-center rounded-field border border-line-mid bg-white text-base font-bold text-primary disabled:cursor-not-allowed disabled:opacity-50";
+  "flex min-h-[52px] flex-1 items-center justify-center rounded-field border border-line-mid bg-surface text-base font-bold text-accent disabled:cursor-not-allowed disabled:opacity-50";
 
 // A full-screen map for choosing a spot. A pin stays in the middle of the screen and the person
 // moves the map underneath it. Nothing is sent to the map service until the screen is opened.
@@ -43,6 +44,7 @@ export function MapPicker({
   onConfirm,
   onCancel,
 }: MapPickerProps) {
+  const t = useT();
   const { mapProvider: provider, googleMapsApiKey: apiKey } = publicEnv;
   const container = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -144,14 +146,14 @@ export function MapPicker({
     );
   }
 
-  const description = describePin(center, stops);
+  const description = describePin(center, stops, t);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="picker-title"
-      className="fixed top-0 left-1/2 z-50 flex h-dvh w-full max-w-[430px] -translate-x-1/2 flex-col bg-white"
+      className="fixed top-0 left-1/2 z-50 flex h-dvh w-full max-w-[430px] -translate-x-1/2 flex-col bg-surface"
     >
       <header className="flex items-center justify-between gap-3 px-6 pt-safe pb-3">
         <h2
@@ -165,25 +167,25 @@ export function MapPicker({
         <button
           type="button"
           onClick={onCancel}
-          className="min-h-11 px-2 text-sm font-bold text-primary"
+          className="min-h-11 px-2 text-sm font-bold text-accent"
         >
-          Cancel
+          {t("common.cancel")}
         </button>
       </header>
 
       <div className="relative isolate min-h-0 flex-1">
         <div ref={container} className="absolute inset-0 bg-primary-light" />
         {!mapFailed && (
-          <div className="pointer-events-none absolute top-1/2 left-1/2 z-[1000] -translate-x-1/2 -translate-y-full text-primary">
+          <div className="pointer-events-none absolute top-1/2 left-1/2 z-[1000] -translate-x-1/2 -translate-y-full text-accent">
             <PinIcon size={40} />
           </div>
         )}
         {mapFailed && (
           <p
             role="alert"
-            className="absolute inset-x-6 top-6 z-[1000] rounded-chip bg-white p-3 text-sm text-muted shadow"
+            className="absolute inset-x-6 top-6 z-[1000] rounded-chip bg-surface p-3 text-sm text-muted shadow"
           >
-            The map could not load. Go back and type the place instead.
+            {t("picker.failed")}
           </p>
         )}
       </div>
@@ -194,7 +196,7 @@ export function MapPicker({
             role="status"
             className="rounded-chip bg-primary-light px-3.5 py-2.5 text-[13px] font-semibold text-primary-deep"
           >
-            Google Maps could not load, so this picker is using OpenStreetMap.
+            {t("picker.fallback")}
           </p>
         )}
         <p role="status" className="text-sm leading-normal font-semibold">
@@ -203,29 +205,27 @@ export function MapPicker({
 
         {find.status === "finding" && (
           <p className="text-[13px] text-muted">
-            Finding where your device thinks you are...
+            {t("picker.finding")}
           </p>
         )}
         {find.status === "found" && find.accuracy !== null && (
           <p className="text-[13px] leading-normal text-muted">
-            {`Your device says you are inside the blue circle (about ${Math.round(find.accuracy)} m wide). Move the map so the pin is on your exact spot.`}
+            {t("picker.found", { m: Math.round(find.accuracy) })}
           </p>
         )}
         {find.status === "denied" && (
           <p role="alert" className="text-[13px] leading-normal text-muted">
-            Location is blocked for this site. Allow it in your browser
-            settings, or just move the map to your spot.
+            {t("picker.denied")}
           </p>
         )}
         {find.status === "unavailable" && (
           <p role="alert" className="text-[13px] leading-normal text-muted">
-            We could not get your location. Move the map to your spot instead.
+            {t("picker.unavailable")}
           </p>
         )}
         {find.status === "outside" && (
           <p role="alert" className="text-[13px] leading-normal text-muted">
-            Your device reports a position outside Lagos, so we ignored it. Move
-            the map to your real spot.
+            {t("picker.outside")}
           </p>
         )}
 
@@ -236,7 +236,7 @@ export function MapPicker({
             disabled={mapFailed}
             className={secondaryButton}
           >
-            My location
+            {t("picker.myLocation")}
           </button>
           <button
             type="button"
@@ -244,7 +244,7 @@ export function MapPicker({
             disabled={!description.usable || mapFailed}
             className={`${primaryButton} flex-1`}
           >
-            Use this spot
+            {t("picker.useSpot")}
           </button>
         </div>
       </div>

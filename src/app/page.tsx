@@ -6,7 +6,9 @@ import { AppShell } from "@/components/AppShell";
 import { GlobeIcon, PinIcon } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
 import { SelectField } from "@/components/SelectField";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { LANGUAGES, STATES, WELCOME, type LangCode } from "@/lib/i18n";
+import { translator } from "@/lib/messages";
 import {
   getLanguage,
   getServerLanguage,
@@ -28,6 +30,7 @@ export default function WelcomePage() {
   }
 
   const copy = WELCOME[lang];
+  const t = translator(lang);
 
   return (
     <AppShell>
@@ -55,8 +58,11 @@ export default function WelcomePage() {
           <circle cx="352" cy="226" r="9" fill="#fff" />
           <circle cx="352" cy="226" r="3.5" fill="#5B2BD6" />
         </svg>
+        <div className="absolute top-0 right-0 z-10 px-6 pt-safe">
+          <ThemeToggle />
+        </div>
         <div className="relative flex flex-col items-center gap-3.5 pt-safe-hero">
-          <div className="flex h-[116px] w-[116px] items-center justify-center rounded-[34px] bg-white shadow-[0_12px_28px_rgba(30,10,90,0.35)]">
+          <div className="flex h-[116px] w-[116px] items-center justify-center rounded-[34px] bg-surface shadow-[0_12px_28px_rgba(30,10,90,0.35)]">
             <Logo />
           </div>
           <p className="text-[34px] font-extrabold tracking-tight text-white">
@@ -65,7 +71,7 @@ export default function WelcomePage() {
         </div>
       </div>
 
-      <div className="relative -mt-8 flex flex-1 flex-col gap-[18px] rounded-t-sheet bg-white px-6 pt-8 pb-safe">
+      <div className="relative -mt-8 flex flex-1 flex-col gap-[18px] rounded-t-sheet bg-surface px-6 pt-8 pb-safe">
         <div>
           <h1 className="text-[26px] font-extrabold">{copy.greet}</h1>
           <p className="mt-1.5 text-[15px] leading-normal text-muted">
@@ -75,7 +81,7 @@ export default function WelcomePage() {
 
         <SelectField
           id="language"
-          label="Language"
+          label={t("welcome.language")}
           icon={<GlobeIcon />}
           value={lang}
           onChange={onLangChange}
@@ -89,13 +95,13 @@ export default function WelcomePage() {
 
         <SelectField
           id="state"
-          label="State"
+          label={t("welcome.state")}
           icon={<PinIcon />}
           value={state}
           onChange={(e) => setState(e.target.value)}
         >
           {STATES.map((s) => (
-            <option key={s.value} value={s.value} disabled={!s.enabled}>
+            <option key={s.value} value={s.value}>
               {s.label}
             </option>
           ))}

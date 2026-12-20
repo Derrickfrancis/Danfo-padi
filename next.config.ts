@@ -154,6 +154,8 @@ const nextConfig: NextConfig = {
   },
   partialPrefetching: true,
   turbopack: {
+    // This folder is the project, even if a stray package-lock.json sits in a folder above it.
+    root: import.meta.dirname,
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

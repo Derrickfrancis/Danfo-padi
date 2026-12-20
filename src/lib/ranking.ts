@@ -1,4 +1,5 @@
 import type { Journey } from "./journeys";
+import { english, type Translate } from "./messages";
 import { summarizeJourney, type JourneySummary } from "./summary";
 
 export type Badge = "cheapest" | "fastest";
@@ -12,7 +13,13 @@ export type RankedJourney = {
   score: number; // 0 is best, 1 is worst
   badges: Badge[];
   isBest: boolean;
-  reason: string; // one plain-language line for the route card
+  reason: string; // one plain-language line for the route card, in English
+  reasonCode: ReasonCode; // the same line as data, so a screen can say it in any language
+};
+
+export type ReasonCode = {
+  kind: "only" | "both" | "cheapest" | "fastest" | "fewer" | "balance";
+  transfers: number;
 };
 
 // How much each thing matters when picking the best journey. They add up to 1.
@@ -78,28 +85,34 @@ function round4(value: number): number {
 
 /* ---------- The reason line ---------- */
 
-function describeTransfers(count: number): string {
-  if (count === 0) return "no transfer";
-  if (count === 1) return "one transfer";
-  return `${count} transfers`;
+function describeTransfers(count: number, t: Translate): string {
+  if (count === 0) return t("transfers.none");
+  if (count === 1) return t("transfers.one");
+  return t("transfers.many", { n: count });
 }
 
-// Built from fixed wording and numbers only. No user text goes in here.
-function buildReason(
+// Which reason applies. Built from numbers only. No user text goes in here.
+function buildReasonCode(
   summary: JourneySummary,
   best: JourneySummary,
   isCheapest: boolean,
   isFastest: boolean,
   onlyOne: boolean,
-): string {
-  const transfers = describeTransfers(summary.transfers);
-  if (onlyOne) return `Only route found, with ${transfers}`;
-  if (isCheapest && isFastest) return `Cheapest and fastest, with ${transfers}`;
-  if (isCheapest) return `Cheapest, with ${transfers}`;
-  if (isFastest) return `Fastest, with ${transfers}`;
-  if (summary.transfers < best.transfers)
-    return `Fewer transfers than the best match (${transfers})`;
-  return `A balance of cost and time, with ${transfers}`;
+): ReasonCode {
+  const transfers = summary.transfers;
+  if (onlyOne) return { kind: "only", transfers };
+  if (isCheapest && isFastest) return { kind: "both", transfers };
+  if (isCheapest) return { kind: "cheapest", transfers };
+  if (isFastest) return { kind: "fastest", transfers };
+  if (summary.transfers < best.transfers) return { kind: "fewer", transfers };
+  return { kind: "balance", transfers };
+}
+
+// The reason line for a route card, in the chosen language.
+export function reasonText(code: ReasonCode, t: Translate = english): string {
+  return t(`reason.${code.kind}`, {
+    transfers: describeTransfers(code.transfers, t),
+  });
 }
 
 /* ---------- What the rest of the app uses ---------- */
@@ -147,17 +160,19 @@ export function rankJourneys(journeys: readonly Journey[]): RankedJourney[] {
     if (isCheapest) badges.push("cheapest");
     if (isFastest) badges.push("fastest");
 
+    const reasonCode = buildReasonCode(
+      item.summary,
+      best.summary,
+      isCheapest,
+      isFastest,
+      onlyOne,
+    );
     return {
       ...item,
       badges,
       isBest: index === 0,
-      reason: buildReason(
-        item.summary,
-        best.summary,
-        isCheapest,
-        isFastest,
-        onlyOne,
-      ),
+      reason: reasonText(reasonCode),
+      reasonCode,
     };
   });
 }

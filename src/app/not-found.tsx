@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <AppShell>
       <div className="flex flex-1 flex-col justify-center gap-4 px-6">
-        <p className="text-sm font-bold text-primary">404</p>
+        <p className="text-sm font-bold text-accent">404</p>
         <h1 className="text-[26px] leading-tight font-extrabold">
           We could not find that page
         </h1>

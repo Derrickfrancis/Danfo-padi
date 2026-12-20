@@ -38,7 +38,7 @@ export default function ErrorPage({
         </button>
         <Link
           href="/home"
-          className="flex min-h-11 items-center justify-center text-sm font-bold text-primary"
+          className="flex min-h-11 items-center justify-center text-sm font-bold text-accent"
         >
           Back to home
         </Link>

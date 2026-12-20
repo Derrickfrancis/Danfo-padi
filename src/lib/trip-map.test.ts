@@ -5,6 +5,7 @@ import segmentsJson from "./fixtures/sample/segments.json";
 import stopsJson from "./fixtures/sample/stops.json";
 import { NetworkSchema } from "./domain";
 import { searchTrips } from "./search";
+import { translator } from "./messages";
 import { buildTripMap } from "./trip-map";
 
 const network = NetworkSchema.parse({
@@ -105,5 +106,60 @@ describe("buildTripMap", () => {
       "Mushin",
       "National Orthopaedic Hospital",
     ]);
+  });
+});
+
+describe("buildTripMap along the roads", () => {
+  const viaMushin = () =>
+    tripEndingWith(
+      searchTrips(network, ishaga, hospital),
+      "seg_walk_onipan_hospital",
+    );
+
+  it("follows a ride's road shape, and meets each stop's dot", () => {
+    const trip = viaMushin();
+    const ride = trip.journey.legs.find((leg) => leg.mode !== "walk")!;
+    const from = stopById(ride.from_stop_id)!;
+    const to = stopById(ride.to_stop_id)!;
+    // A bend between the two stops, like a road that goes round a block.
+    const bend = { lat: from.lat + 0.004, lng: (from.lng + to.lng) / 2 };
+    const map = buildTripMap(trip, stopById, ishaga, hospital, {
+      shapeOf: (id) => (id === ride.id ? [from, bend, to] : undefined),
+    });
+
+    const indexOf = (target: { lat: number; lng: number }) =>
+      map.path.findIndex(
+        (point) => point.lat === target.lat && point.lng === target.lng,
+      );
+    // The bend is drawn, after the ride's first stop and before its last.
+    expect(indexOf(bend)).toBeGreaterThan(indexOf(from));
+    expect(indexOf(bend)).toBeLessThan(indexOf(to));
+    // The dots are the same as without shapes: only the line changes.
+    expect(map.stops).toEqual(
+      buildTripMap(trip, stopById, ishaga, hospital).stops,
+    );
+  });
+
+  it("draws straight lines when no ride has a shape", () => {
+    const trip = viaMushin();
+    const plain = buildTripMap(trip, stopById, ishaga, hospital);
+    const noShapes = buildTripMap(trip, stopById, ishaga, hospital, {
+      shapeOf: () => undefined,
+    });
+    expect(noShapes).toEqual(plain);
+  });
+
+  it("names the start and the destination in the chosen language", () => {
+    const farStart = { lat: 6.5366, lng: 3.329 };
+    const farEnd = { lat: 6.5305, lng: 3.379 };
+    const trip = tripEndingWith(
+      searchTrips(network, farStart, farEnd, { maxWalkMeters: 600 }),
+      "seg_walk_onipan_hospital",
+    );
+    const map = buildTripMap(trip, stopById, farStart, farEnd, {
+      t: translator("pcm"),
+    });
+    expect(map.stops[0].label).toBe("Where you start");
+    expect(map.stops.at(-1)?.label).toBe("Where you dey go");
   });
 });

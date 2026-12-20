@@ -3,25 +3,26 @@
     "id": "stop_isolo_market",
     "name": "Isolo market",
     "area": "Isolo",
-    "lat": 6.529962,
-    "lng": 3.331985,
-    "type": "bus_stop"
+    "lat": 6.523555,
+    "lng": 3.321755,
+    "type": "bus_stop",
+    "local_alias": "Ire-Akari"
   },
   {
     "id": "stop_college_bus_stop",
     "name": "College Bus stop",
     "local_alias": "College",
     "area": "Isolo",
-    "lat": 6.53024,
-    "lng": 3.32823,
+    "lat": 6.529319,
+    "lng": 3.327574,
     "type": "bus_stop"
   },
   {
     "id": "stop_iyana_isolo",
     "name": "Iyana Isolo",
     "area": "Isolo",
-    "lat": 6.5292,
-    "lng": 3.3217,
+    "lat": 6.531435,
+    "lng": 3.335998,
     "type": "bus_stop"
   },
   {
@@ -29,17 +30,17 @@
     "name": "Ago Round-about",
     "local_alias": "Round about or Okota",
     "area": "Isolo",
-    "lat": 6.5166,
-    "lng": 3.3191,
+    "lat": 6.515752,
+    "lng": 3.319901,
     "type": "bus_stop"
   },
   {
     "id": "stop_kpako",
     "name": "Kpako",
-    "local_alias": "Mass burial",
+    "local_alias": "Pako",
     "area": "Isolo",
-    "lat": 6.5291,
-    "lng": 3.3217,
+    "lat": 6.52896,
+    "lng": 3.317893,
     "type": "bus_stop"
   },
   {
@@ -47,8 +48,8 @@
     "name": "Aye",
     "local_alias": "Aye",
     "area": "Isolo",
-    "lat": 6.5312,
-    "lng": 3.3214,
+    "lat": 6.530192,
+    "lng": 3.329287,
     "type": "bus_stop"
   },
   {
@@ -56,8 +57,8 @@
     "name": "7 and 8",
     "local_alias": "7,8",
     "area": "Isolo",
-    "lat": 6.5332,
-    "lng": 3.3214,
+    "lat": 6.550988,
+    "lng": 3.331913,
     "type": "bus_stop"
   },
   {
@@ -65,8 +66,8 @@
     "name": "General Hospital",
     "local_alias": "General Hospital",
     "area": "Isolo",
-    "lat": 6.5267,
-    "lng": 3.3182,
+    "lat": 6.527456,
+    "lng": 3.319334,
     "type": "bus_stop"
   },
   {
@@ -82,8 +83,8 @@
     "name": "Ishaga bus stop",
     "local_alias": "Ishaga",
     "area": "Isolo",
-    "lat": 6.52667,
-    "lng": 3.32583,
+    "lat": 6.525284,
+    "lng": 3.324136,
     "type": "bus_stop"
   },
   {
@@ -91,8 +92,8 @@
     "name": "NNPC Isolo",
     "local_alias": "Old English or Tantalizer",
     "area": "Isolo",
-    "lat": 6.5299,
-    "lng": 3.332,
+    "lat": 6.529852,
+    "lng": 3.327968,
     "type": "bus_stop"
   },
   {
@@ -100,8 +101,8 @@
     "name": "Ejigbo",
     "local_alias": "Ejigbo",
     "area": "Isolo",
-    "lat": 6.55072,
-    "lng": 3.30672,
+    "lat": 6.551851,
+    "lng": 3.301145,
     "type": "bus_stop"
   },
   {
@@ -109,33 +110,33 @@
     "name": "Cele",
     "local_alias": "Express",
     "area": "Isolo",
-    "lat": 6.5058,
-    "lng": 3.3228,
+    "lat": 6.508945,
+    "lng": 3.321521,
     "type": "bus_stop"
   },
   {
     "id": "stop_cele_egbe",
     "name": "Cele-Egbe",
     "area": "Alimosho",
-    "lat": 6.5369,
-    "lng": 3.2827,
+    "lat": 6.540178,
+    "lng": 3.283999,
     "type": "bus_stop"
   },
   {
     "id": "stop_ilasa",
     "name": "Ilasa",
     "area": "Isolo",
-    "lat": 6.5244,
-    "lng": 3.3364,
+    "lat": 6.523248,
+    "lng": 3.333284,
     "type": "bus_stop"
   },
   {
     "id": "stop_oshodi",
     "name": "Oshodi",
-    "local_alias": "Oshodi",
+    "local_alias": "Oshodi Terminal 1",
     "area": "Oshodi",
-    "lat": 6.55504,
-    "lng": 3.34363,
+    "lat": 6.554064,
+    "lng": 3.35268,
     "type": "bus_stop"
   },
   {
@@ -149,10 +150,68 @@
   {
     "id": "stop_awani",
     "name": "Awani",
-    "local_alias": "Aswani Market or Local gov",
+    "local_alias": "Aswani market",
     "area": "Isolo",
-    "lat": 6.53957,
-    "lng": 3.33122,
+    "lat": 6.538282,
+    "lng": 3.331993,
     "type": "keke_park"
+  },
+  {
+    "id": "stop_bolade",
+    "name": "Bolade",
+    "area": "Oshodi",
+    "lat": 6.560141,
+    "lng": 3.349695,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_mafoluku",
+    "name": "Mafoluku bus terminal",
+    "local_alias": "Mafoluku",
+    "area": "Oshodi",
+    "lat": 6.555565,
+    "lng": 3.324022,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_ladipo",
+    "name": "Ladipo",
+    "area": "Oshodi",
+    "lat": 6.539706,
+    "lng": 3.344392,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_toyota",
+    "name": "Toyota bus stop",
+    "area": "Oshodi",
+    "lat": 6.545223,
+    "lng": 3.337958,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_ajao_estate",
+    "name": "Ajao Estate",
+    "area": "Isolo",
+    "lat": 6.551978,
+    "lng": 3.329094,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_jakande_gate",
+    "name": "Jakande Gate",
+    "local_alias": "Jakande Estate",
+    "area": "Isolo",
+    "lat": 6.530053,
+    "lng": 3.308411,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_chemist_okota_road",
+    "name": "Chemist (Okota Road)",
+    "area": "Isolo",
+    "lat": 6.52015,
+    "lng": 3.317614,
+    "type": "bus_stop"
   }
 ]

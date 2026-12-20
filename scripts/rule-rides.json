@@ -1,0 +1,18 @@
+{
+  "note": "Rides priced by the fare rule in src/lib/fare-rule.ts, not by a survey. Each line adds the ride both ways. Run: npm run price-rides",
+  "rides": [
+    { "mode": "bus", "from": "stop_oshodi", "to": "stop_bolade" },
+    { "mode": "bus", "from": "stop_oshodi", "to": "stop_toyota" },
+    { "mode": "bus", "from": "stop_toyota", "to": "stop_ladipo" },
+    { "mode": "bus", "from": "stop_oshodi", "to": "stop_ajao_estate" },
+    { "mode": "keke", "from": "stop_oshodi", "to": "stop_mafoluku" },
+    { "mode": "keke", "from": "stop_ajao_estate", "to": "stop_mafoluku" },
+    { "mode": "keke", "from": "stop_awani", "to": "stop_ajao_estate" },
+    { "mode": "keke", "from": "stop_jakande_gate", "to": "stop_kpako" },
+    { "mode": "keke", "from": "stop_jakande_gate", "to": "stop_ejigbo" },
+    { "mode": "keke", "from": "stop_jakande_gate", "to": "stop_isolo_market" },
+    { "mode": "bus", "vehicle": "korope", "from": "stop_jakande_gate", "to": "stop_oshodi" },
+    { "mode": "keke", "from": "stop_chemist_okota_road", "to": "stop_kpako" },
+    { "mode": "keke", "from": "stop_chemist_okota_road", "to": "stop_ago_round_about" }
+  ]
+}

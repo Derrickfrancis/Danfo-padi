@@ -1,24 +1,31 @@
 import Link from "next/link";
 import type { Point } from "@/lib/geo";
+import { english, type MessageKey, type Translate } from "@/lib/messages";
 import type { SortMode } from "@/lib/ranking";
 import { buildRoutesHref } from "@/lib/routes-query";
 
 // The three tabs on the Routes screen. They are the same trips in a different order.
-const TABS: { sort: SortMode; label: string }[] = [
-  { sort: "best", label: "All routes" },
-  { sort: "cheapest", label: "Cheapest" },
-  { sort: "fastest", label: "Fastest" },
+const TABS: { sort: SortMode; label: MessageKey }[] = [
+  { sort: "best", label: "routes.tab.best" },
+  { sort: "cheapest", label: "routes.tab.cheapest" },
+  { sort: "fastest", label: "routes.tab.fastest" },
 ];
 
 type RouteTabsProps = {
   active: SortMode;
   origin: Point;
   destination: Point;
+  t?: Translate;
 };
 
-export function RouteTabs({ active, origin, destination }: RouteTabsProps) {
+export function RouteTabs({
+  active,
+  origin,
+  destination,
+  t = english,
+}: RouteTabsProps) {
   return (
-    <nav aria-label="Sort routes" className="flex gap-2 px-6">
+    <nav aria-label={t("routes.sort")} className="flex gap-2 px-6">
       {TABS.map((tab) => {
         const isActive = tab.sort === active;
         return (
@@ -34,7 +41,7 @@ export function RouteTabs({ active, origin, destination }: RouteTabsProps) {
                 : "bg-primary-light text-primary-deep"
             }`}
           >
-            {tab.label}
+            {t(tab.label)}
           </Link>
         );
       })}

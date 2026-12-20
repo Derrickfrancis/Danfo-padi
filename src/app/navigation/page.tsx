@@ -3,11 +3,13 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { AppShell } from "@/components/AppShell";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { ChevronLeftIcon } from "@/components/Icons";
 import { Message } from "@/components/Message";
 import { NavigationGuide } from "@/components/NavigationGuide";
 
-import { getNetwork } from "@/lib/data";
+import { getNetwork, getSegmentShapes } from "@/lib/data";
+import { reportableRides } from "@/lib/fare-report-client";
 import { buildNavigationSteps } from "@/lib/navigation-steps";
 import { createRateLimiter, getClientKey } from "@/lib/rate-limit";
 import { buildRoutesHref, type RawParams } from "@/lib/routes-query";
@@ -15,6 +17,7 @@ import { searchTrips } from "@/lib/search";
 import { viaLabel } from "@/lib/trip-format";
 import { buildTripMap } from "@/lib/trip-map";
 import { buildTripHref, parseTripQuery } from "@/lib/trip-query";
+import { getRequestTranslator } from "@/lib/server-language";
 import { iconButton } from "@/lib/ui";
 
 // Every visit to this page runs a search, so it has its own limit too.
@@ -31,6 +34,7 @@ function NavigateLoading() {
           <ChevronLeftIcon />
         </Link>
         <div className="h-10 w-48 rounded-chip bg-primary-light motion-safe:animate-pulse" />
+        <ThemeToggle variant="plain" className="ml-auto" />
       </header>
       <div className="flex flex-col gap-4 px-6" role="status">
         {[0, 1].map((block) => (
@@ -58,14 +62,16 @@ export default function NavigatePage({ searchParams }: NavigatePageProps) {
 async function NavigateContent({ searchParams }: NavigatePageProps) {
   // Says: everything below is decided fresh for each visitor, at the moment they arrive.
   await connection();
+  const { lang, t } = await getRequestTranslator();
 
   // First gate: has this client asked too often?
   const rate = navigateLimiter.check(getClientKey(await headers()));
   if (!rate.allowed) {
     return (
       <Message
-        title="Too many searches"
-        text="Wait a moment, then try again."
+        title={t("msg.tooMany.title")}
+        text={t("msg.tooMany.text")}
+        lang={lang}
       />
     );
   }
@@ -76,8 +82,9 @@ async function NavigateContent({ searchParams }: NavigatePageProps) {
   if (!parsed.ok) {
     return (
       <Message
-        title="This link is not valid"
-        text="Go back and search again."
+        title={t("msg.badLink.title")}
+        text={t("msg.badLink.text")}
+        lang={lang}
       />
     );
   }
@@ -92,27 +99,32 @@ async function NavigateContent({ searchParams }: NavigatePageProps) {
   if (!trip) {
     return (
       <Message
-        title="This trip is no longer available"
-        text="Routes change as we add and check data. Go back and search again."
+        title={t("msg.gone.title")}
+        text={t("msg.gone.text")}
         href={buildRoutesHref(origin, destination, "best")}
-        actionLabel="Back to routes"
+        actionLabel={t("msg.backToRoutes")}
+        lang={lang}
       />
     );
   }
 
   const stopById = new Map(network.stops.map((stop) => [stop.id, stop]));
+  const stopName = (id: string) => stopById.get(id)?.name;
   const steps = buildNavigationSteps(
     trip,
     (id) => stopById.get(id),
     destination,
+    t,
   );
+  const shapes = await getSegmentShapes();
   const mapData = buildTripMap(
     trip,
     (id) => stopById.get(id),
     origin,
     destination,
+    { shapeOf: (id) => shapes.get(id), t },
   );
-  const via = viaLabel(trip.journey.legs, (id) => stopById.get(id)?.name);
+  const via = viaLabel(trip.journey.legs, stopName, t);
 
   return (
     <AppShell>
@@ -120,16 +132,24 @@ async function NavigateContent({ searchParams }: NavigatePageProps) {
         <Link
           href={buildTripHref(origin, destination, tripId)}
           className={iconButton}
-          aria-label="Back to the fare breakdown"
+          aria-label={t("navigation.backToBreakdown")}
         >
           <ChevronLeftIcon />
         </Link>
         <div className="min-w-0">
-          <h1 className="text-lg leading-tight font-extrabold">Navigation</h1>
+          <h1 className="text-lg leading-tight font-extrabold">
+            {t("navigation.title")}
+          </h1>
           <p className="text-[13px] text-muted">{via}</p>
         </div>
+        <ThemeToggle variant="plain" className="ml-auto" lang={lang} />
       </header>
-      <NavigationGuide steps={steps} mapData={mapData} />
+      <NavigationGuide
+        steps={steps}
+        mapData={mapData}
+        rides={reportableRides(trip.journey.legs, t, stopName)}
+        lang={lang}
+      />
     </AppShell>
   );
 }

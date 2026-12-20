@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -9,24 +8,25 @@ import {
   DotIcon,
   MapIcon,
   PinIcon,
-  PlusIcon,
   TargetIcon,
-  WarningIcon,
 } from "@/components/Icons";
 import { MapPicker } from "@/components/MapPicker";
 import { PlaceField } from "@/components/PlaceField";
+import { useT } from "@/hooks/useLanguage";
 import { useRecentPlaces } from "@/hooks/useRecentPlaces";
 import type { ResolvedAddress } from "@/lib/address-search";
 import { LAGOS_BOUNDS } from "@/lib/api";
 import { publicEnv } from "@/lib/env";
 import type { Point } from "@/lib/geo";
 import { loadGeocoder } from "@/lib/google-places";
+import type { MessageKey } from "@/lib/messages";
 import type { PickerStop } from "@/lib/pin";
 import type { PlaceMatch } from "@/lib/places";
 import { rememberPlaces } from "@/lib/recent-places-store";
 import { addressFor, labelForPosition } from "@/lib/reverse-geocode";
 import { primaryButton } from "@/lib/ui";
-
+import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 type LocateStatus =
   | "idle"
   | "finding"
@@ -39,19 +39,16 @@ type LocateStatus =
 // came from (or nothing, when it is their own location, an address, or a spot they pinned on the map).
 type Chosen = { lat: number; lng: number; place: PlaceMatch | null };
 
-const HINTS: Record<Exclude<LocateStatus, "found">, string> = {
-  idle: "Tap the target icon to use your location",
-  finding: "Finding where you dey...",
-  denied:
-    "We could not get your location. Type where you dey, or pick it on the map.",
-  unsupported:
-    "This phone cannot share its location. Type where you dey, or pick it on the map.",
-  outside:
-    "We only cover Lagos for now. Type where you dey, or pick it on the map.",
+const HINTS: Record<Exclude<LocateStatus, "found">, MessageKey> = {
+  idle: "home.hint.idle",
+  finding: "home.hint.finding",
+  denied: "home.hint.denied",
+  unsupported: "home.hint.unsupported",
+  outside: "home.hint.outside",
 };
 
 const roundButton =
-  "flex h-11 w-11 flex-none items-center justify-center rounded-pill border-0 bg-primary-light text-primary";
+  "flex h-11 w-11 flex-none items-center justify-center rounded-pill border-0 bg-primary-light text-accent";
 
 function toChosen(place: PlaceMatch): Chosen {
   return { lat: place.lat, lng: place.lng, place };
@@ -74,6 +71,7 @@ function roundForPrivacy(value: number): number {
 
 export function HomeScreen({ stops }: { stops: PickerStop[] }) {
   const router = useRouter();
+  const t = useT();
   const recentPlaces = useRecentPlaces();
   const [fromText, setFromText] = useState("");
   const [from, setFrom] = useState<Chosen | null>(null);
@@ -178,11 +176,11 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
   function confirmPin(point: Point) {
     if (picking === "from") {
       cancelLookup();
-      setFromText("Pinned on the map");
+      setFromText(t("home.pinned"));
       setFrom({ lat: point.lat, lng: point.lng, place: null });
       setStatus("idle");
     } else if (picking === "to") {
-      setToText("Pinned on the map");
+      setToText(t("home.pinned"));
       setTo({ lat: point.lat, lng: point.lng, place: null });
     }
     setPicking(null);
@@ -213,26 +211,29 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
     (fromText.trim() !== "" && !from) || (toText.trim() !== "" && !to);
   const hint =
     status === "found"
-      ? `Accuracy about ${accuracy ?? "?"} m. Not right? Tap the map icon to correct it.`
+      ? t("home.hint.found", { m: accuracy ?? "?" })
       : status !== "idle"
-        ? HINTS[status]
+        ? t(HINTS[status])
         : typedButNotPicked
-          ? "Pick a place from the list to continue"
-          : HINTS.idle;
+          ? t("home.hint.pick")
+          : t(HINTS.idle);
 
   return (
     <AppShell>
       <form id="route-search" onSubmit={findRoutes}>
         <div className="rounded-b-sheet bg-primary px-6 pt-safe pb-[22px] text-white">
-          <div className="text-lg font-extrabold">Danfo Padi</div>
+          <div className="flex items-center justify-between">
+            <Logo variant="onPurple" height={30} />
+            <ThemeToggle />
+          </div>
           <h1 className="mt-4 mb-[18px] text-[28px] leading-[1.2] font-extrabold">
-            Know which bus or keke to take
+            {t("home.title")}
           </h1>
 
-          <div className="rounded-card bg-white py-1 pr-2 pl-4 text-ink">
+          <div className="rounded-card bg-surface py-1 pr-2 pl-4 text-ink">
             <PlaceField
-              label="Where you Dey"
-              placeholder="Where you Dey"
+              label={t("home.from")}
+              placeholder={t("home.from")}
               icon={<DotIcon className="flex-none" />}
               text={fromText}
               isChosen={from !== null}
@@ -244,7 +245,7 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
                   <button
                     type="button"
                     className={roundButton}
-                    aria-label="Pick where I am on the map"
+                    aria-label={t("home.pickFromMap")}
                     onClick={() => setPicking("from")}
                   >
                     <MapIcon />
@@ -252,7 +253,7 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
                   <button
                     type="button"
                     className={roundButton}
-                    aria-label="Use my current location"
+                    aria-label={t("home.useLocation")}
                     onClick={locate}
                   >
                     <TargetIcon />
@@ -262,8 +263,8 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
             />
             <div className="mr-2 h-px bg-line-mid" />
             <PlaceField
-              label="Where you Dey go"
-              placeholder="Where you Dey go"
+              label={t("home.to")}
+              placeholder={t("home.to")}
               icon={<PinIcon className="flex-none" />}
               text={toText}
               isChosen={to !== null}
@@ -274,7 +275,7 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
                 <button
                   type="button"
                   className={roundButton}
-                  aria-label="Pick where I am going on the map"
+                  aria-label={t("home.pickToMap")}
                   onClick={() => setPicking("to")}
                 >
                   <MapIcon />
@@ -300,33 +301,14 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
           className={primaryButton}
           disabled={!from || !to}
         >
-          Find routes
+          {t("home.findRoutes")}
         </button>
-
-        <div className="flex gap-3">
-          <Link
-            href="/add-route"
-            className="flex flex-1 flex-col gap-2.5 rounded-card bg-primary-light p-3.5 text-sm leading-snug font-bold"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary">
-              <PlusIcon size={22} />
-            </span>
-            Add a route
-          </Link>
-          <Link
-            href="/report-road"
-            className="flex flex-1 flex-col gap-2.5 rounded-card bg-primary-light p-3.5 text-sm leading-snug font-bold"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary">
-              <WarningIcon size={22} />
-            </span>
-            Report a road problem
-          </Link>
-        </div>
 
         {recentPlaces.length > 0 && (
           <>
-            <h2 className="mt-1 text-sm font-bold text-muted">Recent places</h2>
+            <h2 className="mt-1 text-sm font-bold text-muted">
+              {t("home.recent")}
+            </h2>
             <ul className="flex flex-col gap-3.5">
               {recentPlaces.map((place) => (
                 <li key={place.id}>
@@ -335,7 +317,7 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
                     className="flex min-h-11 w-full items-center gap-3.5 border-0 bg-transparent p-0 text-left text-base font-semibold"
                     onClick={() => pickTo(place)}
                   >
-                    <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-primary-light text-primary">
+                    <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-primary-light text-accent">
                       <PinIcon />
                     </span>
                     {place.name}
@@ -352,9 +334,7 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
       {picking !== null && (
         <MapPicker
           title={
-            picking === "from"
-              ? "Where are you starting from?"
-              : "Where are you going?"
+            picking === "from" ? t("home.mapFrom") : t("home.mapTo")
           }
           stops={stops}
           initial={picking === "from" ? from : (to ?? from)}

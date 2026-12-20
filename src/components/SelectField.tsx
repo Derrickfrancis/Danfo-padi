@@ -18,12 +18,12 @@ export function SelectField({ id, label, icon, value, onChange, children }: Sele
         {label}
       </label>
       <div className="relative">
-        <span className="pointer-events-none absolute top-[18px] left-4 flex text-primary">{icon}</span>
+        <span className="pointer-events-none absolute top-[18px] left-4 flex text-accent">{icon}</span>
         <select
           id={id}
           value={value}
           onChange={onChange}
-          className="h-14 w-full cursor-pointer appearance-none rounded-field border border-line bg-white pr-11 pl-12 text-base font-semibold"
+          className="h-14 w-full cursor-pointer appearance-none rounded-field border border-line bg-surface pr-11 pl-12 text-base font-semibold"
         >
           {children}
         </select>

@@ -61,19 +61,6 @@ export const TargetIcon = (p: P) => (
   </Svg>
 );
 
-export const PlusIcon = (p: P) => (
-  <Svg strokeWidth={2.2} {...p}>
-    <path d="M12 5v14M5 12h14" />
-  </Svg>
-);
-
-export const WarningIcon = (p: P) => (
-  <Svg {...p}>
-    <path d="M12 3l10 18H2L12 3z" />
-    <path d="M12 10v5M12 18v.5" />
-  </Svg>
-);
-
 export const CheckCircleIcon = (p: P) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="9" />
@@ -85,5 +72,22 @@ export const MapIcon = (p: P) => (
   <Svg {...p}>
     <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" />
     <path d="M9 4v14M15 6v14" />
+  </Svg>
+);
+export const SunIcon = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </Svg>
+);
+export const MoonIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+  </Svg>
+);
+export const MonitorIcon = (p: P) => (
+  <Svg {...p}>
+    <rect x="3" y="4" width="18" height="12" rx="2" />
+    <path d="M8 20h8M12 16v4" />
   </Svg>
 );
