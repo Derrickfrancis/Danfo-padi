@@ -23,7 +23,8 @@ import type { MessageKey } from "@/lib/messages";
 import type { PickerStop } from "@/lib/pin";
 import type { PlaceMatch } from "@/lib/places";
 import { rememberPlaces } from "@/lib/recent-places-store";
-import { addressFor, labelForPosition } from "@/lib/reverse-geocode";
+import { roughDistance } from "@/lib/coverage";
+import { addressFor, closestStop } from "@/lib/reverse-geocode";
 import { primaryButton } from "@/lib/ui";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -80,6 +81,10 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
   const [status, setStatus] = useState<LocateStatus>("idle");
   // How sure the phone said it was, in metres, after the target icon was used.
   const [accuracy, setAccuracy] = useState<number | null>(null);
+  // The bus stop closest to you, told to you after the target icon finds where you are.
+  const [nearby, setNearby] = useState<{ name: string; meters: number } | null>(
+    null,
+  );
   // Which box the map is open for, if any.
   const [picking, setPicking] = useState<"from" | "to" | null>(null);
   // Numbers each "find me" request, so an old answer can never overwrite something typed since.
@@ -88,11 +93,12 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
   function cancelLookup() {
     lookup.current += 1;
     setAccuracy(null);
+    setNearby(null);
   }
 
   // Looks up the street address for a position, when the app uses Google. The position is sent to
-  // Google only because the person tapped the target icon. If anything goes wrong, the nearest
-  // stop (already shown) stays as the label.
+  // Google only because the person tapped the target icon. If anything goes wrong, the box keeps
+  // saying "My current location", which still searches from the exact spot.
   async function findAddress(here: Point, mine: number) {
     const { mapProvider, googleMapsApiKey } = publicEnv;
     if (mapProvider !== "google" || googleMapsApiKey === null) return;
@@ -101,7 +107,7 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
       const address = await addressFor(geocoder, here);
       if (address && lookup.current === mine) setFromText(address);
     } catch {
-      // Keep the nearest-stop wording.
+      // Keep the "My current location" wording.
     }
   }
 
@@ -121,10 +127,12 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
           setStatus("outside");
           return;
         }
-        // The exact position is used only to find the address and the nearest stop. What goes in the
-        // address of the results page is the rounded one.
+        // The box shows where you are, not a stop: the search starts from your own position and
+        // walks you to a stop. The exact position is used only to find the street address and the
+        // closest stop. What goes in the address of the results page is the rounded one.
         const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        setFromText(labelForPosition(here, stops));
+        setFromText(t("home.currentLocation"));
+        setNearby(closestStop(here, stops));
         setFrom({ lat, lng, place: null });
         setAccuracy(Math.round(pos.coords.accuracy));
         setStatus("found");
@@ -291,6 +299,14 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
           >
             {hint}
           </p>
+          {status === "found" && nearby !== null && (
+            <p className="mt-1 text-[13px] font-semibold" role="status">
+              {t("home.closestStop", {
+                stop: nearby.name,
+                distance: roughDistance(nearby.meters),
+              })}
+            </p>
+          )}
         </div>
       </form>
 

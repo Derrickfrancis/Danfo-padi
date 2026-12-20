@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addressFor,
-  labelForPosition,
+  closestStop,
   type GeocoderApi,
 } from "./reverse-geocode";
 import type { PickerStop } from "./pin";
@@ -58,23 +58,22 @@ describe("addressFor", () => {
   });
 });
 
-describe("labelForPosition", () => {
+describe("closestStop", () => {
   const stops: PickerStop[] = [
     { id: "a", name: "Isolo market", lat: 6.53, lng: 3.332 },
+    { id: "b", name: "Oshodi", lat: 6.554, lng: 3.3527 },
   ];
 
-  it("says where you are in terms of our stops, or gives plain numbers far from them", () => {
-    expect(labelForPosition({ lat: 6.53, lng: 3.332 }, stops)).toBe(
-      "At Isolo market",
-    );
-    expect(labelForPosition({ lat: 6.5325, lng: 3.332 }, stops)).toBe(
-      "Near Isolo market",
-    );
-    expect(labelForPosition({ lat: 6.6194, lng: 3.5105 }, stops)).toBe(
-      "6.6194, 3.5105",
-    );
-    expect(labelForPosition({ lat: 6.6194, lng: 3.5105 }, [])).toBe(
-      "6.6194, 3.5105",
-    );
+  it("finds the nearest stop and how far it is, however far away", () => {
+    const here = closestStop({ lat: 6.5325, lng: 3.332 }, stops);
+    expect(here?.name).toBe("Isolo market");
+    expect(here?.meters).toBeGreaterThan(250);
+    expect(here?.meters).toBeLessThan(300);
+    expect(closestStop({ lat: 6.56, lng: 3.36 }, stops)?.name).toBe("Oshodi");
+    expect(closestStop({ lat: 6.6194, lng: 3.5105 }, stops)?.meters).toBeGreaterThan(10000);
+  });
+
+  it("gives nothing when there are no stops", () => {
+    expect(closestStop({ lat: 6.53, lng: 3.332 }, [])).toBeNull();
   });
 });

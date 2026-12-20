@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Danfo Padi
 
-## Getting Started
+Danfo Padi helps you get around Lagos by public transport. Tell it where you are and where you are
+going, and it shows the danfo, korope and keke rides that connect them. For each option you get the
+stops, the walking, the expected fare and the travel time, then step-by-step guidance on the way.
 
-First, run the development server:
+The app speaks English, Nigerian Pidgin, Yorùbá, Hausa and Igbo, and has a light and a dark theme.
+
+Today it covers Isolo, Oshodi and the areas around them (25 stops, 74 rides). A search outside that
+area finds no routes.
+
+## What it does
+
+- **Search:** type a stop or an address, pick a spot on the map, or tap the target icon to start
+  from your current location. The app then tells you your closest bus stop.
+- **Routes:** compares the ways to make the trip, with tabs for the best, cheapest and fastest.
+- **Trip:** each ride with its fare, a map drawn along the roads, and how sure we are of each fare.
+- **Navigation:** step-by-step guidance that follows your position as you travel.
+- **Saved trips** and recent places, kept only on your phone.
+- **Fare reports:** riders can say what they actually paid. Reports are reviewed before they change
+  anything.
+
+### Where the fares come from
+
+Each ride's fare is marked with its source:
+
+- **Survey:** collected on the road (52 rides).
+- **Sample:** estimated by the fare rule in `src/lib/fare-rule.ts`: about ₦200 for a 5-minute ride
+  and ₦300 for Iyana Isolo to Oshodi, rounded to ₦50 (22 rides). Riders see "Sample estimate, not
+  yet verified".
+- **Rider reports:** approved fare reports, used to correct the fares above.
+
+## Getting started
+
+You need Node.js 20 or newer.
 
 ```bash
+npm install
+cp .env.example .env.local   # then fill in the values you need
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The app runs with an empty `.env.local`: it uses OpenStreetMap and fare reports are switched off.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Settings (`.env.local`)
 
-## Learn More
+| Name | Needed for | Notes |
+| --- | --- | --- |
+| `NEXT_PUBLIC_MAP_PROVIDER` | Google maps | Leave empty for OpenStreetMap, or set to `google`. |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Google maps, address search, the data scripts | A browser key. Restrict it to your website and to the Maps JavaScript, Places (New), Geocoding and Routes APIs. |
+| `SUPABASE_URL` | Fare reports | Your project address, like `https://abcdefghijklmnop.supabase.co`. |
+| `SUPABASE_SECRET_KEY` | Fare reports | Starts with `sb_secret_`. Server only: never give it a `NEXT_PUBLIC_` name. |
 
-To learn more about Next.js, take a look at the following resources:
+Never commit `.env.local`. Only `.env.example`, which holds no values, belongs in git.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Setting up fare reports
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Create a Supabase project.
+2. Open its SQL editor and run `supabase/fare_reports.sql` once. It creates the table, turns on Row
+   Level Security and blocks the public keys, so only the secret key can read or write.
+3. Put `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env.local` and restart the app.
 
-## Deploy on Vercel
+## Commands
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the app for development. |
+| `npm run build` / `npm start` | Builds the app for production and serves it. |
+| `npm test` | Runs every test. Use this rather than calling vitest directly: it also works on Windows when the folder path starts with a lowercase drive letter. |
+| `npm run lint` | Checks the code with ESLint. |
+| `npm run check-data` | Checks the stops, routes and fares in `src/data` for mistakes. |
+| `npm run reports` | Lists fare reports waiting for review. `npm run reports -- approve <code>` and `-- reject <code>` decide them; `-- approved` compares approved reports with the fares we show. |
+| `npm run pin-stops -- "Bolade bus stop Oshodi"` | Looks a place up on Google and prints the best matches, so you can check a stop's pin. Changes nothing. |
+| `npm run price-rides` | Adds the rides in `scripts/rule-rides.json`, priced by the fare rule. Never overwrites survey or reported fares. |
+| `npm run road-shapes` | Fetches the road shape of new rides for the map. Add `-- --all` to fetch every shape again after moving a pin. |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The data scripts use the Google key in your own `.env.local`. Riders' phones never call them.
+
+## Adding a stop or a ride
+
+1. Find the pin with `npm run pin-stops -- "<place name>"` and add the stop to
+   `src/data/stops.json`.
+2. With a surveyed fare, add the route, its stops and the ride both ways to `routes.json`,
+   `route-stops.json` and `segments.json` with `"source": "survey"`. Without one, list the ride in
+   `scripts/rule-rides.json` and run `npm run price-rides`.
+3. Run `npm run road-shapes`, then `npm run check-data` and `npm test`.
+
+## Project layout
+
+- `src/app`: pages (home, routes, trip, navigation, saved, privacy) and the API routes for search
+  and fare reports.
+- `src/components`: the screens and their parts.
+- `src/lib`: route finding, fares, translations (`messages.ts`), maps and the fare-report checks.
+  Most files have a test beside them.
+- `src/data`: stops, routes, rides and road shapes.
+- `scripts`: the data and review tools above.
+- `supabase`: the database setup.
+
+Built with Next.js, React, TypeScript, Tailwind CSS, Leaflet and the Google Maps APIs.

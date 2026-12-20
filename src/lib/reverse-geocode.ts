@@ -15,7 +15,7 @@ export type GeocoderApi = {
 };
 
 // Turns a position into a street address, or nothing if that is not possible. Failures are quiet on
-// purpose: the screen then shows the nearest stop instead.
+// purpose: the screen then keeps saying "My current location".
 export async function addressFor(
   geocoder: GeocoderApi,
   point: Point,
@@ -37,19 +37,17 @@ export async function addressFor(
   }
 }
 
-// What to show for a position when no address is available: the nearest stop if it is close,
-// otherwise the plain numbers. It only ever uses stop names from our own data.
-export function labelForPosition(
+// The stop closest to a position, however far away, or nothing if there are no stops. It only
+// ever uses stop names from our own data.
+export function closestStop(
   point: Point,
   stops: readonly PickerStop[],
-): string {
+): { name: string; meters: number } | null {
   let nearest: { name: string; meters: number } | null = null;
   for (const stop of stops) {
     const meters = distanceMeters(point, stop);
     if (nearest === null || meters < nearest.meters)
       nearest = { name: stop.name, meters };
   }
-  if (nearest !== null && nearest.meters <= 80) return `At ${nearest.name}`;
-  if (nearest !== null && nearest.meters <= 600) return `Near ${nearest.name}`;
-  return `${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}`;
+  return nearest;
 }

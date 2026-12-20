@@ -51,6 +51,9 @@ const en = {
   "home.hint.found":
     "Accuracy about {m} m. Not right? Tap the map icon to correct it.",
   "home.hint.pick": "Pick a place from the list to continue",
+  "home.currentLocation": "My current location",
+  "home.closestStop":
+    "Closest bus stop: {stop}, about {distance} away",
   "home.pinned": "Pinned on the map",
   "home.findRoutes": "Find routes",
   "home.recent": "Recent places",
@@ -324,6 +327,9 @@ const pcm: Messages = {
   "home.hint.found":
     "E correct reach like {m} m. E no correct? Press the map icon make you fix am.",
   "home.hint.pick": "Pick one place from the list make you continue",
+  "home.currentLocation": "Where I dey now",
+  "home.closestStop":
+    "Bus stop wey near you pass: {stop}, e be like {distance} from you",
   "home.pinned": "You pin am for map",
   "home.findRoutes": "Find road",
   "home.recent": "Places wey you check recently",
@@ -583,6 +589,9 @@ const yo: Messages = {
   "home.hint.found":
     "Ó péye tó nǹkan bí {m} m. Kò tọ̀nà? Tẹ àmì máàpù láti ṣàtúnṣe rẹ̀.",
   "home.hint.pick": "Yan ibì kan nínú àkójọ láti tẹ̀síwájú",
+  "home.currentLocation": "Ibi tí mo wà báyìí",
+  "home.closestStop":
+    "Ibùdókọ̀ tó sún mọ́ ọ jù: {stop}, ó jìnnà tó {distance}",
   "home.pinned": "A sàmì sí i lórí máàpù",
   "home.findRoutes": "Wá ọ̀nà",
   "home.recent": "Àwọn ibi tí o wá láìpẹ́",
@@ -842,6 +851,9 @@ const ha: Messages = {
   "home.hint.found":
     "Daidaito kusan {m} m. Ba daidai ba ne? Taɓa alamar taswira don gyara shi.",
   "home.hint.pick": "Zaɓi wuri daga jerin don ci gaba",
+  "home.currentLocation": "Inda nake yanzu",
+  "home.closestStop":
+    "Tashar mota mafi kusa: {stop}, nisan kusan {distance}",
   "home.pinned": "An yi alama a taswira",
   "home.findRoutes": "Nemi hanyoyi",
   "home.recent": "Wuraren da ka nema kwanan nan",
@@ -1102,6 +1114,9 @@ const ig: Messages = {
   "home.hint.found":
     "Izi ezi dị ihe dị ka {m} m. Ọ bụghị ya? Pịa akara map ka ịdozie ya.",
   "home.hint.pick": "Họrọ otu ebe site na ndepụta ka ịga n'ihu",
+  "home.currentLocation": "Ebe m nọ ugbu a",
+  "home.closestStop":
+    "Ebe nkwụsị ụgbọ ala kacha nso: {stop}, ihe dị ka {distance} site n'ebe ị nọ",
   "home.pinned": "Akara na map",
   "home.findRoutes": "Chọta ụzọ",
   "home.recent": "Ebe ị chọrọ n'oge na-adịbeghị anya",
