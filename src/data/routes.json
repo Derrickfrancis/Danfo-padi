@@ -260,6 +260,26 @@
     "mode": "bus"
   },
   {
+    "id": "route_keke_jakande_gate_ejigbo",
+    "name": "Jakande Gate to Ejigbo",
+    "mode": "keke"
+  },
+  {
+    "id": "route_keke_ejigbo_jakande_gate",
+    "name": "Ejigbo to Jakande Gate",
+    "mode": "keke"
+  },
+  {
+    "id": "route_keke_ejigbo_isolo_market",
+    "name": "Ejigbo to Isolo market",
+    "mode": "keke"
+  },
+  {
+    "id": "route_keke_isolo_market_ejigbo",
+    "name": "Isolo market to Ejigbo",
+    "mode": "keke"
+  },
+  {
     "id": "route_bus_oshodi_bolade",
     "name": "Oshodi to Bolade",
     "mode": "bus"
@@ -340,16 +360,6 @@
     "mode": "keke"
   },
   {
-    "id": "route_keke_jakande_gate_ejigbo",
-    "name": "Jakande Gate to Ejigbo",
-    "mode": "keke"
-  },
-  {
-    "id": "route_keke_ejigbo_jakande_gate",
-    "name": "Ejigbo to Jakande Gate",
-    "mode": "keke"
-  },
-  {
     "id": "route_keke_chemist_okota_road_kpako",
     "name": "Chemist (Okota Road) to Kpako",
     "mode": "keke"
@@ -368,5 +378,60 @@
     "id": "route_keke_ago_round_about_chemist_okota_road",
     "name": "Ago Round-about to Chemist (Okota Road)",
     "mode": "keke"
+  },
+  {
+    "id": "route_keke_college_bus_stop_iyana_isolo",
+    "name": "College Bus stop to Iyana Isolo",
+    "mode": "keke"
+  },
+  {
+    "id": "route_keke_aye_iyana_isolo",
+    "name": "Aye to Iyana Isolo",
+    "mode": "keke"
+  },
+  {
+    "id": "route_keke_general_hospital_college_bus_stop",
+    "name": "General Hospital to College Bus stop",
+    "mode": "keke"
+  },
+  {
+    "id": "route_keke_isolo_market_iyana_isolo",
+    "name": "Isolo market to Iyana Isolo",
+    "mode": "keke"
+  },
+  {
+    "id": "route_bus_cele_egbe_oshodi",
+    "name": "Cele-Egbe to Oshodi",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_oshodi_mile_2",
+    "name": "Oshodi to Mile 2",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_mile_2_oshodi",
+    "name": "Mile 2 to Oshodi",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ejigbo_isolo_market",
+    "name": "Ejigbo to Isolo market",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_isolo_market_ejigbo",
+    "name": "Isolo market to Ejigbo",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_isolo_market_ikotun",
+    "name": "Isolo market to Ikotun",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ikotun_isolo_market",
+    "name": "Ikotun to Isolo market",
+    "mode": "bus"
   }
 ]

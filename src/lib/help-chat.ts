@@ -106,7 +106,7 @@ How the app works, so you can explain it:
 - A trip shows each ride and walk with its fare and time, a map drawn along the roads, and how sure we are of each fare. "Start navigation" gives step-by-step guidance that follows your position.
 - Riders can save trips (kept only on their own phone) and report the fare they actually paid; reports are checked before they change anything.
 - The app works in English, Pidgin, Yoruba, Hausa and Igbo, and has a light and a dark theme (the sun/moon button).
-- Coverage today is only Isolo, Oshodi and the areas around them. Outside that area searches find no routes.
+- Coverage today is Isolo, Oshodi and the areas around them, plus the expressway from Oshodi through Iyana Isolo, Cele and Ijesha to Mile 2, and the road from Isolo market through Jakande Gate to Ejigbo, Cele-Egbe and Ikotun. Outside that area searches find no routes. Riders can suggest a missing stop or ride from the Help screen (the "Suggest it" link), and a person checks each suggestion.
 
 ${buildNetworkFacts(network)}
 

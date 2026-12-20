@@ -213,5 +213,29 @@
     "lat": 6.52015,
     "lng": 3.317614,
     "type": "bus_stop"
+  },
+  {
+    "id": "stop_ijesha",
+    "name": "Ijesha",
+    "area": "Isolo",
+    "lat": 6.493301,
+    "lng": 3.322659,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_mile_2",
+    "name": "Mile 2",
+    "area": "Amuwo Odofin",
+    "lat": 6.459935,
+    "lng": 3.311786,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_ikotun",
+    "name": "Ikotun",
+    "area": "Alimosho",
+    "lat": 6.549431,
+    "lng": 3.268033,
+    "type": "bus_stop"
   }
 ]

@@ -1,5 +1,5 @@
 {
-  "note": "Rides priced by the fare rule in src/lib/fare-rule.ts, not by a survey. Each line adds the ride both ways. Run: npm run price-rides",
+  "note": "Rides priced by the fare rule in src/lib/fare-rule.ts, not by a survey. Each ride is added both ways; each corridor is one line each way with a ride between every two of its stops. Surveyed rides are never changed. Run: npm run price-rides",
   "rides": [
     { "mode": "bus", "from": "stop_oshodi", "to": "stop_bolade" },
     { "mode": "bus", "from": "stop_oshodi", "to": "stop_toyota" },
@@ -11,8 +11,48 @@
     { "mode": "keke", "from": "stop_jakande_gate", "to": "stop_kpako" },
     { "mode": "keke", "from": "stop_jakande_gate", "to": "stop_ejigbo" },
     { "mode": "keke", "from": "stop_jakande_gate", "to": "stop_isolo_market" },
-    { "mode": "bus", "vehicle": "korope", "from": "stop_jakande_gate", "to": "stop_oshodi" },
+    {
+      "mode": "bus",
+      "vehicle": "korope",
+      "from": "stop_jakande_gate",
+      "to": "stop_oshodi"
+    },
     { "mode": "keke", "from": "stop_chemist_okota_road", "to": "stop_kpako" },
-    { "mode": "keke", "from": "stop_chemist_okota_road", "to": "stop_ago_round_about" }
+    { "mode": "keke", "from": "stop_chemist_okota_road", "to": "stop_ago_round_about" },
+    { "mode": "keke", "from": "stop_college_bus_stop", "to": "stop_iyana_isolo" },
+    { "mode": "keke", "from": "stop_aye", "to": "stop_iyana_isolo" },
+    { "mode": "keke", "from": "stop_college_bus_stop", "to": "stop_general_hospital" },
+    { "mode": "keke", "from": "stop_iyan_oja", "to": "stop_kpako" },
+    { "mode": "keke", "from": "stop_isolo_market", "to": "stop_iyana_isolo" },
+    { "mode": "bus", "from": "stop_oshodi", "to": "stop_cele_egbe" }
+  ],
+  "corridors": [
+    {
+      "mode": "bus",
+      "stops": [
+        "stop_oshodi",
+        "stop_iyana_isolo",
+        "stop_cele",
+        "stop_ijesha",
+        "stop_mile_2"
+      ]
+    },
+    {
+      "mode": "bus",
+      "stops": [
+        "stop_ejigbo",
+        "stop_jakande_gate",
+        "stop_isolo_market"
+      ]
+    },
+    {
+      "mode": "bus",
+      "stops": [
+        "stop_isolo_market",
+        "stop_jakande_gate",
+        "stop_cele_egbe",
+        "stop_ikotun"
+      ]
+    }
   ]
 }
