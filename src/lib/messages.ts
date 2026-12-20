@@ -48,8 +48,6 @@ const en = {
     "This phone cannot share its location. Type where you dey, or pick it on the map.",
   "home.hint.outside":
     "We only cover Lagos for now. Type where you dey, or pick it on the map.",
-  "home.hint.found":
-    "Accuracy about {m} m. Not right? Tap the map icon to correct it.",
   "home.hint.pick": "Pick a place from the list to continue",
   "home.closestStop":
     "Closest bus stop: {stop}, about {distance} away",
@@ -323,8 +321,6 @@ const pcm: Messages = {
     "This phone no fit share where e dey. Type where you dey, or pick am for map.",
   "home.hint.outside":
     "Na only Lagos we dey cover for now. Type where you dey, or pick am for map.",
-  "home.hint.found":
-    "E correct reach like {m} m. E no correct? Press the map icon make you fix am.",
   "home.hint.pick": "Pick one place from the list make you continue",
   "home.closestStop":
     "Bus stop wey near you pass: {stop}, e be like {distance} from you",
@@ -584,8 +580,6 @@ const yo: Messages = {
     "Fóònù yìí kò lè pín ibi tí ó wà. Kọ ibi tí o wà, tàbí yàn án lórí máàpù.",
   "home.hint.outside":
     "Èkó nìkan la ń bójú tó báyìí. Kọ ibi tí o wà, tàbí yàn án lórí máàpù.",
-  "home.hint.found":
-    "Ó péye tó nǹkan bí {m} m. Kò tọ̀nà? Tẹ àmì máàpù láti ṣàtúnṣe rẹ̀.",
   "home.hint.pick": "Yan ibì kan nínú àkójọ láti tẹ̀síwájú",
   "home.closestStop":
     "Ibùdókọ̀ tó sún mọ́ ọ jù: {stop}, ó jìnnà tó {distance}",
@@ -845,8 +839,6 @@ const ha: Messages = {
     "Wannan waya ba ta iya raba inda take ba. Rubuta inda kake, ko zaɓe shi a taswira.",
   "home.hint.outside":
     "Legas kaɗai muke rufewa a yanzu. Rubuta inda kake, ko zaɓe shi a taswira.",
-  "home.hint.found":
-    "Daidaito kusan {m} m. Ba daidai ba ne? Taɓa alamar taswira don gyara shi.",
   "home.hint.pick": "Zaɓi wuri daga jerin don ci gaba",
   "home.closestStop":
     "Tashar mota mafi kusa: {stop}, nisan kusan {distance}",
@@ -1107,8 +1099,6 @@ const ig: Messages = {
     "Ekwentị a enweghị ike ikesa ebe ọ nọ. Dee ebe ị nọ, ma ọ bụ họrọ ya na map.",
   "home.hint.outside":
     "Naanị Legọs ka anyị na-ekpuchi ugbu a. Dee ebe ị nọ, ma ọ bụ họrọ ya na map.",
-  "home.hint.found":
-    "Izi ezi dị ihe dị ka {m} m. Ọ bụghị ya? Pịa akara map ka ịdozie ya.",
   "home.hint.pick": "Họrọ otu ebe site na ndepụta ka ịga n'ihu",
   "home.closestStop":
     "Ebe nkwụsị ụgbọ ala kacha nso: {stop}, ihe dị ka {distance} site n'ebe ị nọ",

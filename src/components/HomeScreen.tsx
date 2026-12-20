@@ -90,8 +90,6 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
   const [toText, setToText] = useState("");
   const [to, setTo] = useState<Chosen | null>(null);
   const [status, setStatus] = useState<LocateStatus>("idle");
-  // How sure the phone said it was, in metres, after the target icon was used.
-  const [accuracy, setAccuracy] = useState<number | null>(null);
   // The bus stop closest to you, told to you after the target icon finds where you are.
   const [nearby, setNearby] = useState<{ name: string; meters: number } | null>(
     null,
@@ -106,7 +104,6 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
   function cancelLookup() {
     lookup.current += 1;
     stopWatching.current?.();
-    setAccuracy(null);
     setNearby(null);
   }
 
@@ -185,7 +182,6 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
         if (first) setFromText(coordinatesLabel(here));
         setNearby(closestStop(here, stops));
         setFrom({ lat, lng, place: null });
-        setAccuracy(Math.round(pos.coords.accuracy));
         setStatus("found");
         // The first reading gets an address straight away, so you are not left waiting. Later,
         // sharper readings update it when the search settles.
@@ -282,7 +278,12 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
     (fromText.trim() !== "" && !from) || (toText.trim() !== "" && !to);
   const hint =
     status === "found"
-      ? t("home.hint.found", { m: accuracy ?? "?" })
+      ? nearby !== null
+        ? t("home.closestStop", {
+            stop: nearby.name,
+            distance: roughDistance(nearby.meters),
+          })
+        : ""
       : status !== "idle"
         ? t(HINTS[status])
         : typedButNotPicked
@@ -362,14 +363,6 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
           >
             {hint}
           </p>
-          {status === "found" && nearby !== null && (
-            <p className="mt-1 text-[13px] font-semibold" role="status">
-              {t("home.closestStop", {
-                stop: nearby.name,
-                distance: roughDistance(nearby.meters),
-              })}
-            </p>
-          )}
         </div>
       </form>
 
