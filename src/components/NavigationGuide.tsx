@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useT } from "@/hooks/useLanguage";
 import { useLocationTracking } from "@/hooks/useLocationTracking";
+import { useTripSharing } from "@/hooks/useTripSharing";
 import type { ReportableRide } from "@/lib/fare-report-client";
 import type { LangCode } from "@/lib/i18n";
 import { describeDistance, hasReached, metersTo } from "@/lib/location-tracker";
@@ -13,9 +14,19 @@ import {
   type NavigationStep,
 } from "@/lib/navigation-steps";
 import type { TripMapData } from "@/lib/trip-map";
+import { setTripSharing } from "@/lib/trip-sharing-store";
+import {
+  addFix,
+  canShare,
+  newTripLog,
+  type TraceStop,
+  type TripLog,
+} from "@/lib/trip-trace";
 import { primaryButton } from "@/lib/ui";
 import { FareReportForm } from "./FareReportForm";
 import { RouteMap } from "./RouteMap";
+import { TripShareForm } from "./TripShareForm";
+import { TripSharingToggle } from "./TripSharingToggle";
 
 const secondaryButton =
   "flex min-h-[52px] flex-1 items-center justify-center rounded-field border border-line-mid bg-surface text-base font-bold text-accent disabled:cursor-not-allowed disabled:opacity-50";
@@ -23,11 +34,16 @@ const secondaryButton =
 const smallButton =
   "mt-3 flex min-h-11 w-full items-center justify-center rounded-field bg-primary-light text-sm font-bold text-accent";
 
+const choiceButton =
+  "flex min-h-11 flex-1 items-center justify-center rounded-field text-sm font-bold";
+
 type NavigationGuideProps = {
   steps: NavigationStep[]; // always ends with the "you have arrived" step
   mapData: TripMapData; // the line and dots for the map
   rides: ReportableRide[]; // the rides with a fare, for "Report a wrong fare" at the end
   lang?: LangCode; // the language the server built the steps in
+  plannedStops?: string[]; // the stops the directions go through, for trip sharing
+  tripStops?: TraceStop[]; // our stops near the trip, to note which ones the rider passes
 };
 
 // Shows one step of the trip at a time, with big text, Back and Next buttons, and the map below.
@@ -38,10 +54,20 @@ export function NavigationGuide({
   mapData,
   rides,
   lang,
+  plannedStops = [],
+  tripStops = [],
 }: NavigationGuideProps) {
   const t = useT(lang);
   const [index, setIndex] = useState(0);
-  const location = useLocationTracking();
+  const sharing = useTripSharing();
+  const [log, setLog] = useState<TripLog | null>(null);
+  // Only the bus stops passed are kept, and only for a rider who said yes to trip sharing.
+  const canRecord = sharing === "yes" && plannedStops.length >= 2;
+  const location = useLocationTracking((position) => {
+    if (!canRecord) return;
+    const now = Date.now();
+    setLog((current) => addFix(current ?? newTripLog(now), position, now, tripStops));
+  });
 
   const last = steps.length - 1;
   const step = steps[index] ?? steps[last];
@@ -148,12 +174,51 @@ export function NavigationGuide({
         )}
       </div>
 
+      {arrived && canRecord && log && canShare(log) && (
+        <TripShareForm planned={plannedStops} log={log} lang={lang} />
+      )}
+
       {arrived && (
         <FareReportForm
           lang={lang}
           rides={rides}
           buttonClassName={`${secondaryButton} flex-none`}
         />
+      )}
+
+      {/* Asked once, the first time someone uses directions. */}
+      {!arrived && sharing === "unasked" && plannedStops.length >= 2 && (
+        <section
+          aria-labelledby="share-heading"
+          className="rounded-card bg-primary-light p-4"
+        >
+          <h2 id="share-heading" className="text-sm font-bold text-primary-deep">
+            {t("trip.askTitle")}
+          </h2>
+          <p className="mt-1 text-[13px] leading-normal text-muted">
+            {t("trip.askText")}
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setTripSharing("yes");
+                if (location.status !== "tracking" && location.status !== "searching")
+                  location.start();
+              }}
+              className={`${choiceButton} bg-primary text-white`}
+            >
+              {t("trip.yes")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setTripSharing("no")}
+              className={`${choiceButton} border border-line-mid bg-surface text-accent`}
+            >
+              {t("trip.no")}
+            </button>
+          </div>
+        </section>
       )}
 
       {!arrived && (
@@ -255,6 +320,10 @@ export function NavigationGuide({
                 {t("common.tryAgain")}
               </button>
             </>
+          )}
+
+          {sharing !== "unasked" && plannedStops.length >= 2 && (
+            <TripSharingToggle lang={lang} className="mt-2" />
           )}
         </section>
       )}

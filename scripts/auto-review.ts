@@ -5,7 +5,8 @@
 //   npm run auto-review -- --dry-run   says what it would do, and changes nothing
 //   npm run auto-review                changes the data files and saves its decisions
 //   npm run auto-review -- --mark      marks the saved decisions in the database, once the
-//                                      changed data has been published
+//                                      changed data has been published, and deletes shared
+//                                      trips that were used or are older than 90 days
 //
 // The rules are in src/lib/auto-review.ts. Its output names rides and stops only: nothing a rider
 // typed is printed, because GitHub keeps the output of every run.
@@ -40,6 +41,7 @@ import { distanceMeters } from "../src/lib/geo";
 import { checkNetwork } from "../src/lib/network-checks";
 import { decodePolyline, type LatLng } from "../src/lib/polyline";
 import { readServerEnv } from "../src/lib/server-env";
+import { learnFromTrips, type TripVote } from "../src/lib/trip-learning";
 import { driveTime, findPlace, googleKey, type PlaceCandidate } from "./google";
 
 const root = process.cwd();
@@ -53,7 +55,7 @@ const writeJson = (path: string, value: unknown) => {
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
 };
 
-type Table = "fare_reports" | "ride_suggestions";
+type Table = "fare_reports" | "ride_suggestions" | "trip_traces";
 type Decision = {
   table: Table;
   id: string;
@@ -125,7 +127,7 @@ async function mark(config: Config): Promise<number> {
     decisions = readJson<Decision[]>(decisionsPath);
   } catch {
     console.log("No saved decisions to mark.");
-    return 0;
+    return deleteOldTrips(config);
   }
   const groups = new Map<string, Decision[]>();
   for (const d of decisions) {
@@ -152,6 +154,22 @@ async function mark(config: Config): Promise<number> {
             signal: AbortSignal.timeout(15_000),
           },
         );
+      // A shared trip is not kept once it has been decided: it is deleted.
+      if (table === "trip_traces") {
+        const response = await fetch(
+          `${config.url}/rest/v1/trip_traces?id=in.(${ids.join(",")})`,
+          {
+            method: "DELETE",
+            headers: { apikey: config.secretKey, Prefer: "return=minimal" },
+            signal: AbortSignal.timeout(15_000),
+          },
+        );
+        if (!response.ok) {
+          failed += ids.length;
+          console.error(`Could not delete ${ids.length} trip(s). Status: ${response.status}`);
+        }
+        continue;
+      }
       let response = await send({ status, review_note: note.slice(0, 120) });
       // Before supabase/auto_review.sql is run there is no review_note column.
       if (response.status === 400) response = await send({ status });
@@ -166,8 +184,28 @@ async function mark(config: Config): Promise<number> {
   console.log(
     `Marked ${decisions.length - failed} decision(s) in the database.`,
   );
+  failed += await deleteOldTrips(config);
   if (failed === 0) writeJson(decisionsPath, []);
   return failed === 0 ? 0 : 1;
+}
+
+// Every shared trip is deleted after 90 days, decided or not.
+async function deleteOldTrips(config: Config): Promise<number> {
+  const before = new Date(
+    Date.now() - AUTO_RULES.maxAgeDays * 86_400_000,
+  ).toISOString();
+  const response = await fetch(
+    `${config.url}/rest/v1/trip_traces?created_at=lt.${before}`,
+    {
+      method: "DELETE",
+      headers: { apikey: config.secretKey, Prefer: "return=minimal" },
+      signal: AbortSignal.timeout(15_000),
+    },
+  ).catch(() => null);
+  // 404: supabase/trip_traces.sql has not been run yet, so there are no trips to delete.
+  if (response && (response.ok || response.status === 404)) return 0;
+  console.error(`Could not delete old trips. Status: ${response?.status ?? "none"}`);
+  return 1;
 }
 
 // ---------- Deciding ----------
@@ -649,6 +687,85 @@ async function review(config: Config, dryRun: boolean): Promise<number> {
       "ride_suggestions",
       "approved",
       group.votes.map((v) => ({ id: v.id, note: "auto: added to the app" })),
+    );
+  }
+
+  // ----- Shared trips -----
+  // Riders who went a way the app does not know. Before supabase/trip_traces.sql is run there is
+  // no table, and this part is skipped.
+  let tripRows: Record<string, unknown>[] = [];
+  try {
+    tripRows = await getRows(
+      config,
+      "trip_traces",
+      "select=*&status=eq.pending&order=created_at.asc&limit=5000",
+    );
+  } catch {
+    console.log("No shared trips table yet: skipped.");
+  }
+  const stopIds = new Set(stops.map((s) => s.id));
+  const tripVotes: TripVote[] = [];
+  for (const row of tripRows) {
+    const p = pendingOf(row);
+    const passed = row.passed_stops;
+    const minutes = row.passed_minutes;
+    if (
+      !p ||
+      !Array.isArray(passed) ||
+      !Array.isArray(minutes) ||
+      passed.length !== minutes.length ||
+      !passed.every((id) => typeof id === "string" && stopIds.has(id)) ||
+      !minutes.every((m) => typeof m === "number")
+    )
+      continue;
+    tripVotes.push({
+      ...p,
+      passed: passed as string[],
+      minutes: minutes as number[],
+      vehicle: str(row.vehicle, 20) ?? "other",
+      paid: typeof row.paid_naira === "number" ? row.paid_naira : null,
+    });
+  }
+  const rideKeys = new Set(
+    segments
+      .filter((s) => s.mode !== "walk")
+      .map((s) => `${s.from_stop_id}>${s.to_stop_id}`),
+  );
+  for (const r of plan.rides) rideKeys.add(`${r.from}>${r.to}`);
+  const trips = learnFromTrips(
+    tripVotes,
+    (from, to) => rideKeys.has(`${from}>${to}`),
+    (id) => stops.find((s) => s.id === id),
+    now,
+  );
+  close("trip_traces", "approved", trips.approve);
+  close("trip_traces", "rejected", trips.reject);
+  const nameOf = (id: string) => stops.find((s) => s.id === id)?.name ?? id;
+  for (const way of trips.learned) {
+    const extra = {
+      ...(way.vehicle ? { vehicle: way.vehicle } : {}),
+    };
+    if (way.stops.length === 2)
+      plan.rides.push({ mode: way.mode, ...extra, from: way.stops[0], to: way.stops[1] });
+    else
+      plan.corridors = [
+        ...(plan.corridors ?? []),
+        { mode: way.mode, ...extra, stops: way.stops },
+      ];
+    const short = (id: string) => id.replace(/^stop_/, "");
+    const first = way.stops[0];
+    const last = way.stops[way.stops.length - 1];
+    if (way.fare)
+      agreedFares.push({
+        ids: [
+          `seg_${way.mode}_${short(first)}_${short(last)}`,
+          `seg_${way.mode}_${short(last)}_${short(first)}`,
+        ],
+        fare: way.fare,
+      });
+    changes.push(
+      `New ${way.vehicle ?? way.mode} way ${way.stops.map(nameOf).join(" - ")}, taken by ${way.riders} riders` +
+        (way.fare ? `, N${way.fare.min}-${way.fare.max} from riders` : `, priced by the fare rule`),
     );
   }
 

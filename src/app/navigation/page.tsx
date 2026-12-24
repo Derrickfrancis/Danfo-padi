@@ -16,6 +16,7 @@ import { buildRoutesHref, type RawParams } from "@/lib/routes-query";
 import { searchTrips } from "@/lib/search";
 import { viaLabel } from "@/lib/trip-format";
 import { buildTripMap } from "@/lib/trip-map";
+import { stopsNearTrip } from "@/lib/trip-trace";
 import { buildTripHref, parseTripQuery } from "@/lib/trip-query";
 import { getRequestTranslator } from "@/lib/server-language";
 import { iconButton } from "@/lib/ui";
@@ -125,6 +126,22 @@ async function NavigateContent({ searchParams }: NavigatePageProps) {
     { shapeOf: (id) => shapes.get(id), t },
   );
   const via = viaLabel(trip.journey.legs, stopName, t);
+  // For trip sharing: the stops the directions go through, and our stops near them, so the phone can
+  // note which ones the rider really passes. Only ids and positions of bus stops, nothing about them.
+  const plannedStops: string[] = [];
+  for (const leg of trip.journey.legs)
+    for (const id of [leg.from_stop_id, leg.to_stop_id])
+      if (stopById.has(id) && plannedStops[plannedStops.length - 1] !== id)
+        plannedStops.push(id);
+  const onTrip = plannedStops.flatMap((id) => {
+    const stop = stopById.get(id);
+    return stop ? [stop] : [];
+  });
+  const tripStops = stopsNearTrip(network.stops, onTrip).map((stop) => ({
+    id: stop.id,
+    lat: stop.lat,
+    lng: stop.lng,
+  }));
 
   return (
     <AppShell>
@@ -149,6 +166,8 @@ async function NavigateContent({ searchParams }: NavigatePageProps) {
         mapData={mapData}
         rides={reportableRides(trip.journey.legs, t, stopName)}
         lang={lang}
+        plannedStops={plannedStops}
+        tripStops={tripStops}
       />
     </AppShell>
   );

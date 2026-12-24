@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { TripSharingToggle } from "@/components/TripSharingToggle";
 import { helpProvider } from "@/lib/server-config";
 import { CONTACT_EMAIL } from "@/lib/site";
 
@@ -60,8 +61,10 @@ export default function PrivacyPage() {
           metres and use it only to find routes. When you follow your location
           during navigation, your phone&rsquo;s position is used on your phone
           only, to show how far the next stop is. It is not sent to us and not
-          saved. Following stops when you press Stop, when you finish the trip,
-          or when you leave the screen.
+          saved. If you turned on trip sharing, your phone also notes which of
+          our bus stops you pass (see &ldquo;Trip sharing&rdquo; below).
+          Following stops when you press Stop, when you finish the trip, or
+          when you leave the screen.
         </p>
         <p className={paragraph}>
           If you choose &ldquo;Get directions in Google Maps&rdquo; from a
@@ -155,6 +158,34 @@ export default function PrivacyPage() {
           suggestions that are not confirmed by other riders within 90 days are
           closed.
         </p>
+
+        <h2 id="trip-sharing" className={heading}>
+          Trip sharing
+        </h2>
+        <p className={paragraph}>
+          The first time you use step-by-step directions, the app asks whether
+          you want to share your trips. It is off until you say yes, and you can
+          change your answer at any time, here or on the directions screen.
+        </p>
+        <p className={paragraph}>
+          When it is on and you follow your location during directions, your
+          phone matches each position to the nearest of our bus stops and keeps
+          only the list of stops you passed and the minute you reached each one.
+          Your position itself is never kept or sent. At the end of the trip you
+          choose whether to send that list, with the vehicle you took and, if
+          you want, what you paid. Nothing is sent unless you press Send. No
+          name, phone number, address or time of day is sent. As with reports,
+          our server saves a scrambled form of your phone&rsquo;s random code
+          and of your network address.
+        </p>
+        <p className={paragraph}>
+          Every night a program compares shared trips with the routes in the
+          app. When at least 12 different riders went the same new way between
+          our stops by the same vehicle, that way is added to the app for
+          everyone. Each shared trip is deleted once it has been used, and
+          every shared trip is deleted after 90 days at the latest.
+        </p>
+        <TripSharingToggle className="mt-2" />
 
         <h2 className={heading}>The help assistant</h2>
         <HelpAssistantNotice />

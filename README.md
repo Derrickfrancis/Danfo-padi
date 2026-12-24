@@ -78,7 +78,7 @@ Never commit `.env.local`. Only `.env.example`, which holds no values, belongs i
 2. Open its SQL editor and run `supabase/fare_reports.sql` once. It creates the table, turns on Row
    Level Security and blocks the public keys, so only the secret key can read or write.
 3. Run `supabase/ride_suggestions.sql` too, for the suggestion form, then `supabase/auto_review.sql`
-   for the automatic review.
+   for the automatic review and `supabase/trip_traces.sql` for trip sharing.
 4. Put `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env.local` (and in Vercel) and restart the app.
 
 ### Automatic review
@@ -96,6 +96,13 @@ Maps is used only to find where a place is.
   area we cover and the drive is short enough for that vehicle, it is added both ways. Riders' fare
   is used if 12 of them gave about the same one; otherwise the fare rule's estimate is.
   BRT and "other" suggestions are left for `npm run suggestions`.
+- **Shared trips:** riders who said yes to trip sharing send the list of our stops they passed
+  during directions (never their position), with the vehicle and, if they like, the fare. Where two
+  stops in a row have no ride between them in the app, the rider went a new way. Once 12 riders took
+  the same new way by keke, danfo or korope, at riding speed, it is added as a line priced by the
+  fare rule (or by riders' fare, when 12 agree and the whole trip was that way), so searches offer
+  it, first when it is faster or cheaper. Each trip is deleted once used, and after 90 days at the
+  latest. The rules are in `src/lib/trip-learning.ts`; the phone side is `src/lib/trip-trace.ts`.
 - Anything not confirmed within 90 days is closed. The rules are in `src/lib/auto-review.ts`.
 
 Riders are told apart by a random code kept on the phone and their network address, both saved only
@@ -119,7 +126,7 @@ locally with `npm run auto-review -- --dry-run`.
 | `npm run price-rides` | Adds the rides in `scripts/rule-rides.json`, priced by the fare rule. Never overwrites survey or reported fares. |
 | `npm run osm-stops` | Downloads the named bus stops OpenStreetMap has around Isolo and lists the ones we don't have. `-- --all` lists every one; `-- --save` writes them to `scripts/osm-stops.json`. Changes nothing. |
 | `npm run suggestions` | Lists riders' suggestions waiting for review. `-- approve <code>` / `-- reject <code>` decide them. Add the stop or ride to the data first. |
-| `npm run auto-review` | Adds the fares, stops and rides riders agree on (see Automatic review). `-- --dry-run` only says what it would do; `-- --mark` records its decisions in the database. |
+| `npm run auto-review` | Adds the fares, stops and rides riders agree on (see Automatic review). `-- --dry-run` only says what it would do; `-- --mark` records its decisions in the database and deletes used or old shared trips. |
 | `npm run road-shapes` | Fetches the road shape of new rides for the map. Add `-- --all` to fetch every shape again after moving a pin. |
 
 The data scripts use the Google key in your own `.env.local`. Riders' phones never call them.
