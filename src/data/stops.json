@@ -237,5 +237,14 @@
     "lat": 6.549431,
     "lng": 3.268033,
     "type": "bus_stop"
+  },
+  {
+    "id": "stop_mass_burial",
+    "name": "Mass Burial",
+    "local_alias": "Remembrance Arcade",
+    "area": "Isolo",
+    "lat": 6.529975,
+    "lng": 3.316059,
+    "type": "bus_stop"
   }
 ]

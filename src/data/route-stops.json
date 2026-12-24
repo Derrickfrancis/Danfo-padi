@@ -920,73 +920,73 @@
     "sequence": 4
   },
   {
-    "route_id": "route_bus_ejigbo_isolo_market",
-    "stop_id": "stop_ejigbo",
+    "route_id": "route_bus_college_bus_stop_ikotun",
+    "stop_id": "stop_college_bus_stop",
     "sequence": 0
   },
   {
-    "route_id": "route_bus_ejigbo_isolo_market",
-    "stop_id": "stop_jakande_gate",
+    "route_id": "route_bus_college_bus_stop_ikotun",
+    "stop_id": "stop_isolo_market",
     "sequence": 1
   },
   {
-    "route_id": "route_bus_ejigbo_isolo_market",
-    "stop_id": "stop_isolo_market",
+    "route_id": "route_bus_college_bus_stop_ikotun",
+    "stop_id": "stop_mass_burial",
     "sequence": 2
   },
   {
-    "route_id": "route_bus_isolo_market_ejigbo",
-    "stop_id": "stop_isolo_market",
-    "sequence": 0
-  },
-  {
-    "route_id": "route_bus_isolo_market_ejigbo",
+    "route_id": "route_bus_college_bus_stop_ikotun",
     "stop_id": "stop_jakande_gate",
-    "sequence": 1
-  },
-  {
-    "route_id": "route_bus_isolo_market_ejigbo",
-    "stop_id": "stop_ejigbo",
-    "sequence": 2
-  },
-  {
-    "route_id": "route_bus_isolo_market_ikotun",
-    "stop_id": "stop_isolo_market",
-    "sequence": 0
-  },
-  {
-    "route_id": "route_bus_isolo_market_ikotun",
-    "stop_id": "stop_jakande_gate",
-    "sequence": 1
-  },
-  {
-    "route_id": "route_bus_isolo_market_ikotun",
-    "stop_id": "stop_cele_egbe",
-    "sequence": 2
-  },
-  {
-    "route_id": "route_bus_isolo_market_ikotun",
-    "stop_id": "stop_ikotun",
     "sequence": 3
   },
   {
-    "route_id": "route_bus_ikotun_isolo_market",
+    "route_id": "route_bus_college_bus_stop_ikotun",
+    "stop_id": "stop_ejigbo",
+    "sequence": 4
+  },
+  {
+    "route_id": "route_bus_college_bus_stop_ikotun",
+    "stop_id": "stop_cele_egbe",
+    "sequence": 5
+  },
+  {
+    "route_id": "route_bus_college_bus_stop_ikotun",
+    "stop_id": "stop_ikotun",
+    "sequence": 6
+  },
+  {
+    "route_id": "route_bus_ikotun_college_bus_stop",
     "stop_id": "stop_ikotun",
     "sequence": 0
   },
   {
-    "route_id": "route_bus_ikotun_isolo_market",
+    "route_id": "route_bus_ikotun_college_bus_stop",
     "stop_id": "stop_cele_egbe",
     "sequence": 1
   },
   {
-    "route_id": "route_bus_ikotun_isolo_market",
-    "stop_id": "stop_jakande_gate",
+    "route_id": "route_bus_ikotun_college_bus_stop",
+    "stop_id": "stop_ejigbo",
     "sequence": 2
   },
   {
-    "route_id": "route_bus_ikotun_isolo_market",
-    "stop_id": "stop_isolo_market",
+    "route_id": "route_bus_ikotun_college_bus_stop",
+    "stop_id": "stop_jakande_gate",
     "sequence": 3
+  },
+  {
+    "route_id": "route_bus_ikotun_college_bus_stop",
+    "stop_id": "stop_mass_burial",
+    "sequence": 4
+  },
+  {
+    "route_id": "route_bus_ikotun_college_bus_stop",
+    "stop_id": "stop_isolo_market",
+    "sequence": 5
+  },
+  {
+    "route_id": "route_bus_ikotun_college_bus_stop",
+    "stop_id": "stop_college_bus_stop",
+    "sequence": 6
   }
 ]

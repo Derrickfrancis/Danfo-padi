@@ -415,23 +415,13 @@
     "mode": "bus"
   },
   {
-    "id": "route_bus_ejigbo_isolo_market",
-    "name": "Ejigbo to Isolo market",
+    "id": "route_bus_college_bus_stop_ikotun",
+    "name": "College Bus stop to Ikotun",
     "mode": "bus"
   },
   {
-    "id": "route_bus_isolo_market_ejigbo",
-    "name": "Isolo market to Ejigbo",
-    "mode": "bus"
-  },
-  {
-    "id": "route_bus_isolo_market_ikotun",
-    "name": "Isolo market to Ikotun",
-    "mode": "bus"
-  },
-  {
-    "id": "route_bus_ikotun_isolo_market",
-    "name": "Ikotun to Isolo market",
+    "id": "route_bus_ikotun_college_bus_stop",
+    "name": "Ikotun to College Bus stop",
     "mode": "bus"
   }
 ]

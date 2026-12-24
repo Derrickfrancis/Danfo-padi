@@ -6,7 +6,7 @@ stops, the walking, the expected fare and the travel time, then step-by-step gui
 
 The app speaks English, Nigerian Pidgin, Yorùbá, Hausa and Igbo, and has a light and a dark theme.
 
-Today it covers Isolo, Oshodi and the areas around them (28 stops, 127 rides). A search outside that
+Today it covers Isolo, Oshodi and the areas around them (29 stops, 153 rides). A search outside that
 area finds no routes.
 
 ## What it does
@@ -26,11 +26,16 @@ area finds no routes.
 
 Each ride's fare is marked with its source:
 
-- **Survey:** collected on the road (52 rides).
+- **Survey:** collected on the road (72 rides).
 - **Sample:** estimates, shown to riders as "Sample estimate, not yet verified". Most come from the
-  fare rule in `src/lib/fare-rule.ts`, which follows road distance: ₦200 for a 3 to 5 minute ride (up
-  to about 2 km), ₦300 for Iyana Isolo to Cele (4.6 km) or Oshodi (5.2 km), ₦400-500 for Iyana Isolo
-  to Mile 2 (11.5 km), in straight lines between and rounded to ₦50. Where the ride one way was
+  fare rules in `src/lib/fare-rule.ts`, which follow road distance, rounded to ₦50, with ₦200 for a
+  3 to 5 minute ride. A kilometre of expressway costs about half a kilometre of inner road:
+  - **Expressway** (Oshodi to Mile 2): ₦300 for Iyana Isolo to Cele (4.6 km), ₦400-500 for Iyana
+    Isolo to Mile 2 (11.5 km), ₦700-800 for Oshodi to Mile 2 (16.6 km).
+  - **Inner roads** (Isolo, Ejigbo, Ikotun, and every keke): ₦400-500 for Ejigbo to Isolo market
+    (5.5 km), ₦600-700 at 8 km (Isolo market ₦500-600 and College bus stop ₦700-800 to Ikotun).
+
+  A ride or line in `scripts/rule-rides.json` marked `"road": "expressway"` uses the expressway rule. Where the ride one way was
   surveyed, the way back copies that fare. Boarding points along an existing route (such as NNPC
   Isolo on the Isolo market buses) copy that route's fares.
 - **Rider reports:** approved fare reports, used to correct the fares above.

@@ -1,9 +1,9 @@
 {
-  "note": "Rides priced by the fare rule in src/lib/fare-rule.ts, not by a survey. Each ride is added both ways; each corridor is one line each way with a ride between every two of its stops. Surveyed rides are never changed. Run: npm run price-rides",
+  "note": "Rides priced by the fare rule in src/lib/fare-rule.ts, not by a survey. Each ride is added both ways; each corridor is one line each way with a ride between every two of its stops. Surveyed rides are never changed. A ride or corridor with \"road\": \"expressway\" uses the cheaper expressway rule; the rest use the inner-road rule. Run: npm run price-rides",
   "rides": [
     { "mode": "bus", "from": "stop_oshodi", "to": "stop_bolade" },
-    { "mode": "bus", "from": "stop_oshodi", "to": "stop_toyota" },
-    { "mode": "bus", "from": "stop_toyota", "to": "stop_ladipo" },
+    { "mode": "bus", "road": "expressway", "from": "stop_oshodi", "to": "stop_toyota" },
+    { "mode": "bus", "road": "expressway", "from": "stop_toyota", "to": "stop_ladipo" },
     { "mode": "bus", "from": "stop_oshodi", "to": "stop_ajao_estate" },
     { "mode": "keke", "from": "stop_oshodi", "to": "stop_mafoluku" },
     { "mode": "keke", "from": "stop_ajao_estate", "to": "stop_mafoluku" },
@@ -29,6 +29,7 @@
   "corridors": [
     {
       "mode": "bus",
+      "road": "expressway",
       "stops": [
         "stop_oshodi",
         "stop_iyana_isolo",
@@ -40,16 +41,11 @@
     {
       "mode": "bus",
       "stops": [
-        "stop_ejigbo",
-        "stop_jakande_gate",
-        "stop_isolo_market"
-      ]
-    },
-    {
-      "mode": "bus",
-      "stops": [
+        "stop_college_bus_stop",
         "stop_isolo_market",
+        "stop_mass_burial",
         "stop_jakande_gate",
+        "stop_ejigbo",
         "stop_cele_egbe",
         "stop_ikotun"
       ]

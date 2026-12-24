@@ -14,23 +14,32 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Route, RouteStop, Segment, Stop } from "../src/lib/domain";
-import { fareForTrip, rideMinutes } from "../src/lib/fare-rule";
+import {
+  FARE_RULES,
+  fareForTrip,
+  rideMinutes,
+  type RoadKind,
+} from "../src/lib/fare-rule";
 import { distanceMeters } from "../src/lib/geo";
 import { checkNetwork } from "../src/lib/network-checks";
 import { driveTime, googleKey } from "./google";
 
 // "vehicle" is optional: the name riders use when it is not the plain mode, such as "korope" for
-// the small buses. It goes in the description, so riders know what to look for.
+// the small buses. It goes in the description, so riders know what to look for. "road" is optional
+// too: "expressway" prices the ride by the cheaper expressway rule, and anything else, or none, by the
+// inner-road rule (see src/lib/fare-rule.ts).
 type Plan = {
   rides: {
     mode: "bus" | "keke";
     vehicle?: string;
+    road?: RoadKind;
     from: string;
     to: string;
   }[];
   corridors?: {
     mode: "bus" | "keke";
     vehicle?: string;
+    road?: RoadKind;
     stops: string[];
   }[];
 };
@@ -47,6 +56,8 @@ const shortId = (stopId: string) => stopId.replace(/^stop_/, "");
 // A drive this many times longer than a straight line is taken to be a loop (as in road-shapes).
 const LOOP_RATIO = 1.6;
 const MAX_SPEED_MPS = 40_000 / 3600;
+
+type Fare = { min: number; max: number };
 
 async function main(): Promise<number> {
   const plan = JSON.parse(
@@ -94,9 +105,15 @@ async function main(): Promise<number> {
     mode: "bus" | "keke",
     routeId: string,
     description: string,
+    road: RoadKind | undefined,
     along?: { seconds: number; meters: number }, // the distance along a corridor, when known
     mirror?: Segment, // the surveyed ride the other way, whose fare and time are copied
+    // Real fares on the same line: the dearest for a shorter stretch inside this ride (floor) and
+    // the cheapest for a longer ride that holds it (ceiling).
+    bounds?: { floor?: Fare; ceiling?: Fare },
   ) {
+    const rule =
+      road === "expressway" ? FARE_RULES.expressway : FARE_RULES.inner;
     const segmentId = `seg_${mode}_${shortId(fromId)}_${shortId(toId)}`;
     const existing = segments.find((segment) => segment.id === segmentId);
     if (existing && existing.source !== "sample") {
@@ -104,16 +121,34 @@ async function main(): Promise<number> {
       return;
     }
     if (hasRealFare(fromId, toId, mode)) {
-      console.log(`Kept the surveyed ${mode} from ${shortId(fromId)} to ${shortId(toId)}.`);
+      console.log(
+        `Kept the surveyed ${mode} from ${shortId(fromId)} to ${shortId(toId)}.`,
+      );
       return;
     }
     const drive = along ?? (await shorterDrive(fromId, toId));
     const time = mirror
       ? { min: mirror.time_min, max: mirror.time_max }
       : rideMinutes(drive.seconds);
-    const fare = mirror
+    const ruleFare = mirror
       ? { min: mirror.fare_min, max: mirror.fare_max }
-      : fareForTrip({ km: drive.meters / 1000, minutes: time.min });
+      : fareForTrip({ km: drive.meters / 1000, minutes: time.min }, rule);
+    // Riding further on the same bus never costs less than a shorter stretch that riders priced,
+    // and a shorter ride never costs more than a longer one that they priced.
+    let fare = ruleFare;
+    const { floor, ceiling } = bounds ?? {};
+    if (floor)
+      fare = {
+        min: Math.max(fare.min, floor.min),
+        max: Math.max(fare.max, floor.max),
+      };
+    if (ceiling)
+      fare = {
+        min: Math.min(fare.min, ceiling.min),
+        max: Math.min(fare.max, ceiling.max),
+      };
+    // Riders' prices can disagree; then the range is kept the right way round.
+    if (fare.min > fare.max) fare = { min: fare.max, max: fare.max };
     segments = segments.filter((segment) => segment.id !== segmentId);
     segments.push({
       id: segmentId,
@@ -132,7 +167,11 @@ async function main(): Promise<number> {
     });
     const price =
       (fare.min === fare.max ? `₦${fare.min}` : `₦${fare.min}-${fare.max}`) +
-      (mirror ? " (copied from the surveyed ride back)" : "");
+      (mirror
+        ? " (copied from the surveyed ride back)"
+        : road === "expressway"
+          ? " (expressway)"
+          : "");
     added.push(
       `  ${description.padEnd(52)} ${(drive.meters / 1000).toFixed(1)} km  ${time.min}-${time.max} min  ${price}`,
     );
@@ -160,13 +199,24 @@ async function main(): Promise<number> {
       if (meters < straight * 1.15 || meters >= direct.meters) continue;
       options.push({
         meters,
-        seconds: Math.max(toFar.seconds - toNear.seconds, meters / MAX_SPEED_MPS),
+        seconds: Math.max(
+          toFar.seconds - toNear.seconds,
+          meters / MAX_SPEED_MPS,
+        ),
       });
     }
-    return options.reduce((best, o) => (o.meters < best.meters ? o : best), direct);
+    return options.reduce(
+      (best, o) => (o.meters < best.meters ? o : best),
+      direct,
+    );
   }
 
-  function setRoute(routeId: string, name: string, mode: "bus" | "keke", order: string[]) {
+  function setRoute(
+    routeId: string,
+    name: string,
+    mode: "bus" | "keke",
+    order: string[],
+  ) {
     routes = routes.filter((route) => route.id !== routeId);
     routeStops = routeStops.filter((stop) => stop.route_id !== routeId);
     routes.push({ id: routeId, name, mode });
@@ -190,7 +240,9 @@ async function main(): Promise<number> {
       [ride.to, ride.from],
     ]) {
       if (hasRealFare(fromId, toId, ride.mode)) {
-        console.log(`Kept the surveyed ${ride.mode} from ${shortId(fromId)} to ${shortId(toId)}.`);
+        console.log(
+          `Kept the surveyed ${ride.mode} from ${shortId(fromId)} to ${shortId(toId)}.`,
+        );
         continue;
       }
       const routeId = `route_${ride.mode}_${shortId(fromId)}_${shortId(toId)}`;
@@ -204,7 +256,16 @@ async function main(): Promise<number> {
           s.to_stop_id === fromId,
       );
       setRoute(routeId, description, ride.mode, [fromId, toId]);
-      await priceRide(fromId, toId, ride.mode, routeId, description, undefined, surveyedBack);
+      await priceRide(
+        fromId,
+        toId,
+        ride.mode,
+        routeId,
+        description,
+        ride.road,
+        undefined,
+        surveyedBack,
+      );
     }
   }
 
@@ -224,7 +285,51 @@ async function main(): Promise<number> {
               ? lineName
               : `${from.name} to ${to.name} (${lineName} line)`;
           const along = await alongLine(order, i, j);
-          await priceRide(from.id, to.id, corridor.mode, routeId, description, along);
+          // Real fares for a shorter stretch inside this ride, on the same line and direction.
+          // Real fares on this line and direction, other than this very ride.
+          const real = segments
+            .map((s) => ({
+              s,
+              a: order.indexOf(s.from_stop_id),
+              b: order.indexOf(s.to_stop_id),
+            }))
+            .filter(
+              ({ s, a, b }) =>
+                s.source !== "sample" &&
+                s.mode === corridor.mode &&
+                a >= 0 &&
+                a < b &&
+                !(a === i && b === j),
+            );
+          const inside = real
+            .filter(({ a, b }) => a >= i && b <= j)
+            .map(({ s }) => s);
+          const around = real
+            .filter(({ a, b }) => a <= i && b >= j)
+            .map(({ s }) => s);
+          const floor = inside.length
+            ? {
+                min: Math.max(...inside.map((s) => s.fare_min)),
+                max: Math.max(...inside.map((s) => s.fare_max)),
+              }
+            : undefined;
+          const ceiling = around.length
+            ? {
+                min: Math.min(...around.map((s) => s.fare_min)),
+                max: Math.min(...around.map((s) => s.fare_max)),
+              }
+            : undefined;
+          await priceRide(
+            from.id,
+            to.id,
+            corridor.mode,
+            routeId,
+            description,
+            corridor.road,
+            along,
+            undefined,
+            { floor, ceiling },
+          );
         }
       }
     }
