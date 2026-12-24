@@ -22,6 +22,7 @@ const en = {
   "nav.main": "Main",
   "nav.home": "Home",
   "nav.saved": "Saved",
+  "nav.suggest": "Add route",
 
   // Theme button
   "theme.system": "System",
@@ -418,6 +419,7 @@ const pcm: Messages = {
   "nav.main": "Main",
   "nav.home": "Home",
   "nav.saved": "Saved",
+  "nav.suggest": "Add route",
 
   "theme.system": "Phone setting",
   "theme.light": "Light",
@@ -797,6 +799,7 @@ const yo: Messages = {
   "nav.main": "Àkọ́kọ́",
   "nav.home": "Ilé",
   "nav.saved": "Èyí tí a fipamọ́",
+  "nav.suggest": "Fi ọ̀nà kún",
 
   "theme.system": "Ètò fóònù",
   "theme.light": "Ìmọ́lẹ̀",
@@ -1176,6 +1179,7 @@ const ha: Messages = {
   "nav.main": "Babba",
   "nav.home": "Gida",
   "nav.saved": "Ajiyayyu",
+  "nav.suggest": "Ƙara hanya",
 
   "theme.system": "Saitin waya",
   "theme.light": "Haske",
@@ -1556,6 +1560,7 @@ const ig: Messages = {
   "nav.main": "Isi",
   "nav.home": "Ụlọ",
   "nav.saved": "Ndị echekwara",
+  "nav.suggest": "Tinye ụzọ",
 
   "theme.system": "Ntọala ekwentị",
   "theme.light": "Ìhè",

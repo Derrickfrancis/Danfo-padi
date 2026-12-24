@@ -8,6 +8,7 @@ import type { MessageKey } from "@/lib/messages";
 const ITEMS: { href: string; label: MessageKey }[] = [
   { href: "/home", label: "nav.home" },
   { href: "/saved", label: "nav.saved" },
+  { href: "/suggest", label: "nav.suggest" },
   { href: "/help", label: "nav.help" },
 ];
 
@@ -15,7 +16,7 @@ export function BottomNav() {
   const pathname = usePathname();
   const t = useT();
   return (
-    <nav aria-label={t("nav.main")} className="mt-auto flex justify-between border-t border-line-soft px-10 pt-3 pb-safe">
+    <nav aria-label={t("nav.main")} className="mt-auto flex justify-between border-t border-line-soft px-6 pt-3 pb-safe">
       {ITEMS.map((item) => {
         const active = pathname === item.href;
         return (
