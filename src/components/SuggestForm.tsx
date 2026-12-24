@@ -10,6 +10,7 @@ import {
   type SuggestionDraft,
   type SuggestionResult,
 } from "@/lib/suggestion-client";
+import { getRiderId } from "@/lib/rider-id";
 import { primaryButton } from "@/lib/ui";
 
 const EMPTY: SuggestionDraft = {
@@ -44,7 +45,7 @@ export function SuggestForm() {
     e.preventDefault();
     if (!ready || sending) return;
     setSending(true);
-    const outcome = await sendSuggestion(draft);
+    const outcome = await sendSuggestion({ ...draft, rider: getRiderId() });
     setSending(false);
     setResult(outcome);
     if (outcome === "sent") setDraft({ ...EMPTY, kind: draft.kind });

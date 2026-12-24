@@ -29,3 +29,21 @@ export async function insertRow(
     return { ok: false, status: null };
   }
 }
+
+// Saves a fare report or a suggestion. If the database has not had its rider_hash and network_hash
+// columns added yet (supabase/auto_review.sql), Supabase refuses the row with 400, so it is saved
+// again without them: a report is never lost for that.
+export async function insertVoterRow<Row extends { rider_hash?: string; network_hash?: string }>(
+  config: RestConfig,
+  table: string,
+  row: Row,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ ok: boolean; status: number | null }> {
+  const first = await insertRow(config, table, row, fetchImpl);
+  if (first.ok || first.status !== 400 || !("rider_hash" in row || "network_hash" in row))
+    return first;
+  const plain: Record<string, unknown> = { ...row };
+  delete plain.rider_hash;
+  delete plain.network_hash;
+  return insertRow(config, table, plain, fetchImpl);
+}

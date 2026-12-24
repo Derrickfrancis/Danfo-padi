@@ -1,0 +1,71 @@
+# Every night, adds the fare reports and suggestions that riders agree on (scripts/auto-review.ts),
+# checks the data, publishes it to main (which Vercel then deploys) and marks the decisions in the
+# database. It needs three repository secrets (Settings > Secrets and variables > Actions):
+# SUPABASE_URL, SUPABASE_SECRET_KEY and GOOGLE_MAPS_API_KEY.
+name: Auto-review rider reports
+
+on:
+  schedule:
+    - cron: "0 1 * * *" # 02:00 in Lagos
+  workflow_dispatch: # and from the Actions tab, by hand
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Write the settings
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+        run: |
+          umask 077
+          printf 'SUPABASE_URL=%s\nSUPABASE_SECRET_KEY=%s\nNEXT_PUBLIC_GOOGLE_MAPS_API_KEY=%s\n' \
+            "$SUPABASE_URL" "$SUPABASE_SECRET_KEY" "$GOOGLE_MAPS_API_KEY" > .env.local
+
+      - name: Decide
+        run: npm run auto-review
+
+      - name: Check the data
+        run: |
+          npm run check-data
+          npm test
+
+      - name: Publish
+        run: |
+          if git diff --quiet -- src/data scripts/rule-rides.json; then
+            echo "Nothing to publish."
+          else
+            git config user.name "danfo-padi-auto-review"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/data scripts/rule-rides.json
+            git commit -m "Add the rides and fares riders agreed on"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Mark the decisions
+        run: npm run auto-review -- --mark
+
+      - name: Remove the settings
+        if: always()
+        run: rm -f .env.local

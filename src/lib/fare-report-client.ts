@@ -43,6 +43,7 @@ export type FareReportDraft = {
   paid: number;
   note: string;
   website: string; // the hidden box only robots fill in
+  rider?: string | null; // the phone's random code (src/lib/rider-id.ts), if it has one
 };
 
 export type SendReportFailure =
@@ -71,6 +72,7 @@ export async function sendFareReport(
   };
   if (note !== "") body.note = note;
   if (draft.website !== "") body.website = draft.website.slice(0, 200);
+  if (draft.rider) body.rider = draft.rider;
 
   let response: Response;
   try {
@@ -107,7 +109,7 @@ export const REPORT_MESSAGE_KEYS: Record<SendReportFailure | "sent", MessageKey>
 
 // What the screen says for each result, in English.
 export const REPORT_MESSAGES: Record<SendReportFailure | "sent", string> = {
-  sent: "Thank you. Your report was received. A person checks every report before any fare changes.",
+  sent: "Thank you. Your report was received. The fare changes once several riders report the same amount.",
   network: "Could not reach Danfo Padi. Check your connection and try again.",
   rate_limited: "You have sent several reports. Please wait a few minutes.",
   bad_request: "That report could not be sent. Check the amount and try again.",

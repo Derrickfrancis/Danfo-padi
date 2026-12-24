@@ -77,8 +77,33 @@ Never commit `.env.local`. Only `.env.example`, which holds no values, belongs i
 1. Create a Supabase project.
 2. Open its SQL editor and run `supabase/fare_reports.sql` once. It creates the table, turns on Row
    Level Security and blocks the public keys, so only the secret key can read or write.
-3. Run `supabase/ride_suggestions.sql` too, for the suggestion form.
+3. Run `supabase/ride_suggestions.sql` too, for the suggestion form, then `supabase/auto_review.sql`
+   for the automatic review.
 4. Put `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env.local` (and in Vercel) and restart the app.
+
+### Automatic review
+
+Every night, `.github/workflows/auto-review.yml` runs `npm run auto-review` on GitHub. It adds what
+riders agree on: 12 different riders, from at least 3 networks, have to send the same thing. Google
+Maps is used only to find where a place is.
+
+- **Fares:** once 12 riders report about the same amount for a ride, its fare becomes the range they
+  paid, shown as "Reported by several riders". Impossible amounts (below 0.4 or above 2.5 times the
+  fare we show), and amounts far from what the other riders paid, are rejected.
+- **Stops:** once 12 riders name the same place and it lies within 200 m of a line's road, it becomes
+  a stop on that line.
+- **Rides:** once 12 riders suggest the same ride by keke, danfo or korope, both places are in the
+  area we cover and the drive is short enough for that vehicle, it is added both ways. Riders' fare
+  is used if 12 of them gave about the same one; otherwise the fare rule's estimate is.
+  BRT and "other" suggestions are left for `npm run suggestions`.
+- Anything not confirmed within 90 days is closed. The rules are in `src/lib/auto-review.ts`.
+
+Riders are told apart by a random code kept on the phone and their network address, both saved only
+in a scrambled form (`src/lib/rider-hash.ts`). The run checks the data and runs every test before it
+publishes to `main`, which Vercel then deploys. To switch it on, add three repository secrets on
+GitHub (Settings > Secrets and variables > Actions): `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and
+`GOOGLE_MAPS_API_KEY` (the same Maps key as `.env.local`). Run it by hand from the Actions tab, or
+locally with `npm run auto-review -- --dry-run`.
 
 ## Commands
 
@@ -94,6 +119,7 @@ Never commit `.env.local`. Only `.env.example`, which holds no values, belongs i
 | `npm run price-rides` | Adds the rides in `scripts/rule-rides.json`, priced by the fare rule. Never overwrites survey or reported fares. |
 | `npm run osm-stops` | Downloads the named bus stops OpenStreetMap has around Isolo and lists the ones we don't have. `-- --all` lists every one; `-- --save` writes them to `scripts/osm-stops.json`. Changes nothing. |
 | `npm run suggestions` | Lists riders' suggestions waiting for review. `-- approve <code>` / `-- reject <code>` decide them. Add the stop or ride to the data first. |
+| `npm run auto-review` | Adds the fares, stops and rides riders agree on (see Automatic review). `-- --dry-run` only says what it would do; `-- --mark` records its decisions in the database. |
 | `npm run road-shapes` | Fetches the road shape of new rides for the map. Add `-- --all` to fetch every shape again after moving a pin. |
 
 The data scripts use the Google key in your own `.env.local`. Riders' phones never call them.

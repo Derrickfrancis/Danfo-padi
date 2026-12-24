@@ -14,6 +14,7 @@ export type SuggestionDraft = {
   fare: string; // as typed
   note: string;
   website: string; // the robot trap
+  rider?: string | null; // the phone's random code (src/lib/rider-id.ts), if it has one
 };
 
 export type SuggestionResult =
@@ -55,6 +56,7 @@ export function suggestionBody(d: SuggestionDraft): Record<string, unknown> | nu
   const note = cut(d.note, MAX_SUGGESTION_NOTE_CHARS);
   if (note !== "") body.note = note;
   if (d.website !== "") body.website = d.website.slice(0, 200);
+  if (d.rider) body.rider = d.rider;
   return body;
 }
 

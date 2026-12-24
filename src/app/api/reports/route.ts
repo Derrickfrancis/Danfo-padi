@@ -4,7 +4,8 @@ import { createRateLimiter, getClientKey } from "@/lib/rate-limit";
 import { readBodyWithLimit } from "@/lib/read-body";
 import { handleFareReport } from "@/lib/report-handler";
 import { serverEnv } from "@/lib/server-config";
-import { insertRow } from "@/lib/supabase-rest";
+import { voterHashes } from "@/lib/rider-hash";
+import { insertVoterRow } from "@/lib/supabase-rest";
 
 // A report is a few short fields. Anything bigger than this is not one.
 const MAX_BODY_BYTES = 2048;
@@ -26,7 +27,8 @@ function respond(status: number, message: string) {
 }
 
 export async function POST(request: Request) {
-  const allowed = reportLimiter.check(getClientKey(request.headers)).allowed;
+  const clientKey = getClientKey(request.headers);
+  const allowed = reportLimiter.check(clientKey).allowed;
 
   // Only JSON is accepted. A web page on another site cannot send that without our permission,
   // which stops other sites from posting reports on a visitor's behalf.
@@ -49,7 +51,7 @@ export async function POST(request: Request) {
   const insert =
     supabaseUrl !== null && supabaseSecretKey !== null
       ? async (row: FareReportRow) => {
-          const result = await insertRow(
+          const result = await insertVoterRow(
             { url: supabaseUrl, secretKey: supabaseSecretKey },
             "fare_reports",
             row,
@@ -71,6 +73,8 @@ export async function POST(request: Request) {
     now: new Date(),
     segments: network.segments,
     insert,
+    // Scrambled with the server's own secret key, so the codes cannot be turned back.
+    hashes: (riderCode) => voterHashes(supabaseSecretKey, riderCode, clientKey),
   });
   return Response.json(outcome.body, {
     status: outcome.status,

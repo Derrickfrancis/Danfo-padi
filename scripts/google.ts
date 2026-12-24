@@ -27,6 +27,7 @@ const headers = (key: string, fields: string) => ({
 });
 
 export type PlaceCandidate = {
+  id: string; // Google's own id for the place, the same whatever words found it
   name: string;
   address: string;
   lat: number;
@@ -44,7 +45,7 @@ export async function findPlace(
       method: "POST",
       headers: headers(
         key,
-        "places.displayName,places.formattedAddress,places.location",
+        "places.id,places.displayName,places.formattedAddress,places.location",
       ),
       body: JSON.stringify({
         textQuery: query,
@@ -63,6 +64,7 @@ export async function findPlace(
   if (!response.ok) throw new Error(`Google Places answered ${response.status}`);
   const json = (await response.json()) as {
     places?: {
+      id?: string;
       displayName?: { text?: string };
       formattedAddress?: string;
       location?: { latitude: number; longitude: number };
@@ -72,6 +74,7 @@ export async function findPlace(
     place.location
       ? [
           {
+            id: place.id ?? "",
             name: place.displayName?.text ?? "",
             address: place.formattedAddress ?? "",
             lat: Number(place.location.latitude.toFixed(6)),

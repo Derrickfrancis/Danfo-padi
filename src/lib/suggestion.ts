@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { timeBandOf, type TimeBand } from "./fare-report";
+import { riderCodeOf, timeBandOf, voterFields, type TimeBand, type VoterFields } from "./fare-report";
 
-// A rider telling us about a stop or a ride we do not have. Nothing they send changes the app by
-// itself: a person reads each suggestion and adds it to the data if it checks out.
+// A rider telling us about a stop or a ride we do not have. Nothing one rider sends changes the app
+// by itself: the automatic review (src/lib/auto-review.ts) adds it once several riders agree and
+// Google Maps confirms the places.
 
 export const MAX_PLACE_CHARS = 80;
 export const MAX_SUGGESTION_NOTE_CHARS = 300;
@@ -21,6 +22,7 @@ const SuggestionSchema = z.strictObject({
   fare: z.number().int().min(1).max(MAX_SUGGESTED_FARE).optional(),
   note: z.string().max(1500).optional(),
   website: z.string().max(200).optional(),
+  rider: z.string().max(64).optional(), // the phone's random code, used only to tell riders apart
 });
 
 export type SuggestionInput = {
@@ -31,6 +33,7 @@ export type SuggestionInput = {
   vehicle: Vehicle | null;
   fare: number | null;
   note: string | null;
+  riderCode?: string; // present only when the phone sent a well-formed code
 };
 
 export type ParsedSuggestion =
@@ -57,6 +60,8 @@ export function parseSuggestion(body: unknown): ParsedSuggestion {
   const from = clean(d.from);
   const to = clean(d.to);
   const note = clean(d.note);
+  const riderCode = riderCodeOf(d.rider);
+  const rider = riderCode ? { riderCode } : {};
   const tooLong =
     [place, from, to].some((t) => t !== null && t.length > MAX_PLACE_CHARS) ||
     (note !== null && note.length > MAX_SUGGESTION_NOTE_CHARS);
@@ -66,7 +71,7 @@ export function parseSuggestion(body: unknown): ParsedSuggestion {
     if (place === null) return { kind: "invalid" };
     return {
       kind: "suggestion",
-      suggestion: { kind: "stop", place, from: null, to: null, vehicle: null, fare: null, note },
+      suggestion: { kind: "stop", place, from: null, to: null, vehicle: null, fare: null, note, ...rider },
     };
   }
   if (from === null || to === null || from.toLowerCase() === to.toLowerCase())
@@ -81,12 +86,13 @@ export function parseSuggestion(body: unknown): ParsedSuggestion {
       vehicle: d.vehicle ?? null,
       fare: d.fare ?? null,
       note,
+      ...rider,
     },
   };
 }
 
 // Exactly what is saved, and nothing else. A suggestion always starts as "pending".
-export type SuggestionRow = {
+export type SuggestionRow = VoterFields & {
   kind: "stop" | "ride";
   place: string | null;
   from_place: string | null;
@@ -98,8 +104,13 @@ export type SuggestionRow = {
   status: "pending";
 };
 
-export function buildSuggestionRow(s: SuggestionInput, now: Date): SuggestionRow {
+export function buildSuggestionRow(
+  s: SuggestionInput,
+  now: Date,
+  hashes?: { rider_hash: string | null; network_hash: string | null },
+): SuggestionRow {
   return {
+    ...voterFields(hashes),
     kind: s.kind,
     place: s.place,
     from_place: s.from,

@@ -11,6 +11,7 @@ import {
   type ReportableRide,
 } from "@/lib/fare-report-client";
 import type { LangCode } from "@/lib/i18n";
+import { getRiderId } from "@/lib/rider-id";
 import { primaryButton } from "@/lib/ui";
 
 const fieldLabel = "text-[13px] font-bold text-muted";
@@ -68,6 +69,7 @@ export function FareReportForm({
       paid: amount,
       note,
       website,
+      rider: getRiderId(),
     });
     setStatus(
       result.ok

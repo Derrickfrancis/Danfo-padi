@@ -292,7 +292,7 @@ const en = {
   // Fare report
   "report.button": "Report a wrong fare",
   "report.intro":
-    "Tell us what you really paid. A person checks every report before we change a fare. We do not ask who you are or where you are.",
+    "Tell us what you really paid. We change a fare only when several riders report the same amount. We do not ask who you are or where you are.",
   "report.whichRide": "Which ride?",
   "report.shown": "We show {fare} for this ride.",
   "report.paid": "What did you pay? (naira)",
@@ -309,7 +309,7 @@ const en = {
   "report.privacyAfter": "for what we keep.",
   "report.sentTitle": "Report sent",
   "report.sent":
-    "Thank you. Your report was received. A person checks every report before any fare changes.",
+    "Thank you. Your report was received. The fare changes once several riders report the same amount.",
   "report.network":
     "Could not reach Danfo Padi. Check your connection and try again.",
   "report.rateLimited":
@@ -649,7 +649,7 @@ const pcm: Messages = {
 
   "report.button": "Report wrong money",
   "report.intro":
-    "Tell us wetin you really pay. Person go check every report before we change any money. We no go ask who you be or where you dey.",
+    "Tell us wetin you really pay. We go change money only when plenty people report the same amount. We no go ask who you be or where you dey.",
   "report.whichRide": "Which motor?",
   "report.shown": "We dey show {fare} for this motor.",
   "report.paid": "How much you pay? (naira)",
@@ -666,7 +666,7 @@ const pcm: Messages = {
   "report.privacyAfter": "to see wetin we dey keep.",
   "report.sentTitle": "Report don go",
   "report.sent":
-    "Thank you. We don collect your report. Person go check am before any money change.",
+    "Thank you. We don collect your report. The money go change once plenty people report the same amount.",
   "report.network":
     "We no fit reach Danfo Padi. Check your network and try again.",
   "report.rateLimited": "You don send plenty reports. Abeg wait small.",
@@ -1000,7 +1000,7 @@ const yo: Messages = {
 
   "report.button": "Jábọ̀ owó tí kò tọ̀nà",
   "report.intro":
-    "Sọ fún wa iye tí o san gan-an. Ènìyàn kan máa ṣàyẹ̀wò ìjábọ̀ kọ̀ọ̀kan kí a tó yí owó padà. A kò ní béèrè ẹni tí o jẹ́ tàbí ibi tí o wà.",
+    "Sọ fún wa iye tí o san gan-an. A máa yí owó padà nígbà tí ọ̀pọ̀ èrò bá jábọ̀ iye kan náà nìkan. A kò ní béèrè ẹni tí o jẹ́ tàbí ibi tí o wà.",
   "report.whichRide": "Ọkọ̀ wo?",
   "report.shown": "A ń fi {fare} hàn fún ọkọ̀ yìí.",
   "report.paid": "Iye wo lo san? (náírà)",
@@ -1017,7 +1017,7 @@ const yo: Messages = {
   "report.privacyAfter": "fún ohun tí a ń tọ́jú.",
   "report.sentTitle": "A ti fi ìjábọ̀ ránṣẹ́",
   "report.sent":
-    "A dúpẹ́. A ti gba ìjábọ̀ rẹ. Ènìyàn kan máa ṣàyẹ̀wò rẹ̀ kí owó kankan tó yí padà.",
+    "A dúpẹ́. A ti gba ìjábọ̀ rẹ. Owó náà máa yí padà nígbà tí ọ̀pọ̀ èrò bá jábọ̀ iye kan náà.",
   "report.network":
     "A kò lè dé Danfo Padi. Ṣàyẹ̀wò ìsopọ̀ rẹ kí o gbìyànjú lẹ́ẹ̀kan sí i.",
   "report.rateLimited": "O ti fi ìjábọ̀ púpọ̀ ránṣẹ́. Jọ̀wọ́ dúró ìṣẹ́jú díẹ̀.",
@@ -1351,7 +1351,7 @@ const ha: Messages = {
 
   "report.button": "Kai rahoton kuɗin da ba daidai ba",
   "report.intro":
-    "Gaya mana nawa ka biya da gaske. Wani mutum zai duba kowane rahoto kafin mu canza kuɗi. Ba za mu tambayi ko kai wane ne ko inda kake ba.",
+    "Gaya mana nawa ka biya da gaske. Muna canza kuɗi ne kawai idan fasinjoji da yawa sun ba da rahoton adadi ɗaya. Ba za mu tambayi ko kai wane ne ko inda kake ba.",
   "report.whichRide": "Wace mota?",
   "report.shown": "Muna nuna {fare} don wannan mota.",
   "report.paid": "Nawa ka biya? (naira)",
@@ -1368,7 +1368,7 @@ const ha: Messages = {
   "report.privacyAfter": "don ganin abin da muke ajiyewa.",
   "report.sentTitle": "An aika rahoto",
   "report.sent":
-    "Mun gode. Mun karɓi rahotonka. Wani mutum zai duba shi kafin a canza kowane kuɗi.",
+    "Mun gode. Mun karɓi rahotonka. Kuɗin zai canza idan fasinjoji da yawa sun ba da rahoton adadi ɗaya.",
   "report.network":
     "Ba mu iya kai wa Danfo Padi ba. Duba haɗinka ka sake gwadawa.",
   "report.rateLimited": "Ka aika rahotanni da yawa. Don Allah jira 'yan mintuna.",
@@ -1703,7 +1703,7 @@ const ig: Messages = {
 
   "report.button": "Kọọ ego ezighị ezi",
   "report.intro":
-    "Gwa anyị ego ole ị kwụrụ n'ezie. Mmadụ ga-elele akụkọ ọ bụla tupu anyị agbanwee ego. Anyị agaghị ajụ onye ị bụ ma ọ bụ ebe ị nọ.",
+    "Gwa anyị ego ole ị kwụrụ n'ezie. Anyị na-agbanwe ego naanị mgbe ọtụtụ ndị njem kọọrọ otu ego ahụ. Anyị agaghị ajụ onye ị bụ ma ọ bụ ebe ị nọ.",
   "report.whichRide": "Kedu ụgbọ?",
   "report.shown": "Anyị na-egosi {fare} maka ụgbọ a.",
   "report.paid": "Ego ole ka ị kwụrụ? (naira)",
@@ -1720,7 +1720,7 @@ const ig: Messages = {
   "report.privacyAfter": "maka ihe anyị na-edebe.",
   "report.sentTitle": "E zipụla akụkọ",
   "report.sent":
-    "Daalụ. Anyị anatala akụkọ gị. Mmadụ ga-elele ya tupu ego ọ bụla agbanwee.",
+    "Daalụ. Anyị anatala akụkọ gị. Ego ahụ ga-agbanwe mgbe ọtụtụ ndị njem kọọrọ otu ego ahụ.",
   "report.network":
     "Anyị enweghị ike iru Danfo Padi. Lelee njikọ gị ma nwaa ọzọ.",
   "report.rateLimited": "Ị ezipụla ọtụtụ akụkọ. Biko chere nkeji ole na ole.",

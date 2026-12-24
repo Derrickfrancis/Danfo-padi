@@ -16,6 +16,8 @@ type ReportRequest = {
   now: Date;
   segments: readonly Segment[]; // the rides we know, to check the report is about a real one
   insert: ((row: FareReportRow) => Promise<boolean>) | null; // null when the database is switched off
+  // Scrambles who sent it (src/lib/rider-hash.ts), so the automatic review can count riders.
+  hashes?: (riderCode: string | null) => { rider_hash: string | null; network_hash: string | null };
 };
 
 const reply = (
@@ -35,6 +37,7 @@ export async function handleFareReport({
   now,
   segments,
   insert,
+  hashes,
 }: ReportRequest): Promise<ReportOutcome> {
   if (!allowed)
     return reply(429, false, "Too many reports. Please wait a few minutes.");
@@ -55,7 +58,7 @@ export async function handleFareReport({
   );
   if (!segment) return reply(400, false, "That report could not be read.");
 
-  const saved = await insert(buildReportRow(parsed.report, segment, now));
+  const saved = await insert(buildReportRow(parsed.report, segment, now, hashes?.(parsed.report.riderCode ?? null)));
   return saved
     ? reply(201, true, "Thank you. Your report was received.")
     : reply(

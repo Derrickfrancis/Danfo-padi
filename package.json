@@ -14,7 +14,8 @@
     "price-rides": "tsx scripts/price-rides.ts",
     "road-shapes": "tsx scripts/road-shapes.ts",
     "osm-stops": "tsx scripts/osm-stops.ts",
-    "suggestions": "tsx scripts/suggestions.ts"
+    "suggestions": "tsx scripts/suggestions.ts",
+    "auto-review": "tsx scripts/auto-review.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

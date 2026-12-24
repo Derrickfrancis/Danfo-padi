@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Downloaded by npm run osm-stops -- --save; regenerate it instead of committing it
 /scripts/osm-stops.json
+
+# Decisions the nightly auto-review saves between its two steps
+/.auto-review/

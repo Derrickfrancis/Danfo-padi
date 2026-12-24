@@ -2,7 +2,8 @@ import { createRateLimiter, getClientKey } from "@/lib/rate-limit";
 import { readBodyWithLimit } from "@/lib/read-body";
 import { serverEnv } from "@/lib/server-config";
 import { buildSuggestionRow, parseSuggestion } from "@/lib/suggestion";
-import { insertRow } from "@/lib/supabase-rest";
+import { voterHashes } from "@/lib/rider-hash";
+import { insertVoterRow } from "@/lib/supabase-rest";
 
 // A suggestion is a few short fields. Anything bigger than this is not one.
 const MAX_BODY_BYTES = 4096;
@@ -21,7 +22,8 @@ function respond(status: number, message: string) {
 }
 
 export async function POST(request: Request) {
-  if (!suggestionLimiter.check(getClientKey(request.headers)).allowed)
+  const clientKey = getClientKey(request.headers);
+  if (!suggestionLimiter.check(clientKey).allowed)
     return respond(429, "Too many suggestions. Please wait a few minutes.");
 
   // Only JSON is accepted, which stops other websites posting on a visitor's behalf.
@@ -47,10 +49,14 @@ export async function POST(request: Request) {
   // A robot gets the same friendly answer as a person, and nothing is saved.
   if (parsed.kind === "bot") return respond(201, "Thank you. Your suggestion was received.");
 
-  const result = await insertRow(
+  const result = await insertVoterRow(
     { url: supabaseUrl, secretKey: supabaseSecretKey },
     "ride_suggestions",
-    buildSuggestionRow(parsed.suggestion, new Date()),
+    buildSuggestionRow(
+      parsed.suggestion,
+      new Date(),
+      voterHashes(supabaseSecretKey, parsed.suggestion.riderCode ?? null, clientKey),
+    ),
   );
   // Only the status number is logged, never what was sent or any key.
   if (!result.ok) {

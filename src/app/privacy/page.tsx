@@ -45,9 +45,11 @@ export default function PrivacyPage() {
         <h2 className={heading}>What stays on your phone</h2>
         <p className={paragraph}>
           Your language choice, the trips you save and your recent places are
-          kept in your browser on your phone. They are not sent to us. You can
-          remove saved trips inside the app, or clear your browser data to
-          remove everything.
+          kept in your browser on your phone. They are not sent to us. The app
+          also keeps a random code there, made up on your phone, which is sent
+          only with fare reports and suggestions (see below). You can remove
+          saved trips inside the app, or clear your browser data to remove
+          everything, the code included.
         </p>
 
         <h2 className={heading}>Your location</h2>
@@ -126,9 +128,8 @@ export default function PrivacyPage() {
           say you paid, the part of the day it was sent (worked out from our
           clock), and your note if you write one. We do not ask for your name or
           phone number and we do not save your location, so please do not put
-          personal details in the note. A person checks reports before they
-          change anything. They are kept in our database, which is provided by
-          Supabase.
+          personal details in the note. They are kept in our database, which is
+          provided by Supabase.
         </p>
 
         <h2 className={heading}>Suggestions</h2>
@@ -136,9 +137,23 @@ export default function PrivacyPage() {
           If you suggest a stop or a ride, we save what you type (the place
           names, the vehicle, the fare and your note) and the part of the day it
           was sent. We do not ask for your name or phone number and we do not
-          save your location. A person reads each suggestion before anything in
-          the app changes. Suggestions are kept in our database, provided by
+          save your location. Suggestions are kept in our database, provided by
           Supabase.
+        </p>
+
+        <h2 className={heading}>How reports and suggestions change the app</h2>
+        <p className={paragraph}>
+          Every night a program checks the reports and suggestions, without a
+          person reading each one. A fare changes, or a stop or ride is added,
+          only when at least 12 different riders have sent the same thing. To check the places in a
+          suggestion, the place names you typed are sent to Google Maps. To
+          count different riders without knowing who anyone is, our server
+          saves a scrambled form of your phone&rsquo;s random code and of your network
+          address, made with a secret key, which cannot be turned back into
+          either. Only the result appears in the app: the stop, the ride or the
+          fare, never your note or anything that says who sent it. Reports and
+          suggestions that are not confirmed by other riders within 90 days are
+          closed.
         </p>
 
         <h2 className={heading}>The help assistant</h2>
