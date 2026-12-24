@@ -120,7 +120,7 @@ const en = {
   "help.thinking":
     "Typing...",
   "help.disclaimer":
-    "Answers come from an AI assistant (Claude, by Anthropic) and can be wrong. Don't share personal details.",
+    "Answers come from an AI assistant and can be wrong. Don't share personal details.",
   "help.try1":
     "How much is Iyana Isolo to Oshodi?",
   "help.try2":
@@ -485,7 +485,7 @@ const pcm: Messages = {
   "help.thinking":
     "E dey type...",
   "help.disclaimer":
-    "Na AI assistant (Claude, from Anthropic) dey give these answers, and e fit make mistake. No share your personal details.",
+    "Na AI assistant dey give these answers, and e fit make mistake. No share your personal details.",
   "help.try1":
     "How much from Iyana Isolo reach Oshodi?",
   "help.try2":
@@ -836,7 +836,7 @@ const yo: Messages = {
   "help.thinking":
     "Ó ń kọ̀wé...",
   "help.disclaimer":
-    "Olùrànlọ́wọ́ AI (Claude, láti Anthropic) ló ń fún ọ ní ìdáhùn wọ̀nyí, ó sì lè ṣàṣìṣe. Má ṣe pín àlàyé ara ẹni rẹ.",
+    "Olùrànlọ́wọ́ AI ló ń fún ọ ní ìdáhùn wọ̀nyí, ó sì lè ṣàṣìṣe. Má ṣe pín àlàyé ara ẹni rẹ.",
   "help.try1":
     "Èló ni láti Iyana Isolo dé Oshodi?",
   "help.try2":
@@ -1187,7 +1187,7 @@ const ha: Messages = {
   "help.thinking":
     "Yana rubutu...",
   "help.disclaimer":
-    "Mataimakin AI (Claude, daga Anthropic) ne ke ba da waɗannan amsoshi, kuma zai iya yin kuskure. Kada ka bayyana bayananka na sirri.",
+    "Mataimakin AI ne ke ba da waɗannan amsoshi, kuma zai iya yin kuskure. Kada ka bayyana bayananka na sirri.",
   "help.try1":
     "Nawa ne daga Iyana Isolo zuwa Oshodi?",
   "help.try2":
@@ -1539,7 +1539,7 @@ const ig: Messages = {
   "help.thinking":
     "Ọ na-ede...",
   "help.disclaimer":
-    "Onye enyemaka AI (Claude, sitere na Anthropic) na-enye azịza ndị a, ọ nwekwara ike ime mmejọ. Ekesala ozi nzuzo gị.",
+    "Onye enyemaka AI na-enye azịza ndị a, ọ nwekwara ike ime mmejọ. Ekesala ozi nzuzo gị.",
   "help.try1":
     "Ego ole si Iyana Isolo ruo Oshodi?",
   "help.try2":

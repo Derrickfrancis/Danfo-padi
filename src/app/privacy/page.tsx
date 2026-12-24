@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { helpProvider } from "@/lib/server-config";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Privacy notice" };
@@ -133,31 +134,15 @@ export default function PrivacyPage() {
         <h2 className={heading}>Suggestions</h2>
         <p className={paragraph}>
           If you suggest a stop or a ride, we save what you type (the place
-          names, the vehicle, the fare and your note) and the part of the day
-          it was sent. We do not ask for your name or phone number and we do not
+          names, the vehicle, the fare and your note) and the part of the day it
+          was sent. We do not ask for your name or phone number and we do not
           save your location. A person reads each suggestion before anything in
           the app changes. Suggestions are kept in our database, provided by
           Supabase.
         </p>
 
         <h2 className={heading}>The help assistant</h2>
-        <p className={paragraph}>
-          Answers on the Help screen are written by an AI assistant, Claude,
-          made by{" "}
-          <a
-            className="font-semibold text-accent underline"
-            href="https://www.anthropic.com/legal/privacy"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Anthropic
-          </a>
-          . When you ask a question, it is sent through our server to Anthropic
-          together with the earlier messages of the same chat and the language
-          you chose. We do not save the chat: it disappears when you leave the
-          Help screen. Answers can be wrong, so check fares at the park. Please
-          do not type your name, phone number or other personal details.
-        </p>
+        <HelpAssistantNotice />
 
         <h2 className={heading}>Questions</h2>
         <p className={paragraph}>
@@ -172,5 +157,55 @@ export default function PrivacyPage() {
         </p>
       </div>
     </AppShell>
+  );
+}
+
+const link = "font-semibold text-accent underline";
+
+// Names the company that answers on the Help screen right now, since questions are sent to it.
+function HelpAssistantNotice() {
+  if (!helpProvider)
+    return (
+      <p className={paragraph}>
+        The Help screen can answer questions with an AI assistant. It is
+        switched off at the moment, so no questions are sent anywhere.
+      </p>
+    );
+
+  const company =
+    helpProvider.name === "google" ? (
+      <a
+        className={link}
+        href="https://policies.google.com/privacy"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Google
+      </a>
+    ) : (
+      <a
+        className={link}
+        href="https://www.anthropic.com/legal/privacy"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Anthropic
+      </a>
+    );
+  const companyName = helpProvider.name === "google" ? "Google" : "Anthropic";
+
+  return (
+    <p className={paragraph}>
+      Answers on the Help screen are written by an AI assistant,{" "}
+      {helpProvider.name === "google" ? "Gemini" : "Claude"}, made by {company}.
+      When you ask a question, it is sent through our server to {companyName}{" "}
+      together with the earlier messages of the same chat and the language you
+      chose.{" "}
+      {helpProvider.name === "google" &&
+        "We use Google’s free service, so Google may keep what you type, have people review it and use it to improve its products. "}
+      We do not save the chat: it disappears when you leave the Help screen.
+      Answers can be wrong, so check fares at the park. Please do not type your
+      name, phone number or other personal details.
+    </p>
   );
 }
