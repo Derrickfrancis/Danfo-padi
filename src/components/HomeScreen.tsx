@@ -293,8 +293,8 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
           : t(HINTS.idle);
 
   return (
-    <AppShell>
-      <form id="route-search" onSubmit={findRoutes}>
+    <AppShell fitScreen>
+      <form id="route-search" onSubmit={findRoutes} className="flex-none">
         <div className="rounded-b-sheet bg-primary px-6 pt-safe pb-[22px] text-white">
           <div className="flex items-center justify-between">
             <Logo variant="onPurple" height={30} />
@@ -377,7 +377,8 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
         </div>
       </form>
 
-      <div className="flex flex-col gap-4 px-6 py-5">
+      {/* Only this part scrolls, so the search box and the bottom bar always stay in view. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-5">
         <button
           type="submit"
           form="route-search"

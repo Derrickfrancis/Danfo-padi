@@ -30,7 +30,9 @@ jobs:
           node-version: 24
           cache: npm
 
-      - run: npm ci
+      # Not "npm ci": the lock file is made on Windows, and npm ci on Linux then refuses it for
+      # missing Linux-only helper packages. npm install fills those in, as Vercel's build does.
+      - run: npm install --no-audit --no-fund
 
       - name: Write the settings
         env:
@@ -52,6 +54,7 @@ jobs:
 
       - name: Publish
         run: |
+          git checkout -- package-lock.json # npm install may have touched it; only data is published
           if git diff --quiet -- src/data scripts/rule-rides.json; then
             echo "Nothing to publish."
           else

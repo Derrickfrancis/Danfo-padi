@@ -16,7 +16,7 @@ export function BottomNav() {
   const pathname = usePathname();
   const t = useT();
   return (
-    <nav aria-label={t("nav.main")} className="mt-auto flex justify-between border-t border-line-soft px-6 pt-3 pb-safe">
+    <nav aria-label={t("nav.main")} className="mt-auto flex flex-none justify-between border-t border-line-soft px-6 pt-3 pb-safe">
       {ITEMS.map((item) => {
         const active = pathname === item.href;
         return (
