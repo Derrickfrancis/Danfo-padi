@@ -109,7 +109,7 @@ Riders are told apart by a random code kept on the phone and their network addre
 in a scrambled form (`src/lib/rider-hash.ts`). The run checks the data and runs every test before it
 publishes to `main`, which Vercel then deploys. To switch it on, add three repository secrets on
 GitHub (Settings > Secrets and variables > Actions): `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and
-`GOOGLE_MAPS_API_KEY` (the same Maps key as `.env.local`). Run it by hand from the Actions tab, or
+`GOOGLE_MAPS_API_KEY` (the same Maps key as `.env.local`; naming it `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` works too). Run it by hand from the Actions tab, or
 locally with `npm run auto-review -- --dry-run`.
 
 ## Commands
