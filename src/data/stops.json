@@ -246,5 +246,279 @@
     "lat": 6.529975,
     "lng": 3.316059,
     "type": "bus_stop"
+  },
+  {
+    "id": "stop_ikeja_along",
+    "name": "Ikeja Along",
+    "area": "Ikeja",
+    "lat": 6.59402,
+    "lng": 3.336365,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_ikeja_under_bridge",
+    "name": "Ikeja Under Bridge",
+    "local_alias": "Computer Village",
+    "area": "Ikeja",
+    "lat": 6.59725,
+    "lng": 3.34094,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_ikeja_bus_stop",
+    "name": "Ikeja bus stop",
+    "local_alias": "Obafemi Awolowo Way",
+    "area": "Ikeja",
+    "lat": 6.596833,
+    "lng": 3.346094,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_allen_junction",
+    "name": "Allen Junction",
+    "local_alias": "Allen",
+    "area": "Ikeja",
+    "lat": 6.606687,
+    "lng": 3.348495,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_alausa",
+    "name": "Alausa Secretariat",
+    "local_alias": "Alausa",
+    "area": "Ikeja",
+    "lat": 6.618585,
+    "lng": 3.35831,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_ketu",
+    "name": "Ketu",
+    "area": "Maryland",
+    "lat": 6.597466,
+    "lng": 3.386196,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_ojota",
+    "name": "Ojota",
+    "area": "Maryland",
+    "lat": 6.587717,
+    "lng": 3.378507,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_maryland",
+    "name": "Maryland",
+    "area": "Maryland",
+    "lat": 6.571286,
+    "lng": 3.3671,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_anthony",
+    "name": "Anthony",
+    "area": "Maryland",
+    "lat": 6.559181,
+    "lng": 3.366992,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_obanikoro",
+    "name": "Obanikoro",
+    "area": "Palmgrove",
+    "lat": 6.546877,
+    "lng": 3.366783,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_palmgrove",
+    "name": "Palmgrove",
+    "area": "Palmgrove",
+    "lat": 6.540984,
+    "lng": 3.367415,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_onipanu",
+    "name": "Onipanu",
+    "area": "Palmgrove",
+    "lat": 6.534527,
+    "lng": 3.366926,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_fadeyi",
+    "name": "Fadeyi",
+    "area": "Yaba",
+    "lat": 6.527812,
+    "lng": 3.367055,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_jibowu",
+    "name": "Jibowu",
+    "area": "Yaba",
+    "lat": 6.519447,
+    "lng": 3.367449,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_yaba",
+    "name": "Yaba",
+    "local_alias": "Tejuosho",
+    "area": "Yaba",
+    "lat": 6.512492,
+    "lng": 3.370434,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_sabo",
+    "name": "Sabo",
+    "area": "Yaba",
+    "lat": 6.506007,
+    "lng": 3.377918,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_unilag_gate",
+    "name": "Unilag Gate",
+    "local_alias": "Akoka",
+    "area": "Yaba",
+    "lat": 6.517708,
+    "lng": 3.384229,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_olorunsogo",
+    "name": "Olorunsogo",
+    "area": "Mushin",
+    "lat": 6.535031,
+    "lng": 3.352611,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_mushin",
+    "name": "Mushin",
+    "area": "Mushin",
+    "lat": 6.529885,
+    "lng": 3.353477,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_olosha",
+    "name": "Olosha",
+    "area": "Mushin",
+    "lat": 6.525944,
+    "lng": 3.357356,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_idi_oro",
+    "name": "Idi-Oro",
+    "area": "Mushin",
+    "lat": 6.523945,
+    "lng": 3.362589,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_ojuelegba",
+    "name": "Ojuelegba",
+    "area": "Surulere",
+    "lat": 6.510241,
+    "lng": 3.3634,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_barracks",
+    "name": "Barracks",
+    "area": "Surulere",
+    "lat": 6.506,
+    "lng": 3.363849,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_stadium",
+    "name": "Stadium",
+    "local_alias": "National Stadium",
+    "area": "Surulere",
+    "lat": 6.498134,
+    "lng": 3.360894,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_iponri",
+    "name": "Iponri",
+    "area": "Surulere",
+    "lat": 6.487153,
+    "lng": 3.364138,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_costain",
+    "name": "Costain",
+    "area": "Surulere",
+    "lat": 6.480776,
+    "lng": 3.368053,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_lawanson",
+    "name": "Lawanson",
+    "area": "Surulere",
+    "lat": 6.512565,
+    "lng": 3.348643,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_festac_first_gate",
+    "name": "Festac First Gate",
+    "local_alias": "First Gate",
+    "area": "Amuwo Odofin",
+    "lat": 6.460114,
+    "lng": 3.300957,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_agboju",
+    "name": "Agboju",
+    "local_alias": "Festac Second Gate",
+    "area": "Amuwo Odofin",
+    "lat": 6.45969,
+    "lng": 3.286043,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_alakija",
+    "name": "Alakija",
+    "area": "Amuwo Odofin",
+    "lat": 6.457933,
+    "lng": 3.271633,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_trade_fair",
+    "name": "Trade Fair",
+    "area": "Amuwo Odofin",
+    "lat": 6.458491,
+    "lng": 3.238014,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_festac_21_road",
+    "name": "21 Road, Festac",
+    "local_alias": "21 Road",
+    "area": "Amuwo Odofin",
+    "lat": 6.470281,
+    "lng": 3.292574,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_iyana_itire",
+    "name": "Iyana Itire",
+    "area": "Mushin",
+    "lat": 6.516054,
+    "lng": 3.333949,
+    "type": "bus_stop"
   }
 ]

@@ -34,7 +34,8 @@ export type PlaceCandidate = {
   lng: number;
 };
 
-// Looks a place up by name, near Isolo and Oshodi, and returns Google's best few matches.
+// Looks a place up by name, preferring places near Isolo (the middle of the area the app covers),
+// and returns Google's best few matches.
 export async function findPlace(
   key: string,
   query: string,

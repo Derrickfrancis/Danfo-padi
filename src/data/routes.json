@@ -405,6 +405,36 @@
     "mode": "bus"
   },
   {
+    "id": "route_bus_ojuelegba_yaba",
+    "name": "Ojuelegba to Yaba",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_yaba_ojuelegba",
+    "name": "Yaba to Ojuelegba",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ikeja_bus_stop_maryland",
+    "name": "Ikeja bus stop to Maryland",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_maryland_ikeja_bus_stop",
+    "name": "Maryland to Ikeja bus stop",
+    "mode": "bus"
+  },
+  {
+    "id": "route_keke_festac_first_gate_festac_21_road",
+    "name": "Festac First Gate to 21 Road, Festac",
+    "mode": "keke"
+  },
+  {
+    "id": "route_keke_festac_21_road_festac_first_gate",
+    "name": "21 Road, Festac to Festac First Gate",
+    "mode": "keke"
+  },
+  {
     "id": "route_bus_oshodi_mile_2",
     "name": "Oshodi to Mile 2",
     "mode": "bus"
@@ -422,6 +452,96 @@
   {
     "id": "route_bus_ikotun_college_bus_stop",
     "name": "Ikotun to College Bus stop",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ketu_yaba",
+    "name": "Ketu to Yaba",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_yaba_ketu",
+    "name": "Yaba to Ketu",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_oshodi_ojuelegba",
+    "name": "Oshodi to Ojuelegba",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ojuelegba_oshodi",
+    "name": "Ojuelegba to Oshodi",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ojuelegba_costain",
+    "name": "Ojuelegba to Costain",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_costain_ojuelegba",
+    "name": "Costain to Ojuelegba",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_yaba_unilag_gate",
+    "name": "Yaba to Unilag Gate",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_unilag_gate_yaba",
+    "name": "Unilag Gate to Yaba",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ijesha_ojuelegba",
+    "name": "Ijesha to Ojuelegba",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ojuelegba_ijesha",
+    "name": "Ojuelegba to Ijesha",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_oshodi_ikeja_bus_stop",
+    "name": "Oshodi to Ikeja bus stop",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ikeja_bus_stop_oshodi",
+    "name": "Ikeja bus stop to Oshodi",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ikeja_bus_stop_alausa",
+    "name": "Ikeja bus stop to Alausa Secretariat",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_alausa_ikeja_bus_stop",
+    "name": "Alausa Secretariat to Ikeja bus stop",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_mile_2_trade_fair",
+    "name": "Mile 2 to Trade Fair",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_trade_fair_mile_2",
+    "name": "Trade Fair to Mile 2",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_mushin_isolo_market",
+    "name": "Mushin to Isolo market",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_isolo_market_mushin",
+    "name": "Isolo market to Mushin",
     "mode": "bus"
   }
 ]

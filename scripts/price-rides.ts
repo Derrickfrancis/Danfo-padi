@@ -205,6 +205,15 @@ async function main(): Promise<number> {
         ),
       });
     }
+    // The bus passes the stops in between, so the drive through one of them is also the line's own
+    // road. This is what finds the length of a whole line, which has no stops beyond its ends.
+    for (let k = i + 1; k < j; k += 1) {
+      const first = await shorterDrive(a.id, order[k]);
+      const second = await shorterDrive(order[k], b.id);
+      const meters = first.meters + second.meters;
+      if (meters < straight * 1.15 || meters >= direct.meters) continue;
+      options.push({ meters, seconds: first.seconds + second.seconds });
+    }
     return options.reduce(
       (best, o) => (o.meters < best.meters ? o : best),
       direct,

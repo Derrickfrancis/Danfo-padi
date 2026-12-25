@@ -1,4 +1,4 @@
-// Downloads the named bus stops OpenStreetMap has around Isolo and Oshodi, and lists the ones our
+// Downloads the named bus stops OpenStreetMap has in the area the app covers, and lists the ones our
 // data does not have yet, so they can be checked and added. It changes nothing by itself.
 //
 //   npm run osm-stops                 lists the stops we do not have yet
