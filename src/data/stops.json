@@ -512,5 +512,132 @@
     "lat": 6.470281,
     "lng": 3.292574,
     "type": "bus_stop"
+  },
+  {
+    "id": "stop_ikorodu_brt",
+    "name": "Ikorodu BRT terminal",
+    "local_alias": "Ikorodu Garage",
+    "area": "Ikorodu",
+    "lat": 6.623578,
+    "lng": 3.495153,
+    "type": "brt_station"
+  },
+  {
+    "id": "stop_mile_12",
+    "name": "Mile 12",
+    "local_alias": "Mile 12 BRT",
+    "area": "Kosofe",
+    "lat": 6.605458,
+    "lng": 3.399807,
+    "type": "brt_station"
+  },
+  {
+    "id": "stop_tbs",
+    "name": "TBS",
+    "local_alias": "Tafawa Balewa Square",
+    "area": "Lagos Island",
+    "lat": 6.445635,
+    "lng": 3.400887,
+    "type": "brt_station"
+  },
+  {
+    "id": "stop_abule_egba",
+    "name": "Abule-Egba BRT terminal",
+    "local_alias": "Abule-Egba",
+    "area": "Alimosho",
+    "lat": 6.644369,
+    "lng": 3.305397,
+    "type": "brt_station"
+  },
+  {
+    "id": "stop_okokomaiko",
+    "name": "Okokomaiko",
+    "area": "Ojo",
+    "lat": 6.472165,
+    "lng": 3.187642,
+    "type": "brt_station"
+  },
+  {
+    "id": "stop_oyingbo",
+    "name": "Oyingbo BRT terminal",
+    "local_alias": "Oyingbo",
+    "area": "Ebute Metta",
+    "lat": 6.481368,
+    "lng": 3.38292,
+    "type": "brt_station"
+  },
+  {
+    "id": "stop_ikeja_brt",
+    "name": "Ikeja BRT terminal",
+    "local_alias": "Simbiat Abiola Way",
+    "area": "Ikeja",
+    "lat": 6.59212,
+    "lng": 3.338583,
+    "type": "brt_station"
+  },
+  {
+    "id": "stop_agbado_station",
+    "name": "Agbado train station",
+    "area": "Agbado",
+    "lat": 6.687713,
+    "lng": 3.302609,
+    "type": "rail_station"
+  },
+  {
+    "id": "stop_iju_station",
+    "name": "Iju train station",
+    "area": "Ifako-Ijaiye",
+    "lat": 6.662442,
+    "lng": 3.318852,
+    "type": "rail_station"
+  },
+  {
+    "id": "stop_agege_station",
+    "name": "Agege train station",
+    "local_alias": "Babatunde Raji Fashola Station",
+    "area": "Agege",
+    "lat": 6.620988,
+    "lng": 3.325891,
+    "type": "rail_station"
+  },
+  {
+    "id": "stop_ikeja_station",
+    "name": "Ikeja train station",
+    "area": "Ikeja",
+    "lat": 6.591467,
+    "lng": 3.337893,
+    "type": "rail_station"
+  },
+  {
+    "id": "stop_oshodi_station",
+    "name": "Oshodi train station",
+    "area": "Oshodi",
+    "lat": 6.556764,
+    "lng": 3.35169,
+    "type": "rail_station"
+  },
+  {
+    "id": "stop_mushin_station",
+    "name": "Mushin train station",
+    "area": "Mushin",
+    "lat": 6.535343,
+    "lng": 3.360322,
+    "type": "rail_station"
+  },
+  {
+    "id": "stop_yaba_station",
+    "name": "Yaba train station",
+    "area": "Yaba",
+    "lat": 6.507089,
+    "lng": 3.371477,
+    "type": "rail_station"
+  },
+  {
+    "id": "stop_oyingbo_station",
+    "name": "Oyingbo train station",
+    "area": "Ebute Metta",
+    "lat": 6.482717,
+    "lng": 3.380961,
+    "type": "rail_station"
   }
 ]

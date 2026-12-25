@@ -61,6 +61,8 @@ async function main(): Promise<number> {
   let fetched = 0;
   let flipped = 0;
   for (const ride of rides) {
+    // Trains follow the track, not a road: npm run official-rides draws them through their stations.
+    if (ride.mode === "rail") continue;
     if (!refetchAll && shapes[ride.id]) continue;
     const there = await drive(ride.from_stop_id, ride.to_stop_id);
     const back = await drive(ride.to_stop_id, ride.from_stop_id);

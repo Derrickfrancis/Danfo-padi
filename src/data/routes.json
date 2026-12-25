@@ -583,5 +583,205 @@
     "id": "route_bus_oshodi_festac_first_gate",
     "name": "Oshodi to Festac First Gate",
     "mode": "bus"
+  },
+  {
+    "id": "route_brt_oshodi_abule_egba",
+    "name": "Oshodi to Abule-Egba BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_abule_egba_oshodi",
+    "name": "Abule-Egba BRT terminal to Oshodi (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_abule_egba_ikeja_brt",
+    "name": "Abule-Egba BRT terminal to Ikeja BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ikeja_brt_abule_egba",
+    "name": "Ikeja BRT terminal to Abule-Egba BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_abule_egba_tbs",
+    "name": "Abule-Egba BRT terminal to TBS (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_tbs_abule_egba",
+    "name": "TBS to Abule-Egba BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ikorodu_brt_tbs",
+    "name": "Ikorodu BRT terminal to TBS (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_tbs_ikorodu_brt",
+    "name": "TBS to Ikorodu BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ikorodu_brt_yaba",
+    "name": "Ikorodu BRT terminal to Yaba (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_yaba_ikorodu_brt",
+    "name": "Yaba to Ikorodu BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ikorodu_brt_oyingbo",
+    "name": "Ikorodu BRT terminal to Oyingbo BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_oyingbo_ikorodu_brt",
+    "name": "Oyingbo BRT terminal to Ikorodu BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ikorodu_brt_costain",
+    "name": "Ikorodu BRT terminal to Costain (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_costain_ikorodu_brt",
+    "name": "Costain to Ikorodu BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ikorodu_brt_barracks",
+    "name": "Ikorodu BRT terminal to Barracks (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_barracks_ikorodu_brt",
+    "name": "Barracks to Ikorodu BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ikorodu_brt_fadeyi",
+    "name": "Ikorodu BRT terminal to Fadeyi (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_fadeyi_ikorodu_brt",
+    "name": "Fadeyi to Ikorodu BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ikorodu_brt_oshodi",
+    "name": "Ikorodu BRT terminal to Oshodi (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_oshodi_ikorodu_brt",
+    "name": "Oshodi to Ikorodu BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ikorodu_brt_ikeja_brt",
+    "name": "Ikorodu BRT terminal to Ikeja BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ikeja_brt_ikorodu_brt",
+    "name": "Ikeja BRT terminal to Ikorodu BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ikorodu_brt_maryland",
+    "name": "Ikorodu BRT terminal to Maryland (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_maryland_ikorodu_brt",
+    "name": "Maryland to Ikorodu BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ikorodu_brt_ojota",
+    "name": "Ikorodu BRT terminal to Ojota (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ojota_ikorodu_brt",
+    "name": "Ojota to Ikorodu BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ikorodu_brt_ketu",
+    "name": "Ikorodu BRT terminal to Ketu (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ketu_ikorodu_brt",
+    "name": "Ketu to Ikorodu BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ikorodu_brt_mile_12",
+    "name": "Ikorodu BRT terminal to Mile 12 (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_mile_12_ikorodu_brt",
+    "name": "Mile 12 to Ikorodu BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_mile_2_tbs",
+    "name": "Mile 2 to TBS (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_tbs_mile_2",
+    "name": "TBS to Mile 2 (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_ketu_tbs",
+    "name": "Ketu to TBS (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_tbs_ketu",
+    "name": "TBS to Ketu (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_okokomaiko_mile_2",
+    "name": "Okokomaiko to Mile 2 (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_mile_2_okokomaiko",
+    "name": "Mile 2 to Okokomaiko (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_okokomaiko_oyingbo",
+    "name": "Okokomaiko to Oyingbo BRT terminal (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_brt_oyingbo_okokomaiko",
+    "name": "Oyingbo BRT terminal to Okokomaiko (BRT)",
+    "mode": "brt"
+  },
+  {
+    "id": "route_rail_agbado_station_oyingbo_station",
+    "name": "Red Line, Agbado train station to Oyingbo train station",
+    "mode": "rail"
+  },
+  {
+    "id": "route_rail_oyingbo_station_agbado_station",
+    "name": "Red Line, Oyingbo train station to Agbado train station",
+    "mode": "rail"
   }
 ]

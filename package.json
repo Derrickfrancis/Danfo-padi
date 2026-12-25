@@ -12,6 +12,7 @@
     "reports": "tsx scripts/reports.ts",
     "pin-stops": "tsx scripts/pin-stops.ts",
     "price-rides": "tsx scripts/price-rides.ts",
+    "official-rides": "tsx scripts/official-rides.ts",
     "road-shapes": "tsx scripts/road-shapes.ts",
     "osm-stops": "tsx scripts/osm-stops.ts",
     "suggestions": "tsx scripts/suggestions.ts",

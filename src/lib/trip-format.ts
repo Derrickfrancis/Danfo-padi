@@ -25,10 +25,11 @@ export function formatMinutes(
   return `${min}–${max} ${unit}`;
 }
 
-// The small label on a leg: KEKE, BUS, WALK, BRT... Vehicle names are the same in every language
-// riders use; only walking is translated.
+// The small label on a leg: KEKE, BUS, WALK, BRT, TRAIN... Vehicle names are the same in every
+// language riders use; only walking is translated. Riders say "train", not "rail".
 export function modeTag(mode: Segment["mode"], t: Translate = english): string {
-  return mode === "walk" ? t("tag.walk") : mode.toUpperCase();
+  if (mode === "walk") return t("tag.walk");
+  return mode === "rail" ? "TRAIN" : mode.toUpperCase();
 }
 
 // " est." after a fare that is a range, in the chosen language.

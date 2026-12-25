@@ -1,0 +1,73 @@
+{
+  "note": "Published fares only. BRT and train fares are fixed by LAMATA. A trip between two stops whose fare is not published here is not added. Run: npm run official-rides",
+  "checked": "2026-12-25",
+  "stops": [
+    { "id": "stop_ikorodu_brt", "name": "Ikorodu BRT terminal", "local_alias": "Ikorodu Garage", "area": "Ikorodu", "lat": 6.623578, "lng": 3.495153, "type": "brt_station" },
+    { "id": "stop_mile_12", "name": "Mile 12", "local_alias": "Mile 12 BRT", "area": "Kosofe", "lat": 6.605458, "lng": 3.399807, "type": "brt_station" },
+    { "id": "stop_tbs", "name": "TBS", "local_alias": "Tafawa Balewa Square", "area": "Lagos Island", "lat": 6.445635, "lng": 3.400887, "type": "brt_station" },
+    { "id": "stop_abule_egba", "name": "Abule-Egba BRT terminal", "local_alias": "Abule-Egba", "area": "Alimosho", "lat": 6.644369, "lng": 3.305397, "type": "brt_station" },
+    { "id": "stop_okokomaiko", "name": "Okokomaiko", "area": "Ojo", "lat": 6.472165, "lng": 3.187642, "type": "brt_station" },
+    { "id": "stop_oyingbo", "name": "Oyingbo BRT terminal", "local_alias": "Oyingbo", "area": "Ebute Metta", "lat": 6.481368, "lng": 3.38292, "type": "brt_station" },
+    { "id": "stop_ikeja_brt", "name": "Ikeja BRT terminal", "local_alias": "Simbiat Abiola Way", "area": "Ikeja", "lat": 6.59212, "lng": 3.338583, "type": "brt_station" },
+    { "id": "stop_agbado_station", "name": "Agbado train station", "area": "Agbado", "lat": 6.687713, "lng": 3.302609, "type": "rail_station" },
+    { "id": "stop_iju_station", "name": "Iju train station", "area": "Ifako-Ijaiye", "lat": 6.662442, "lng": 3.318852, "type": "rail_station" },
+    { "id": "stop_agege_station", "name": "Agege train station", "local_alias": "Babatunde Raji Fashola Station", "area": "Agege", "lat": 6.620988, "lng": 3.325891, "type": "rail_station" },
+    { "id": "stop_ikeja_station", "name": "Ikeja train station", "area": "Ikeja", "lat": 6.591467, "lng": 3.337893, "type": "rail_station" },
+    { "id": "stop_oshodi_station", "name": "Oshodi train station", "area": "Oshodi", "lat": 6.556764, "lng": 3.35169, "type": "rail_station" },
+    { "id": "stop_mushin_station", "name": "Mushin train station", "area": "Mushin", "lat": 6.535343, "lng": 3.360322, "type": "rail_station" },
+    { "id": "stop_yaba_station", "name": "Yaba train station", "area": "Yaba", "lat": 6.507089, "lng": 3.371477, "type": "rail_station" },
+    { "id": "stop_oyingbo_station", "name": "Oyingbo train station", "area": "Ebute Metta", "lat": 6.482717, "lng": 3.380961, "type": "rail_station" }
+  ],
+  "brt": {
+    "source": "LAMATA BRT fares from 2 March 2026, as published by Telegraph (24 February 2026) and News Express. Each fare is the same both ways.",
+    "fares": [
+      { "from": "stop_oshodi", "to": "stop_abule_egba", "fare": 680 },
+      { "from": "stop_abule_egba", "to": "stop_ikeja_brt", "fare": 560 },
+      { "from": "stop_abule_egba", "to": "stop_tbs", "fare": 1080 },
+      { "from": "stop_ikorodu_brt", "to": "stop_tbs", "fare": 960 },
+      { "from": "stop_ikorodu_brt", "to": "stop_yaba", "fare": 910 },
+      { "from": "stop_ikorodu_brt", "to": "stop_oyingbo", "fare": 910 },
+      { "from": "stop_ikorodu_brt", "to": "stop_costain", "fare": 910 },
+      { "from": "stop_ikorodu_brt", "to": "stop_barracks", "fare": 910 },
+      { "from": "stop_ikorodu_brt", "to": "stop_fadeyi", "fare": 680 },
+      { "from": "stop_ikorodu_brt", "to": "stop_oshodi", "fare": 680 },
+      { "from": "stop_ikorodu_brt", "to": "stop_ikeja_brt", "fare": 680 },
+      { "from": "stop_ikorodu_brt", "to": "stop_maryland", "fare": 570 },
+      { "from": "stop_ikorodu_brt", "to": "stop_ojota", "fare": 570 },
+      { "from": "stop_ikorodu_brt", "to": "stop_ketu", "fare": 570 },
+      { "from": "stop_ikorodu_brt", "to": "stop_mile_12", "fare": 450 },
+      { "from": "stop_mile_2", "to": "stop_tbs", "fare": 680 },
+      { "from": "stop_ketu", "to": "stop_tbs", "fare": 680 },
+      { "from": "stop_okokomaiko", "to": "stop_mile_2", "fare": 510 },
+      { "from": "stop_okokomaiko", "to": "stop_oyingbo", "fare": 910 }
+    ]
+  },
+  "rail": [
+    {
+      "line": "Red Line",
+      "source": "LAMATA Red Line fare chart (2025), as cited on Wikipedia's Red Line page; the Agbado to Oyingbo fare of N1,000 is in LAMATA's own release of 18 February 2025. The full trip takes about 50 minutes, with 2 minutes at each station.",
+      "stations": [
+        "stop_agbado_station",
+        "stop_iju_station",
+        "stop_agege_station",
+        "stop_ikeja_station",
+        "stop_oshodi_station",
+        "stop_mushin_station",
+        "stop_yaba_station",
+        "stop_oyingbo_station"
+      ],
+      "minutesEndToEnd": 50,
+      "oneStopFare": 350,
+      "zones": [
+        { "name": "Zone 2 (Agbado to Ikeja)", "stations": ["stop_agbado_station", "stop_iju_station", "stop_agege_station", "stop_ikeja_station"], "fare": 500 },
+        { "name": "Zone 1 (Ikeja to Oyingbo)", "stations": ["stop_ikeja_station", "stop_oshodi_station", "stop_mushin_station", "stop_yaba_station", "stop_oyingbo_station"], "fare": 500 }
+      ],
+      "pairs": [
+        { "from": "stop_agbado_station", "to": "stop_mushin_station", "fare": 750 },
+        { "from": "stop_agege_station", "to": "stop_oyingbo_station", "fare": 750 },
+        { "from": "stop_agbado_station", "to": "stop_oyingbo_station", "fare": 1000 }
+      ]
+    }
+  ],
+  "walkMeters": 700
+}

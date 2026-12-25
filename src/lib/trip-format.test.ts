@@ -71,7 +71,7 @@ describe("number and time formatting", () => {
       "KEKE",
       "BUS",
       "BRT",
-      "RAIL",
+      "TRAIN",
       "FERRY",
     ]);
   });
