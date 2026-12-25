@@ -25,6 +25,7 @@ import {
 import { primaryButton } from "@/lib/ui";
 import { FareReportForm } from "./FareReportForm";
 import { RouteMap } from "./RouteMap";
+import { TripRemarkForm } from "./TripRemarkForm";
 import { TripShareForm } from "./TripShareForm";
 import { TripSharingToggle } from "./TripSharingToggle";
 
@@ -173,6 +174,14 @@ export function NavigationGuide({
           </button>
         )}
       </div>
+
+      {arrived && (
+        <TripRemarkForm
+          from={plannedStops[0] ?? null}
+          to={plannedStops.at(-1) ?? null}
+          lang={lang}
+        />
+      )}
 
       {arrived && canRecord && log && canShare(log) && (
         <TripShareForm planned={plannedStops} log={log} lang={lang} />

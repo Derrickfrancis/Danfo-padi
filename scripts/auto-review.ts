@@ -189,23 +189,27 @@ async function mark(config: Config): Promise<number> {
   return failed === 0 ? 0 : 1;
 }
 
-// Every shared trip is deleted after 90 days, decided or not.
+// Every shared trip and every remark is deleted after 90 days, decided or not.
 async function deleteOldTrips(config: Config): Promise<number> {
   const before = new Date(
     Date.now() - AUTO_RULES.maxAgeDays * 86_400_000,
   ).toISOString();
-  const response = await fetch(
-    `${config.url}/rest/v1/trip_traces?created_at=lt.${before}`,
-    {
-      method: "DELETE",
-      headers: { apikey: config.secretKey, Prefer: "return=minimal" },
-      signal: AbortSignal.timeout(15_000),
-    },
-  ).catch(() => null);
-  // 404: supabase/trip_traces.sql has not been run yet, so there are no trips to delete.
-  if (response && (response.ok || response.status === 404)) return 0;
-  console.error(`Could not delete old trips. Status: ${response?.status ?? "none"}`);
-  return 1;
+  let failed = 0;
+  for (const table of ["trip_traces", "trip_remarks"]) {
+    const response = await fetch(
+      `${config.url}/rest/v1/${table}?created_at=lt.${before}`,
+      {
+        method: "DELETE",
+        headers: { apikey: config.secretKey, Prefer: "return=minimal" },
+        signal: AbortSignal.timeout(15_000),
+      },
+    ).catch(() => null);
+    // 404: the table's file in supabase/ has not been run yet, so there is nothing to delete.
+    if (response && (response.ok || response.status === 404)) continue;
+    console.error(`Could not delete old ${table}. Status: ${response?.status ?? "none"}`);
+    failed += 1;
+  }
+  return failed;
 }
 
 // ---------- Deciding ----------

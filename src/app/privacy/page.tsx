@@ -187,6 +187,21 @@ export default function PrivacyPage() {
         </p>
         <TripSharingToggle className="mt-2" />
 
+        <h2 id="remarks" className={heading}>
+          Remarks at the end of a trip
+        </h2>
+        <p className={paragraph}>
+          When you arrive, you can say how the trip went (good, okay or bad)
+          and, if you want, write a short remark of up to 280 letters. Nothing
+          is sent unless you press Send. With it we save only the first and
+          last bus stop of your directions, so we know which trip it is about,
+          and, as with reports, a scrambled form of your phone&rsquo;s random
+          code and of your network address. Please do not write your name or
+          phone number in a remark. Remarks are read only by the Danfo Padi
+          team, to fix stops, fares and routes, and every remark is deleted
+          after 90 days.
+        </p>
+
         <h2 className={heading}>The help assistant</h2>
         <HelpAssistantNotice />
 

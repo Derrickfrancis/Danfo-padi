@@ -92,11 +92,11 @@ export const MonitorIcon = (p: P) => (
   </Svg>
 );
 
-// A speech bubble with a question mark, for the help assistant.
+// A rounded speech bubble with a question mark, for the help assistant.
 export const HelpIcon = (p: P) => (
   <Svg {...p}>
-    <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
-    <path d="M10 9.5a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.2v.5" />
-    <path d="M12 16h.01" />
+    <path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-4.5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z" />
+    <path d="M9.7 9a2.4 2.4 0 0 1 4.6.8c0 1.5-2.3 1.9-2.3 3.2" />
+    <circle cx="12" cy="15.4" r="0.6" fill="currentColor" />
   </Svg>
 );

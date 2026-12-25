@@ -23,14 +23,11 @@ import { distanceMeters, type Point } from "@/lib/geo";
 import { loadGeocoder } from "@/lib/google-places";
 import type { MessageKey } from "@/lib/messages";
 import type { PickerStop } from "@/lib/pin";
+import type { GeocoderApi } from "@/lib/reverse-geocode";
 import type { PlaceMatch } from "@/lib/places";
 import { rememberPlaces } from "@/lib/recent-places-store";
 import { roughDistance } from "@/lib/coverage";
-import {
-  addressFor,
-  closestStop,
-  coordinatesLabel,
-} from "@/lib/reverse-geocode";
+import { addressFor, closestStop } from "@/lib/reverse-geocode";
 import { primaryButton } from "@/lib/ui";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -112,19 +109,36 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
   // Leaving the screen stops the GPS, which also saves battery.
   useEffect(() => () => stopWatching.current?.(), []);
 
-  // Looks up the street address for a position, when the app uses Google. The position is sent to
-  // Google only because the person tapped the target icon. If anything goes wrong, the box keeps
-  // showing the coordinates.
-  async function findAddress(here: Point, isCurrent: () => boolean) {
+  // Google's address lookup, when the app uses Google. It starts loading the moment the target icon
+  // is tapped, while the phone is still finding you, so the address is not kept waiting for it.
+  function geocoderFor(): Promise<GeocoderApi> | null {
     const { mapProvider, googleMapsApiKey } = publicEnv;
-    if (mapProvider !== "google" || googleMapsApiKey === null) return;
+    if (mapProvider !== "google" || googleMapsApiKey === null) return null;
+    const loading = loadGeocoder(googleMapsApiKey);
+    loading.catch(() => {}); // a failure is handled where the address is looked up
+    return loading;
+  }
+
+  // Looks up the street address for a position and puts it in the box. The position is sent to
+  // Google only because the person tapped the target icon. The box never shows numbers: if there is
+  // no address (Google is not used, or the lookup fails), it says "My location" instead, unless an
+  // address is already showing.
+  async function findAddress(
+    geocoder: Promise<GeocoderApi> | null,
+    here: Point,
+    isCurrent: () => boolean,
+    hasAddress: () => boolean,
+    showAddress: (label: string) => void,
+  ) {
+    let address: string | null = null;
     try {
-      const geocoder = await loadGeocoder(googleMapsApiKey);
-      const address = await addressFor(geocoder, here);
-      if (address && isCurrent()) setFromText(address);
+      if (geocoder) address = await addressFor(await geocoder, here);
     } catch {
-      // Keep the coordinates.
+      address = null;
     }
+    if (!isCurrent()) return;
+    if (address) showAddress(address);
+    else if (!hasAddress()) showAddress(t("picker.myLocation"));
   }
 
   function locate() {
@@ -134,11 +148,16 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
     }
     stopWatching.current?.();
     setStatus("finding");
+    setFromText("");
+    setFrom(null);
     const mine = ++lookup.current;
+    const geocoder = geocoderFor();
     let bestAccuracy = Infinity;
     let best: Point | null = null;
     let addressed: Point | null = null;
     let addressTicket = 0;
+    let labelled = false;
+    let done = false;
 
     const lookUpAddress = (here: Point) => {
       if (addressed && distanceMeters(addressed, here) < READDRESS_METERS) return;
@@ -146,12 +165,20 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
       // Only the newest lookup may fill the box, so a slow earlier answer cannot overwrite it.
       const ticket = ++addressTicket;
       void findAddress(
+        geocoder,
         here,
         () => lookup.current === mine && ticket === addressTicket,
+        () => labelled,
+        (label) => {
+          labelled = true;
+          setFromText(label);
+          setStatus("found");
+        },
       );
     };
 
     const stop = () => {
+      done = true;
       navigator.geolocation.clearWatch(watchId);
       clearTimeout(timer);
       if (stopWatching.current === stop) stopWatching.current = null;
@@ -162,34 +189,43 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
       if (lookup.current === mine && best) lookUpAddress(best);
     };
 
+    const onPosition = (pos: GeolocationPosition) => {
+      if (done) return;
+      if (lookup.current !== mine) return stop();
+      // Only a sharper reading than the one we have replaces it.
+      if (pos.coords.accuracy >= bestAccuracy) return;
+      const lat = roundForPrivacy(pos.coords.latitude);
+      const lng = roundForPrivacy(pos.coords.longitude);
+      if (!isInsideLagos(lat, lng)) {
+        stop();
+        setStatus("outside");
+        return;
+      }
+      // The box shows exactly where you are, not a stop: the street address, once Google finds it.
+      // The search starts from your own position and walks you to a stop. What goes in the address
+      // of the results page is the rounded position.
+      const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      const first = best === null;
+      best = here;
+      bestAccuracy = pos.coords.accuracy;
+      setNearby(closestStop(here, stops));
+      setFrom({ lat, lng, place: null });
+      // The first reading gets an address straight away, so you are not left waiting. Later,
+      // sharper readings update it when the search settles.
+      if (first) lookUpAddress(here);
+      if (pos.coords.accuracy <= GOOD_FIX_METERS) finish();
+    };
+
+    // A quick, rough first reading (from wifi or the phone network), usually within a second, so the
+    // address can be looked up at once. GPS then sharpens it below. Its errors are ignored: the GPS
+    // search reports a refusal.
+    navigator.geolocation.getCurrentPosition(onPosition, () => {}, {
+      enableHighAccuracy: false,
+      timeout: 5000,
+      maximumAge: 10000,
+    });
     const watchId = navigator.geolocation.watchPosition(
-      (pos) => {
-        if (lookup.current !== mine) return stop();
-        // Only a sharper reading than the one we have replaces it.
-        if (pos.coords.accuracy >= bestAccuracy) return;
-        const lat = roundForPrivacy(pos.coords.latitude);
-        const lng = roundForPrivacy(pos.coords.longitude);
-        if (!isInsideLagos(lat, lng)) {
-          stop();
-          setStatus("outside");
-          return;
-        }
-        // The box shows exactly where you are, not a stop: first the coordinates, then the street
-        // address once Google finds it. The search starts from your own position and walks you to a
-        // stop. What goes in the address of the results page is the rounded position.
-        const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        const first = best === null;
-        best = here;
-        bestAccuracy = pos.coords.accuracy;
-        if (first) setFromText(coordinatesLabel(here));
-        setNearby(closestStop(here, stops));
-        setFrom({ lat, lng, place: null });
-        setStatus("found");
-        // The first reading gets an address straight away, so you are not left waiting. Later,
-        // sharper readings update it when the search settles.
-        if (first) lookUpAddress(here);
-        if (pos.coords.accuracy <= GOOD_FIX_METERS) finish();
-      },
+      onPosition,
       () => {
         // A failure after a good reading just ends the search: we keep what we have.
         if (lookup.current !== mine) return stop();
@@ -301,10 +337,11 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
             <div className="flex items-center gap-2">
               <Link
                 href="/help"
-                aria-label={t("help.open")}
-                className="flex h-11 w-11 flex-none items-center justify-center rounded-pill bg-black/20 text-white"
+                title={t("help.open")}
+                className="flex h-11 flex-none items-center gap-1.5 rounded-pill bg-surface pr-4 pl-3 text-sm font-extrabold text-accent shadow-sm transition-colors hover:bg-primary-light"
               >
-                <HelpIcon />
+                <HelpIcon size={20} strokeWidth={2.2} />
+                {t("nav.help")}
               </Link>
               <ThemeToggle />
             </div>
