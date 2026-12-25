@@ -42,20 +42,35 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     url: "/",
     locale: "en_NG",
+    // The wide picture with the logo and name (made by scripts/share-image.mjs), then the
+    // square logo for apps that only show a small square.
     images: [
+      {
+        url: "/brand/share.png",
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "Danfo Padi logo: Lagos bus and keke routes, with fares",
+      },
       {
         url: "/icons/icon-512.png",
         width: 512,
         height: 512,
-        alt: "Danfo Padi",
+        type: "image/png",
+        alt: "Danfo Padi logo",
       },
     ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Danfo Padi: Lagos bus and keke routes with fares",
     description: DESCRIPTION,
-    images: ["/icons/icon-512.png"],
+    images: [
+      {
+        url: "/brand/share.png",
+        alt: "Danfo Padi logo: Lagos bus and keke routes, with fares",
+      },
+    ],
   },
   // The tile on a light tab strip, the white pin on a dark one, and the classic .ico for browsers
   // that ignore the others (it comes last, so the matching one above is preferred).
