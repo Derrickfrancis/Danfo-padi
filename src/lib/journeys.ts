@@ -28,7 +28,7 @@ export const DEFAULT_LIMITS: SearchLimits = {
 
 // Whatever a caller asks for, we never go beyond these.
 const HARD_CAPS: SearchLimits = {
-  maxRides: 3,
+  maxRides: 4,
   maxWalks: 4,
   maxLegs: 8,
   maxJourneys: 50,

@@ -35,9 +35,11 @@ const HARD_MAX_STOPS_PER_END = 8; // at most 8 x 8 = 64 pairs to search
 const SAME_AXIS_METERS = 300;
 
 // One transfer means two rides. We look for that first. Only when it finds nothing at all
-// do we allow a second transfer (three rides), so people are not shown long trips needlessly.
+// do we allow a second transfer (three rides), and only when that finds nothing either a third
+// (four rides, for trips across the mainland), so people are not shown long trips needlessly.
 const RIDES_FIRST_TRY = 2;
 const RIDES_SECOND_TRY = 3;
+const RIDES_LAST_TRY = 4;
 
 // How many of the best trips to show. The cheapest and the fastest are always included too,
 // so the Cheapest and Fastest tabs never miss them.
@@ -210,7 +212,8 @@ export function searchTrips(
           graph,
           access.stop.id,
           egress.stop.id,
-          { maxRides },
+          // Room for a walk at each end and one between rides, whatever the number of rides.
+          { maxRides, maxLegs: maxRides + 2 },
         )) {
           const withWalking: Journey = {
             ...journey,
@@ -225,6 +228,7 @@ export function searchTrips(
 
   let trips = collect(RIDES_FIRST_TRY);
   if (trips.size === 0) trips = collect(RIDES_SECOND_TRY);
+  if (trips.size === 0) trips = collect(RIDES_LAST_TRY);
 
   // Leave out trips that only stop short of another trip that gets you there.
   const candidates = [...trips.values()];

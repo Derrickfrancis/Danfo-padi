@@ -123,11 +123,12 @@ describe("findJourneys rules", () => {
       makeSegment("bc", "B", "C"),
       makeSegment("cd", "C", "D"),
       makeSegment("de", "D", "E"),
+      makeSegment("ef", "E", "F"),
     ]);
     expect(findJourneys(graph, "A", "D", { maxRides: Number.NaN })).toEqual([]);
-    expect(findJourneys(graph, "A", "E", { maxRides: 1000 })).toEqual([]);
+    expect(findJourneys(graph, "A", "F", { maxRides: 1000 })).toEqual([]);
     expect(
-      findJourneys(graph, "A", "D", { maxRides: 1000 }).map((j) => j.id),
-    ).toEqual(["ab>bc>cd"]);
+      findJourneys(graph, "A", "E", { maxRides: 1000 }).map((j) => j.id),
+    ).toEqual(["ab>bc>cd>de"]);
   });
 });

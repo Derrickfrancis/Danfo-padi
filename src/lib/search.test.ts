@@ -227,6 +227,35 @@ describe("searchTrips results", () => {
     expect(trips.map((trip) => trip.journey.id)).toEqual(["ad"]);
   });
 
+  it("allows a third transfer only when nothing with two exists, and never a fourth", () => {
+    // Six stops in a row, about 1.1 km apart, with one bus between each pair.
+    const stops = ["a", "b", "c", "d", "e", "f"].map((id, i) =>
+      stop(id, 6.53 + i * 0.01, 3.3),
+    );
+    const chain = [
+      ride("ab", "a", "b", 100, 5),
+      ride("bc", "b", "c", 100, 5),
+      ride("cd", "c", "d", 100, 5),
+      ride("de", "d", "e", 100, 5),
+      ride("ef", "e", "f", 100, 5),
+    ];
+
+    const four = searchTrips({ stops, segments: chain }, stops[0], stops[4]);
+    expect(four.map((trip) => trip.journey.id)).toEqual(["ab>bc>cd>de"]);
+    expect(four[0].reason).toContain("3 transfers");
+
+    // Five rides are too many: no trip is offered.
+    expect(searchTrips({ stops, segments: chain }, stops[0], stops[5])).toEqual([]);
+
+    // With a three-ride way available, the four-ride trip is never offered.
+    const withShorter = [...chain, ride("ac", "a", "c", 150, 8)];
+    expect(
+      searchTrips({ stops, segments: withShorter }, stops[0], stops[4]).map(
+        (trip) => trip.journey.id,
+      ),
+    ).toEqual(["ac>cd>de"]);
+  });
+
   it("shows the best six, and always adds the cheapest and the fastest", () => {
     const stops = [stop("a", 6.53, 3.3), stop("b", 6.54, 3.3)];
     // Ten rides where paying more gets you there sooner, so none beats another, plus one that is
