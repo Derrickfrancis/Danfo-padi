@@ -930,6 +930,26 @@
     "sequence": 1
   },
   {
+    "route_id": "route_bus_ilasa_ojuelegba",
+    "stop_id": "stop_ilasa",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ilasa_ojuelegba",
+    "stop_id": "stop_ojuelegba",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_ojuelegba_ilasa",
+    "stop_id": "stop_ojuelegba",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ojuelegba_ilasa",
+    "stop_id": "stop_ilasa",
+    "sequence": 1
+  },
+  {
     "route_id": "route_bus_oshodi_mile_2",
     "stop_id": "stop_oshodi",
     "sequence": 0
@@ -1446,7 +1466,7 @@
   },
   {
     "route_id": "route_bus_mushin_isolo_market",
-    "stop_id": "stop_iyana_itire",
+    "stop_id": "stop_ilasa",
     "sequence": 1
   },
   {
@@ -1461,12 +1481,242 @@
   },
   {
     "route_id": "route_bus_isolo_market_mushin",
-    "stop_id": "stop_iyana_itire",
+    "stop_id": "stop_ilasa",
     "sequence": 1
   },
   {
     "route_id": "route_bus_isolo_market_mushin",
     "stop_id": "stop_mushin",
     "sequence": 2
+  },
+  {
+    "route_id": "route_bus_festac_first_gate_yaba",
+    "stop_id": "stop_festac_first_gate",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_festac_first_gate_yaba",
+    "stop_id": "stop_mile_2",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_festac_first_gate_yaba",
+    "stop_id": "stop_costain",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_festac_first_gate_yaba",
+    "stop_id": "stop_iponri",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_festac_first_gate_yaba",
+    "stop_id": "stop_stadium",
+    "sequence": 4
+  },
+  {
+    "route_id": "route_bus_festac_first_gate_yaba",
+    "stop_id": "stop_barracks",
+    "sequence": 5
+  },
+  {
+    "route_id": "route_bus_festac_first_gate_yaba",
+    "stop_id": "stop_ojuelegba",
+    "sequence": 6
+  },
+  {
+    "route_id": "route_bus_festac_first_gate_yaba",
+    "stop_id": "stop_yaba",
+    "sequence": 7
+  },
+  {
+    "route_id": "route_bus_yaba_festac_first_gate",
+    "stop_id": "stop_yaba",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_yaba_festac_first_gate",
+    "stop_id": "stop_ojuelegba",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_yaba_festac_first_gate",
+    "stop_id": "stop_barracks",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_yaba_festac_first_gate",
+    "stop_id": "stop_stadium",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_yaba_festac_first_gate",
+    "stop_id": "stop_iponri",
+    "sequence": 4
+  },
+  {
+    "route_id": "route_bus_yaba_festac_first_gate",
+    "stop_id": "stop_costain",
+    "sequence": 5
+  },
+  {
+    "route_id": "route_bus_yaba_festac_first_gate",
+    "stop_id": "stop_mile_2",
+    "sequence": 6
+  },
+  {
+    "route_id": "route_bus_yaba_festac_first_gate",
+    "stop_id": "stop_festac_first_gate",
+    "sequence": 7
+  },
+  {
+    "route_id": "route_bus_ikeja_bus_stop_yaba",
+    "stop_id": "stop_ikeja_bus_stop",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ikeja_bus_stop_yaba",
+    "stop_id": "stop_maryland",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_ikeja_bus_stop_yaba",
+    "stop_id": "stop_anthony",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_ikeja_bus_stop_yaba",
+    "stop_id": "stop_obanikoro",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_ikeja_bus_stop_yaba",
+    "stop_id": "stop_palmgrove",
+    "sequence": 4
+  },
+  {
+    "route_id": "route_bus_ikeja_bus_stop_yaba",
+    "stop_id": "stop_onipanu",
+    "sequence": 5
+  },
+  {
+    "route_id": "route_bus_ikeja_bus_stop_yaba",
+    "stop_id": "stop_fadeyi",
+    "sequence": 6
+  },
+  {
+    "route_id": "route_bus_ikeja_bus_stop_yaba",
+    "stop_id": "stop_jibowu",
+    "sequence": 7
+  },
+  {
+    "route_id": "route_bus_ikeja_bus_stop_yaba",
+    "stop_id": "stop_yaba",
+    "sequence": 8
+  },
+  {
+    "route_id": "route_bus_yaba_ikeja_bus_stop",
+    "stop_id": "stop_yaba",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_yaba_ikeja_bus_stop",
+    "stop_id": "stop_jibowu",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_yaba_ikeja_bus_stop",
+    "stop_id": "stop_fadeyi",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_yaba_ikeja_bus_stop",
+    "stop_id": "stop_onipanu",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_yaba_ikeja_bus_stop",
+    "stop_id": "stop_palmgrove",
+    "sequence": 4
+  },
+  {
+    "route_id": "route_bus_yaba_ikeja_bus_stop",
+    "stop_id": "stop_obanikoro",
+    "sequence": 5
+  },
+  {
+    "route_id": "route_bus_yaba_ikeja_bus_stop",
+    "stop_id": "stop_anthony",
+    "sequence": 6
+  },
+  {
+    "route_id": "route_bus_yaba_ikeja_bus_stop",
+    "stop_id": "stop_maryland",
+    "sequence": 7
+  },
+  {
+    "route_id": "route_bus_yaba_ikeja_bus_stop",
+    "stop_id": "stop_ikeja_bus_stop",
+    "sequence": 8
+  },
+  {
+    "route_id": "route_bus_festac_first_gate_oshodi",
+    "stop_id": "stop_festac_first_gate",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_festac_first_gate_oshodi",
+    "stop_id": "stop_mile_2",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_festac_first_gate_oshodi",
+    "stop_id": "stop_ijesha",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_festac_first_gate_oshodi",
+    "stop_id": "stop_cele",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_festac_first_gate_oshodi",
+    "stop_id": "stop_iyana_isolo",
+    "sequence": 4
+  },
+  {
+    "route_id": "route_bus_festac_first_gate_oshodi",
+    "stop_id": "stop_oshodi",
+    "sequence": 5
+  },
+  {
+    "route_id": "route_bus_oshodi_festac_first_gate",
+    "stop_id": "stop_oshodi",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_oshodi_festac_first_gate",
+    "stop_id": "stop_iyana_isolo",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_oshodi_festac_first_gate",
+    "stop_id": "stop_cele",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_oshodi_festac_first_gate",
+    "stop_id": "stop_ijesha",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_oshodi_festac_first_gate",
+    "stop_id": "stop_mile_2",
+    "sequence": 4
+  },
+  {
+    "route_id": "route_bus_oshodi_festac_first_gate",
+    "stop_id": "stop_festac_first_gate",
+    "sequence": 5
   }
 ]

@@ -198,7 +198,7 @@ describe("searchTrips results", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("allows a second transfer only when nothing shorter exists", () => {
+  it("offers a trip with more changes next to a direct one when it is quicker", () => {
     // Four stops in a row, about 1.1 km apart (too far to walk between), with one bus between each pair.
     const stops = [
       stop("a", 6.53, 3.3),
@@ -212,22 +212,25 @@ describe("searchTrips results", () => {
       ride("cd", "c", "d", 100, 5),
     ];
 
-    // Three rides are needed, so the first try finds nothing and the second try finds it.
+    // Three rides are needed.
     const long = searchTrips({ stops, segments: chain }, stops[0], stops[3]);
     expect(long.map((trip) => trip.journey.id)).toEqual(["ab>bc>cd"]);
     expect(long[0].reason).toContain("2 transfers");
 
-    // With a short way available, the three-ride trip is never offered.
+    // A direct bus that costs the same but is slower: both are offered, so the rider can choose.
     const withDirect = [...chain, ride("ad", "a", "d", 300, 20)];
     const trips = searchTrips(
       { stops, segments: withDirect },
       stops[0],
       stops[3],
     );
-    expect(trips.map((trip) => trip.journey.id)).toEqual(["ad"]);
+    expect(trips.map((trip) => trip.journey.id).sort()).toEqual([
+      "ab>bc>cd",
+      "ad",
+    ]);
   });
 
-  it("allows a third transfer only when nothing with two exists, and never a fourth", () => {
+  it("allows up to three transfers, never four, and no needless change on the same road", () => {
     // Six stops in a row, about 1.1 km apart, with one bus between each pair.
     const stops = ["a", "b", "c", "d", "e", "f"].map((id, i) =>
       stop(id, 6.53 + i * 0.01, 3.3),
@@ -247,13 +250,54 @@ describe("searchTrips results", () => {
     // Five rides are too many: no trip is offered.
     expect(searchTrips({ stops, segments: chain }, stops[0], stops[5])).toEqual([]);
 
-    // With a three-ride way available, the four-ride trip is never offered.
+    // A bus straight from a to c, no dearer and no slower than changing at b, makes the change at b
+    // needless, so the four-ride trip that changes there is not offered.
     const withShorter = [...chain, ride("ac", "a", "c", 150, 8)];
     expect(
       searchTrips({ stops, segments: withShorter }, stops[0], stops[4]).map(
         (trip) => trip.journey.id,
       ),
     ).toEqual(["ac>cd>de"]);
+  });
+
+  it("offers a beaten trip that goes another way, but not a silly detour", () => {
+    // A direct bus a to d, a slightly dearer and slower way by keke to b and bus on, and a far
+    // dearer way through c.
+    const stops = [
+      stop("a", 6.53, 3.3),
+      stop("b", 6.54, 3.31),
+      stop("c", 6.54, 3.29),
+      stop("d", 6.55, 3.3),
+    ];
+    const segments = [
+      ride("ad", "a", "d", 300, 30),
+      { ...ride("ab", "a", "b", 200, 15), mode: "keke" as const },
+      ride("bd", "b", "d", 200, 15),
+      ride("ac", "a", "c", 500, 20),
+      ride("cd", "c", "d", 500, 20),
+    ];
+    const trips = searchTrips({ stops, segments }, stops[0], stops[3]);
+    expect(trips.map((trip) => trip.journey.id)).toEqual(["ad", "ab>bd"]);
+    expect(trips[1].reason).toBe("Another way, with one transfer");
+  });
+
+  it("never offers a needless change to another bus on the same road", () => {
+    const stops = [
+      stop("a", 6.53, 3.3),
+      stop("b", 6.54, 3.3),
+      stop("c", 6.55, 3.3),
+    ];
+    // Getting off at b saves no money and no time once the wait for the next bus is counted.
+    const segments = [
+      ride("ab", "a", "b", 200, 8),
+      ride("bc", "b", "c", 200, 8),
+      ride("ac", "a", "c", 300, 20),
+    ];
+    expect(
+      searchTrips({ stops, segments }, stops[0], stops[2]).map(
+        (trip) => trip.journey.id,
+      ),
+    ).toEqual(["ac"]);
   });
 
   it("shows the best six, and always adds the cheapest and the fastest", () => {

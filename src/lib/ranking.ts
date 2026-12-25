@@ -18,7 +18,7 @@ export type RankedJourney = {
 };
 
 export type ReasonCode = {
-  kind: "only" | "both" | "cheapest" | "fastest" | "fewer" | "balance";
+  kind: "only" | "both" | "cheapest" | "fastest" | "fewer" | "other" | "balance";
   transfers: number;
 };
 
@@ -33,6 +33,20 @@ export function averageTime(summary: JourneySummary): number {
 
 export function averageFare(summary: JourneySummary): number {
   return (summary.fareMin + summary.fareMax) / 2;
+}
+
+// True when trip `a` is at least as good as `b` in cost, time and changes, and better in at least one.
+// A trip like `b` is never worth showing: nobody would choose it over `a`.
+export function beats(a: JourneySummary, b: JourneySummary): boolean {
+  const noWorse =
+    averageFare(a) <= averageFare(b) &&
+    averageTime(a) <= averageTime(b) &&
+    a.transfers <= b.transfers;
+  const better =
+    averageFare(a) < averageFare(b) ||
+    averageTime(a) < averageTime(b) ||
+    a.transfers < b.transfers;
+  return noWorse && better;
 }
 
 /* ---------- Ordering ---------- */
@@ -98,12 +112,16 @@ function buildReasonCode(
   isCheapest: boolean,
   isFastest: boolean,
   onlyOne: boolean,
+  beaten: boolean,
 ): ReasonCode {
   const transfers = summary.transfers;
   if (onlyOne) return { kind: "only", transfers };
   if (isCheapest && isFastest) return { kind: "both", transfers };
   if (isCheapest) return { kind: "cheapest", transfers };
   if (isFastest) return { kind: "fastest", transfers };
+  // Another card is at least as cheap, as quick and as simple: this one is shown only because it goes
+  // a different way, so it must not claim to be a good balance.
+  if (beaten) return { kind: "other", transfers };
   if (summary.transfers < best.transfers) return { kind: "fewer", transfers };
   return { kind: "balance", transfers };
 }
@@ -166,6 +184,9 @@ export function rankJourneys(journeys: readonly Journey[]): RankedJourney[] {
       isCheapest,
       isFastest,
       onlyOne,
+      scored.some(
+        (other) => other !== item && beats(other.summary, item.summary),
+      ),
     );
     return {
       ...item,

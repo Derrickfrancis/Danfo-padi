@@ -1,4 +1,4 @@
-import type { Network, Stop } from "./domain";
+import type { Network, Segment, Stop } from "./domain";
 import {
   distanceMeters,
   findNearbyStops,
@@ -10,10 +10,11 @@ import { findJourneys, type Journey } from "./journeys";
 import {
   averageFare,
   averageTime,
+  beats,
   rankJourneys,
   type RankedJourney,
 } from "./ranking";
-import { summarizeJourney, type JourneySummary } from "./summary";
+import { summarizeJourney } from "./summary";
 
 // A ranked journey, plus the walk to its first stop and from its last stop.
 export type TripOption = RankedJourney & {
@@ -34,16 +35,26 @@ const HARD_MAX_STOPS_PER_END = 8; // at most 8 x 8 = 64 pairs to search
 // two stops this close, so a trip that does is just clutter.
 const SAME_AXIS_METERS = 300;
 
-// One transfer means two rides. We look for that first. Only when it finds nothing at all
-// do we allow a second transfer (three rides), and only when that finds nothing either a third
-// (four rides, for trips across the mainland), so people are not shown long trips needlessly.
-const RIDES_FIRST_TRY = 2;
-const RIDES_SECOND_TRY = 3;
-const RIDES_LAST_TRY = 4;
+// Riders often have several ways to the same place (to Yaba from Isolo: through Mushin, through
+// Oshodi, or through Ilasa to Ojuelegba), so every way with up to four rides (three changes) is
+// gathered and offered, not only the one with the fewest changes. Trips that another trip beats on
+// cost, time and changes all at once are still left out. Each number of rides is searched on its own,
+// so the many long trips can never crowd out the short ones.
+const RIDE_COUNTS = [2, 3, 4] as const;
+// How many trips to collect between each pair of stops, for each number of rides.
+const JOURNEYS_PER_PAIR = 50;
 
 // How many of the best trips to show. The cheapest and the fastest are always included too,
 // so the Cheapest and Fastest tabs never miss them.
 const BEST_SHOWN = 6;
+
+// A trip that another one beats is still offered when it goes a different way (changes buses at
+// different places), so riders can choose the road they know, but not when it is a silly detour:
+// more than twice the cheapest fare, or 40% longer than the quickest trip.
+const OTHER_WAY_LIMITS = { fare: 2, time: 1.4 } as const;
+
+// About how long a rider waits for the next vehicle when they change.
+const CHANGE_WAIT_MINUTES = 10;
 
 // One possible trip, with the walks at each end.
 type Candidate = { journey: Journey; access: NearbyStop; egress: NearbyStop };
@@ -147,20 +158,6 @@ function isShortcutOf(shorter: Candidate, longer: Candidate): boolean {
   return longer.egress.walkMinutes <= shorter.egress.walkMinutes;
 }
 
-// True when trip `a` is at least as good as `b` in cost, time and changes, and better in at least one.
-// A trip like `b` is never worth showing: nobody would choose it over `a`.
-function beats(a: JourneySummary, b: JourneySummary): boolean {
-  const noWorse =
-    averageFare(a) <= averageFare(b) &&
-    averageTime(a) <= averageTime(b) &&
-    a.transfers <= b.transfers;
-  const better =
-    averageFare(a) < averageFare(b) ||
-    averageTime(a) < averageTime(b) ||
-    a.transfers < b.transfers;
-  return noWorse && better;
-}
-
 // Picks what to show from a list that is already best first: the best few, plus the
 // cheapest and the fastest if they are not already among them.
 function chooseShown<T extends RankedJourney>(ranked: readonly T[]): T[] {
@@ -202,6 +199,59 @@ export function searchTrips(
 
   const graph = buildGraph(network.segments);
 
+  // The places a trip changes vehicle, in order. Stops a few steps apart count as one place, so the
+  // same change at NNPC or at Isolo market (7 m apart) is the same way.
+  const placeIds = new Map<string, string>();
+  const placeOf = (stopId: string): string => {
+    const known = placeIds.get(stopId);
+    if (known) return known;
+    const here = network.stops.find((stop) => stop.id === stopId);
+    const place = here
+      ? network.stops
+          .filter((stop) => distanceMeters(here, stop) <= SAME_AXIS_METERS)
+          .map((stop) => stop.id)
+          .sort()[0]
+      : stopId;
+    placeIds.set(stopId, place);
+    return place;
+  };
+  // A change of vehicle nobody would make: two rides of one kind (bus then bus) where one ride of
+  // that kind goes straight from the first stop to the last for no more money and no more time, such
+  // as leaving the Festac to Yaba bus at Iponri for another bus to Yaba. Changing also means waiting
+  // for the next bus (CHANGE_WAIT_MINUTES). A direct ride that costs more, or takes longer even then,
+  // does not count: changing may then be the cheaper or quicker way.
+  const ridesBetween = new Map<string, Segment[]>();
+  for (const segment of network.segments) {
+    if (segment.mode === "walk") continue;
+    const key = `${segment.mode}|${segment.from_stop_id}|${segment.to_stop_id}`;
+    ridesBetween.set(key, [...(ridesBetween.get(key) ?? []), segment]);
+  }
+  const middle = (low: number, high: number) => (low + high) / 2;
+  const needlessChange = (trip: Candidate) => {
+    const rides = trip.journey.legs.filter((leg) => leg.mode !== "walk");
+    return rides.some((leg, i) => {
+      const next = rides[i + 1];
+      if (next === undefined || next.from_stop_id !== leg.to_stop_id) return false;
+      if (next.mode !== leg.mode) return false;
+      const fare =
+        middle(leg.fare_min ?? 0, leg.fare_max ?? 0) +
+        middle(next.fare_min ?? 0, next.fare_max ?? 0);
+      const time =
+        middle(leg.time_min, leg.time_max) + middle(next.time_min, next.time_max);
+      return (ridesBetween.get(`${leg.mode}|${leg.from_stop_id}|${next.to_stop_id}`) ?? []).some(
+        (one) =>
+          middle(one.fare_min ?? 0, one.fare_max ?? 0) <= fare &&
+          middle(one.time_min, one.time_max) <= time + CHANGE_WAIT_MINUTES,
+      );
+    });
+  };
+  const wayOf = (trip: Candidate) =>
+    trip.journey.legs
+      .slice(0, -1)
+      .filter((leg) => leg.mode !== "walk")
+      .map((leg) => placeOf(leg.to_stop_id))
+      .join(">");
+
   // Every sensible way to get between the stops near each end, using at most this many rides.
   function collect(maxRides: number): Map<string, Candidate> {
     const found = new Map<string, Candidate>();
@@ -213,7 +263,7 @@ export function searchTrips(
           access.stop.id,
           egress.stop.id,
           // Room for a walk at each end and one between rides, whatever the number of rides.
-          { maxRides, maxLegs: maxRides + 2 },
+          { maxRides, maxLegs: maxRides + 2, maxJourneys: JOURNEYS_PER_PAIR },
         )) {
           const withWalking: Journey = {
             ...journey,
@@ -226,31 +276,49 @@ export function searchTrips(
     return tidy(found, startAxis, endAxis);
   }
 
-  let trips = collect(RIDES_FIRST_TRY);
-  if (trips.size === 0) trips = collect(RIDES_SECOND_TRY);
-  if (trips.size === 0) trips = collect(RIDES_LAST_TRY);
+  const trips = new Map<string, Candidate>();
+  for (const rides of RIDE_COUNTS)
+    for (const [id, trip] of collect(rides)) trips.set(id, trip);
 
   // Leave out trips that only stop short of another trip that gets you there.
   const candidates = [...trips.values()];
   const kept = candidates.filter(
     (trip) =>
+      !needlessChange(trip) &&
       !candidates.some((other) => other !== trip && isShortcutOf(trip, other)),
   );
 
-  // Leave out trips that another trip beats on cost, time and changes all at once. The cheapest,
-  // the fastest and the best overall can never be beaten, so they always stay.
+  // Leave out trips that another trip beats on cost, time and changes all at once, unless they go
+  // a different way. The cheapest, the fastest and the best overall can never be beaten.
   const measured = kept.map((trip) => ({
     trip,
     summary: summarizeJourney(trip.journey),
   }));
-  const worthShowing = measured
-    .filter(
-      (mine) =>
-        !measured.some(
-          (other) => other !== mine && beats(other.summary, mine.summary),
-        ),
-    )
-    .map((entry) => entry.trip);
+  const unbeaten = measured.filter(
+    (mine) =>
+      !measured.some(
+        (other) => other !== mine && beats(other.summary, mine.summary),
+      ),
+  );
+  const cheapestFare = Math.min(...measured.map((m) => averageFare(m.summary)));
+  const quickestTime = Math.min(...measured.map((m) => averageTime(m.summary)));
+  const waysShown = new Set(unbeaten.map((m) => wayOf(m.trip)));
+  // The best of each other way: the one with the lowest fare and time compared with the best of all.
+  const otherWays = new Map<string, (typeof measured)[number]>();
+  const cost = (m: (typeof measured)[number]) =>
+    averageFare(m.summary) / Math.max(cheapestFare, 1) +
+    averageTime(m.summary) / Math.max(quickestTime, 1);
+  for (const m of measured) {
+    const way = wayOf(m.trip);
+    if (waysShown.has(way)) continue;
+    if (averageFare(m.summary) > cheapestFare * OTHER_WAY_LIMITS.fare) continue;
+    if (averageTime(m.summary) > quickestTime * OTHER_WAY_LIMITS.time) continue;
+    const held = otherWays.get(way);
+    if (!held || cost(m) < cost(held)) otherWays.set(way, m);
+  }
+  const worthShowing = [...unbeaten, ...otherWays.values()].map(
+    (entry) => entry.trip,
+  );
 
   const ranked = rankJourneys(worthShowing.map((trip) => trip.journey));
 

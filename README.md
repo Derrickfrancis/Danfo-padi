@@ -6,7 +6,7 @@ stops, the walking, the expected fare and the travel time, then step-by-step gui
 
 The app speaks English, Nigerian Pidgin, Yorùbá, Hausa and Igbo, and has a light and a dark theme.
 
-Today it covers about half of mainland Lagos (62 stops, 355 rides): Isolo, Oshodi, Okota and Ejigbo,
+Today it covers about half of mainland Lagos (61 stops, 411 rides): Isolo, Oshodi, Okota and Ejigbo,
 Ikeja, Maryland and Ikorodu Road, Yaba, Mushin, Surulere, and Amuwo Odofin (Mile 2 to Festac and
 Trade Fair). A search outside that area finds no routes.
 

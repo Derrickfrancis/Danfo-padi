@@ -512,13 +512,5 @@
     "lat": 6.470281,
     "lng": 3.292574,
     "type": "bus_stop"
-  },
-  {
-    "id": "stop_iyana_itire",
-    "name": "Iyana Itire",
-    "area": "Mushin",
-    "lat": 6.516054,
-    "lng": 3.333949,
-    "type": "bus_stop"
   }
 ]

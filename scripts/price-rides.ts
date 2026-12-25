@@ -28,6 +28,8 @@ import { driveTime, googleKey } from "./google";
 // the small buses. It goes in the description, so riders know what to look for. "road" is optional
 // too: "expressway" prices the ride by the cheaper expressway rule, and anything else, or none, by the
 // inner-road rule (see src/lib/fare-rule.ts).
+type LoadAt = Record<string, { lat: number; lng: number }>;
+
 type Plan = {
   rides: {
     mode: "bus" | "keke";
@@ -35,12 +37,16 @@ type Plan = {
     road?: RoadKind;
     from: string;
     to: string;
+    // Where the ride loads at a stop, when that is not the stop's pin: a keke park inside an estate
+    // gate, say, while the pin is on the expressway outside. Only the distance uses it.
+    loadAt?: LoadAt;
   }[];
   corridors?: {
     mode: "bus" | "keke";
     vehicle?: string;
     road?: RoadKind;
     stops: string[];
+    loadAt?: LoadAt; // as for rides: where the line loads at a stop whose pin a car cannot reach
   }[];
 };
 
@@ -71,15 +77,19 @@ async function main(): Promise<number> {
   const key = googleKey();
 
   const added: string[] = [];
+  // Rides already written by this run. Where two lines share a stretch (a long line that runs along
+  // a shorter one), the line listed first in rule-rides.json keeps it, so adding a line never
+  // changes the fare or the name of a ride that was already there.
+  const written = new Set<string>();
   const drives = new Map<string, { seconds: number; meters: number }>();
   // One-way streets and flyovers can send a car on a long loop in one direction only, which a
   // danfo driver would not do. So both directions use the shorter of the two drives.
-  async function shorterDrive(aId: string, bId: string) {
-    const pairKey = [aId, bId].sort().join("|");
+  async function shorterDrive(aId: string, bId: string, loadAt?: LoadAt) {
+    const a = loadAt?.[aId] ?? stopById.get(aId)!;
+    const b = loadAt?.[bId] ?? stopById.get(bId)!;
+    const pairKey = [`${a.lat},${a.lng}`, `${b.lat},${b.lng}`].sort().join("|");
     const known = drives.get(pairKey);
     if (known) return known;
-    const a = stopById.get(aId)!;
-    const b = stopById.get(bId)!;
     const there = await driveTime(key, a, b);
     const back = await driveTime(key, b, a);
     const drive = there.seconds <= back.seconds ? there : back;
@@ -126,6 +136,8 @@ async function main(): Promise<number> {
       );
       return;
     }
+    if (written.has(segmentId)) return;
+    written.add(segmentId);
     const drive = along ?? (await shorterDrive(fromId, toId));
     const time = mirror
       ? { min: mirror.time_min, max: mirror.time_max }
@@ -181,19 +193,24 @@ async function main(): Promise<number> {
   // so much longer than a straight line (LOOP_RATIO) that the car must be looping round a flyover or
   // the other carriageway. Then the line's other stops give the answer instead: from a stop further
   // back, the drive to the far stop minus the drive to the near one.
-  async function alongLine(order: string[], i: number, j: number) {
+  async function alongLine(
+    order: string[],
+    i: number,
+    j: number,
+    loadAt?: LoadAt,
+  ) {
     const a = stopById.get(order[i])!;
     const b = stopById.get(order[j])!;
     const straight = distanceMeters(a, b);
-    const direct = await shorterDrive(a.id, b.id);
+    const direct = await shorterDrive(a.id, b.id, loadAt);
     if (direct.meters <= straight * LOOP_RATIO) return direct;
     const options: { seconds: number; meters: number }[] = [];
     for (let k = 0; k < order.length; k += 1) {
       if (k >= i && k <= j) continue; // only stops beyond either end help
       const near = k < i ? a.id : b.id;
       const far = k < i ? b.id : a.id;
-      const toFar = await shorterDrive(order[k], far);
-      const toNear = await shorterDrive(order[k], near);
+      const toFar = await shorterDrive(order[k], far, loadAt);
+      const toNear = await shorterDrive(order[k], near, loadAt);
       const meters = toFar.meters - toNear.meters;
       // Roads are never straight, and a bus does not average more than about 40 km/h here.
       if (meters < straight * 1.15 || meters >= direct.meters) continue;
@@ -208,8 +225,8 @@ async function main(): Promise<number> {
     // The bus passes the stops in between, so the drive through one of them is also the line's own
     // road. This is what finds the length of a whole line, which has no stops beyond its ends.
     for (let k = i + 1; k < j; k += 1) {
-      const first = await shorterDrive(a.id, order[k]);
-      const second = await shorterDrive(order[k], b.id);
+      const first = await shorterDrive(a.id, order[k], loadAt);
+      const second = await shorterDrive(order[k], b.id, loadAt);
       const meters = first.meters + second.meters;
       if (meters < straight * 1.15 || meters >= direct.meters) continue;
       options.push({ meters, seconds: first.seconds + second.seconds });
@@ -265,6 +282,9 @@ async function main(): Promise<number> {
           s.to_stop_id === fromId,
       );
       setRoute(routeId, description, ride.mode, [fromId, toId]);
+      const along = ride.loadAt
+        ? await shorterDrive(fromId, toId, ride.loadAt)
+        : undefined;
       await priceRide(
         fromId,
         toId,
@@ -272,7 +292,7 @@ async function main(): Promise<number> {
         routeId,
         description,
         ride.road,
-        undefined,
+        along,
         surveyedBack,
       );
     }
@@ -293,7 +313,7 @@ async function main(): Promise<number> {
             i === 0 && j === order.length - 1
               ? lineName
               : `${from.name} to ${to.name} (${lineName} line)`;
-          const along = await alongLine(order, i, j);
+          const along = await alongLine(order, i, j, corridor.loadAt);
           // Real fares for a shorter stretch inside this ride, on the same line and direction.
           // Real fares on this line and direction, other than this very ride.
           const real = segments

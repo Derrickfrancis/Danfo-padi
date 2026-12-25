@@ -435,6 +435,16 @@
     "mode": "keke"
   },
   {
+    "id": "route_bus_ilasa_ojuelegba",
+    "name": "Ilasa to Ojuelegba",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ojuelegba_ilasa",
+    "name": "Ojuelegba to Ilasa",
+    "mode": "bus"
+  },
+  {
     "id": "route_bus_oshodi_mile_2",
     "name": "Oshodi to Mile 2",
     "mode": "bus"
@@ -542,6 +552,36 @@
   {
     "id": "route_bus_isolo_market_mushin",
     "name": "Isolo market to Mushin",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_festac_first_gate_yaba",
+    "name": "Festac First Gate to Yaba",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_yaba_festac_first_gate",
+    "name": "Yaba to Festac First Gate",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ikeja_bus_stop_yaba",
+    "name": "Ikeja bus stop to Yaba",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_yaba_ikeja_bus_stop",
+    "name": "Yaba to Ikeja bus stop",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_festac_first_gate_oshodi",
+    "name": "Festac First Gate to Oshodi",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_oshodi_festac_first_gate",
+    "name": "Oshodi to Festac First Gate",
     "mode": "bus"
   }
 ]

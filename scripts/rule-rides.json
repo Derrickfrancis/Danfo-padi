@@ -112,7 +112,24 @@
     {
       "mode": "keke",
       "from": "stop_festac_first_gate",
-      "to": "stop_festac_21_road"
+      "to": "stop_festac_21_road",
+      "loadAt": {
+        "stop_festac_first_gate": {
+          "lat": 6.4612,
+          "lng": 3.3004
+        }
+      }
+    },
+    {
+      "mode": "bus",
+      "from": "stop_ilasa",
+      "to": "stop_ojuelegba",
+      "loadAt": {
+        "stop_ilasa": {
+          "lat": 6.52241,
+          "lng": 3.335533
+        }
+      }
     }
   ],
   "corridors": [
@@ -224,8 +241,49 @@
       "mode": "bus",
       "stops": [
         "stop_mushin",
-        "stop_iyana_itire",
+        "stop_ilasa",
         "stop_isolo_market"
+      ]
+    },
+    {
+      "mode": "bus",
+      "road": "expressway",
+      "stops": [
+        "stop_festac_first_gate",
+        "stop_mile_2",
+        "stop_costain",
+        "stop_iponri",
+        "stop_stadium",
+        "stop_barracks",
+        "stop_ojuelegba",
+        "stop_yaba"
+      ]
+    },
+    {
+      "mode": "bus",
+      "road": "expressway",
+      "stops": [
+        "stop_ikeja_bus_stop",
+        "stop_maryland",
+        "stop_anthony",
+        "stop_obanikoro",
+        "stop_palmgrove",
+        "stop_onipanu",
+        "stop_fadeyi",
+        "stop_jibowu",
+        "stop_yaba"
+      ]
+    },
+    {
+      "mode": "bus",
+      "road": "expressway",
+      "stops": [
+        "stop_festac_first_gate",
+        "stop_mile_2",
+        "stop_ijesha",
+        "stop_cele",
+        "stop_iyana_isolo",
+        "stop_oshodi"
       ]
     }
   ]

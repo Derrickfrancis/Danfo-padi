@@ -93,9 +93,8 @@ describe("rankJourneys rules", () => {
     expect(ranked[0].badges).toEqual(["cheapest", "fastest"]);
     expect(ranked[0].reason).toBe("Cheapest and fastest, with no transfer");
     expect(ranked[1].badges).toEqual([]);
-    expect(ranked[1].reason).toBe(
-      "A balance of cost and time, with no transfer",
-    );
+    // The other one is dearer and slower, so it is only "another way", not a balance.
+    expect(ranked[1].reason).toBe("Another way, with no transfer");
   });
 
   it("points out a runner-up that needs fewer transfers than the best match", () => {
