@@ -217,8 +217,9 @@ describe("searchTrips results", () => {
     expect(long.map((trip) => trip.journey.id)).toEqual(["ab>bc>cd"]);
     expect(long[0].reason).toContain("2 transfers");
 
-    // A direct bus that costs the same but is slower: both are offered, so the rider can choose.
-    const withDirect = [...chain, ride("ad", "a", "d", 300, 20)];
+    // A direct bus that costs the same but is slower, even counting the waits to board each bus:
+    // both are offered, so the rider can choose.
+    const withDirect = [...chain, ride("ad", "a", "d", 300, 30)];
     const trips = searchTrips(
       { stops, segments: withDirect },
       stops[0],
@@ -300,30 +301,74 @@ describe("searchTrips results", () => {
     ).toEqual(["ac"]);
   });
 
-  it("shows the best six, and always adds the cheapest and the fastest", () => {
-    const stops = [stop("a", 6.53, 3.3), stop("b", 6.54, 3.3)];
-    // Ten rides where paying more gets you there sooner, so none beats another, plus one that is
-    // very cheap but very slow, and one that is very quick but dear.
-    const balanced = Array.from({ length: 10 }, (_, i) =>
-      ride(`mid${i}`, "a", "b", 300 + i * 10, 40 - i),
-    );
+  it("shows at most five cards, always with the cheapest and the fastest", () => {
+    const stops = [
+      stop("a", 6.53, 3.3),
+      stop("b", 6.54, 3.3),
+      // Ten places to change, each well away from the others, and one for a very cheap slow way.
+      ...Array.from({ length: 11 }, (_, i) => stop(`m${i}`, 6.535, 3.32 + i * 0.01)),
+    ];
+    // Ten ways where paying more gets you there sooner, so none beats another, plus one that is very
+    // cheap but very slow, and a direct ride that is very quick but dear.
+    const balanced = Array.from({ length: 10 }, (_, i) => [
+      ride(`a_m${i}`, "a", `m${i}`, 150 + i * 5, 20 - i),
+      ride(`m${i}_b`, `m${i}`, "b", 150 + i * 5, 20 - i),
+    ]).flat();
     const segments = [
       ...balanced,
-      ride("cheap_slow", "a", "b", 50, 120),
+      ride("a_m10", "a", "m10", 25, 60),
+      ride("m10_b", "m10", "b", 25, 60),
       ride("fast_dear", "a", "b", 2000, 2),
     ];
 
     const trips = searchTrips({ stops, segments }, stops[0], stops[1]);
     const ids = trips.map((trip) => trip.journey.id);
-    expect(ids).toHaveLength(8);
-    expect(ids).toContain("cheap_slow");
+    expect(ids).toHaveLength(5);
+    expect(ids).toContain("a_m10>m10_b");
     expect(ids).toContain("fast_dear");
     expect(
-      trips.find((trip) => trip.journey.id === "cheap_slow")?.badges,
+      trips.find((trip) => trip.journey.id === "a_m10>m10_b")?.badges,
     ).toEqual(["cheapest"]);
     expect(
       trips.find((trip) => trip.journey.id === "fast_dear")?.badges,
     ).toEqual(["fastest"]);
+  });
+
+  it("shows one card for rides between the same two stops on the same road", () => {
+    const stops = [stop("a", 6.53, 3.3), stop("b", 6.54, 3.3)];
+    const segments = [
+      ride("bus_one", "a", "b", 300, 20),
+      { ...ride("keke_one", "a", "b", 350, 22), mode: "keke" as const },
+    ];
+    expect(
+      searchTrips({ stops, segments }, stops[0], stops[1]).map(
+        (trip) => trip.journey.id,
+      ),
+    ).toEqual(["bus_one"]);
+  });
+
+  it("drops a ride to a stop on the same road as the line taken next", () => {
+    // The bus from a to c stops at b; a keke from a to b to board it there is the same road.
+    const stops = [
+      stop("a", 6.53, 3.3),
+      stop("b", 6.54, 3.3),
+      stop("c", 6.55, 3.3),
+    ];
+    const line = (id: string, from: string, to: string, fare: number, minutes: number) => ({
+      ...ride(id, from, to, fare, minutes),
+      route_id: "route_a_c",
+    });
+    const segments = [
+      line("ab", "a", "b", 200, 8),
+      line("bc", "b", "c", 200, 8),
+      line("ac", "a", "c", 300, 20),
+      { ...ride("keke_ab", "a", "b", 100, 5), mode: "keke" as const },
+    ];
+    expect(
+      searchTrips({ stops, segments }, stops[0], stops[2]).map(
+        (trip) => trip.journey.id,
+      ),
+    ).toEqual(["ac"]);
   });
 });
 

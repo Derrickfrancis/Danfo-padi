@@ -44,14 +44,14 @@ const RIDE_COUNTS = [2, 3, 4] as const;
 // How many trips to collect between each pair of stops, for each number of rides.
 const JOURNEYS_PER_PAIR = 50;
 
-// How many of the best trips to show. The cheapest and the fastest are always included too,
-// so the Cheapest and Fastest tabs never miss them.
-const BEST_SHOWN = 6;
+// How many trips to show: at most five cards, and the cheapest and the fastest are always among
+// them, so the Cheapest and Fastest tabs never miss them.
+const MOST_SHOWN = 5;
 
 // A trip that another one beats is still offered when it goes a different way (changes buses at
 // different places), so riders can choose the road they know, but not when it is a silly detour:
-// more than twice the cheapest fare, or 40% longer than the quickest trip.
-const OTHER_WAY_LIMITS = { fare: 2, time: 1.4 } as const;
+// more than twice the cheapest fare, or 30% longer than the quickest trip.
+const OTHER_WAY_LIMITS = { fare: 2, time: 1.3 } as const;
 
 // About how long a rider waits for the next vehicle when they change.
 const CHANGE_WAIT_MINUTES = 10;
@@ -158,21 +158,22 @@ function isShortcutOf(shorter: Candidate, longer: Candidate): boolean {
   return longer.egress.walkMinutes <= shorter.egress.walkMinutes;
 }
 
-// Picks what to show from a list that is already best first: the best few, plus the
-// cheapest and the fastest if they are not already among them.
+// Picks what to show from a list that is already best first: the cheapest and the fastest, then
+// the best of the rest, up to MOST_SHOWN, kept in best-first order.
 function chooseShown<T extends RankedJourney>(ranked: readonly T[]): T[] {
   if (ranked.length === 0) return [];
-  const shown = ranked.slice(0, BEST_SHOWN);
   const cheapest = ranked.reduce((a, b) =>
     averageFare(b.summary) < averageFare(a.summary) ? b : a,
   );
   const fastest = ranked.reduce((a, b) =>
     averageTime(b.summary) < averageTime(a.summary) ? b : a,
   );
-  for (const extra of [cheapest, fastest]) {
-    if (!shown.includes(extra)) shown.push(extra);
+  const picked = new Set<T>([cheapest, fastest]);
+  for (const item of ranked) {
+    if (picked.size >= MOST_SHOWN) break;
+    picked.add(item);
   }
-  return shown;
+  return ranked.filter((item) => picked.has(item));
 }
 
 // Finds and ranks every way to get from one place to another.
@@ -245,6 +246,92 @@ export function searchTrips(
       );
     });
   };
+  // Which place comes after which on each line: a ride on a route from one stop to another, with
+  // stops a few steps apart (College bus stop and NNPC Isolo, 74 m) counted as one place.
+  const lineRides = new Set(
+    network.segments.flatMap((segment) =>
+      segment.route_id
+        ? [`${segment.route_id}|${placeOf(segment.from_stop_id)}|${segment.to_stop_id}`]
+        : [],
+    ),
+  );
+  // The lines that ride from one place to another.
+  const linesBetween = new Map<string, Set<string>>();
+  for (const segment of network.segments) {
+    if (!segment.route_id) continue;
+    const key = `${placeOf(segment.from_stop_id)}|${placeOf(segment.to_stop_id)}`;
+    const lines = linesBetween.get(key) ?? new Set<string>();
+    lines.add(segment.route_id);
+    linesBetween.set(key, lines);
+  }
+  // True when one line rides two of the three stretches a to b, b to c and a to c, so it runs
+  // through all three places. (A stretch may be stored under another line that shares the road.)
+  const oneLineCovers = (a: string, b: string, c: string) => {
+    const lines = (from: string, to: string) =>
+      linesBetween.get(`${placeOf(from)}|${placeOf(to)}`) ?? new Set<string>();
+    const [ab, bc, ac] = [lines(a, b), lines(b, c), lines(a, c)];
+    const shared = (x: Set<string>, y: Set<string>) => [...x].some((line) => y.has(line));
+    return shared(ab, bc) || shared(ab, ac) || shared(ac, bc);
+  };
+  // A ride along a line's own road: riding to a stop to board a line that also stops where you
+  // got on (a keke from Isolo market to NNPC for the Isolo market to Oshodi bus, which passes NNPC),
+  // or getting off a vehicle whose line goes on to where you change to next. Either way you could
+  // have stayed on, or boarded at the start.
+  const walksBetween = new Set(
+    network.segments
+      .filter((segment) => segment.mode === "walk")
+      .map((segment) => `${segment.from_stop_id}|${segment.to_stop_id}`),
+  );
+  // A ride taken only to walk somewhere you could have walked to from where you boarded, such as a
+  // bus from Oshodi to Bolade to walk to Oshodi train station, which is a walk from Oshodi too.
+  const rideJustToWalk = (trip: Candidate) =>
+    trip.journey.legs.some((leg, i) => {
+      const next = trip.journey.legs[i + 1];
+      return (
+        leg.mode !== "walk" &&
+        next?.mode === "walk" &&
+        walksBetween.has(`${leg.from_stop_id}|${next.to_stop_id}`)
+      );
+    });
+  const alongTheSameRoad = (trip: Candidate) => {
+    if (rideJustToWalk(trip)) return true;
+    const rides = trip.journey.legs.filter((leg) => leg.mode !== "walk");
+    return rides.some((leg, i) => {
+      const next = rides[i + 1];
+      if (next === undefined || next.from_stop_id !== leg.to_stop_id) return false;
+      const from = placeOf(leg.from_stop_id);
+      const boardEarlier =
+        next.route_id !== undefined &&
+        lineRides.has(`${next.route_id}|${from}|${next.to_stop_id}`);
+      const stayOn =
+        leg.route_id !== undefined &&
+        lineRides.has(`${leg.route_id}|${from}|${next.to_stop_id}`);
+      // One line runs from the start, through the change, to the end: the whole stretch is one road
+      // (a keke from College to Iyana Isolo, then a bus to Oshodi, along the Isolo market bus's road).
+      const sameLine = oneLineCovers(leg.from_stop_id, leg.to_stop_id, next.to_stop_id);
+      return boardEarlier || stayOn || sameLine;
+    });
+  };
+  // The lines a trip uses, in order. A keke that only takes you to a line counts as "a keke",
+  // wherever it drops you, so taking a keke to NNPC or to Isolo market for the same bus to Oshodi is
+  // one way, not two.
+  const linesOf = (trip: Candidate) => {
+    const rides = trip.journey.legs.filter((leg) => leg.mode !== "walk");
+    return rides
+      .map((leg, i) => {
+        if (leg.mode !== "keke") return leg.route_id ?? leg.mode;
+        const next = rides[i + 1];
+        return next && next.mode !== "keke" ? "keke" : `keke>${placeOf(leg.to_stop_id)}`;
+      })
+      .join("|");
+  };
+  // The places a trip rides between, in order, whatever the vehicle: a keke and a bus between the
+  // same two stops on the same road are one way.
+  const placesOf = (trip: Candidate) =>
+    trip.journey.legs
+      .filter((leg) => leg.mode !== "walk")
+      .map((leg) => `${placeOf(leg.from_stop_id)}>${placeOf(leg.to_stop_id)}`)
+      .join("|");
   const wayOf = (trip: Candidate) =>
     trip.journey.legs
       .slice(0, -1)
@@ -282,11 +369,37 @@ export function searchTrips(
 
   // Leave out trips that only stop short of another trip that gets you there.
   const candidates = [...trips.values()];
-  const kept = candidates.filter(
+  const sensible = candidates.filter(
     (trip) =>
       !needlessChange(trip) &&
+      !alongTheSameRoad(trip) &&
       !candidates.some((other) => other !== trip && isShortcutOf(trip, other)),
   );
+
+  // One card for each set of lines: where trips use the same lines in the same order, keep the one
+  // that is cheapest and quickest overall.
+  const fareOf = (trip: Candidate) => averageFare(summarizeJourney(trip.journey));
+  const timeOf = (trip: Candidate) => averageTime(summarizeJourney(trip.journey));
+  const lowestFare = Math.max(Math.min(...sensible.map(fareOf)), 1);
+  const lowestTime = Math.max(Math.min(...sensible.map(timeOf)), 1);
+  const overall = (trip: Candidate) =>
+    fareOf(trip) / lowestFare + timeOf(trip) / lowestTime;
+  // Then one card for each road: the same places in the same order, whatever the vehicles.
+  const bestOf = (trips: readonly Candidate[], keyOf: (trip: Candidate) => string) => {
+    const best = new Map<string, Candidate>();
+    for (const trip of trips) {
+      const key = keyOf(trip);
+      const held = best.get(key);
+      if (
+        !held ||
+        overall(trip) < overall(held) ||
+        (overall(trip) === overall(held) && trip.journey.id < held.journey.id)
+      )
+        best.set(key, trip);
+    }
+    return [...best.values()];
+  };
+  const kept = bestOf(bestOf(sensible, linesOf), placesOf);
 
   // Leave out trips that another trip beats on cost, time and changes all at once, unless they go
   // a different way. The cheapest, the fastest and the best overall can never be beaten.
