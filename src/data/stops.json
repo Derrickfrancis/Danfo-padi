@@ -879,5 +879,14 @@
     "lng": 3.32176,
     "type": "bus_stop",
     "local_alias": "Airport"
+  },
+  {
+    "id": "stop_alaba",
+    "name": "Alaba International Market",
+    "area": "Ojo",
+    "lat": 6.46588,
+    "lng": 3.195814,
+    "type": "bus_stop",
+    "local_alias": "Alaba"
   }
 ]

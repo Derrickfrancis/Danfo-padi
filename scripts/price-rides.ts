@@ -61,6 +61,8 @@ const shortId = (stopId: string) => stopId.replace(/^stop_/, "");
 
 // A drive this many times longer than a straight line is taken to be a loop (as in road-shapes).
 const LOOP_RATIO = 1.6;
+// Roads between two stops next to each other on a line are about this much longer than a straight line.
+const NEXT_STOP_ROAD_FACTOR = 1.35;
 const MAX_SPEED_MPS = 40_000 / 3600;
 
 type Fare = { min: number; max: number };
@@ -189,11 +191,27 @@ async function main(): Promise<number> {
     );
   }
 
-  // How far the bus goes between two stops on a line. Google's direct drive is used, unless it is
-  // so much longer than a straight line (LOOP_RATIO) that the car must be looping round a flyover or
-  // the other carriageway. Then the line's other stops give the answer instead: from a stop further
-  // back, the drive to the far stop minus the drive to the near one.
-  async function alongLine(
+  // How far the bus goes between two stops on a line. Google's direct drive is used when it is close
+  // to a straight line. Otherwise the car may be looping round a flyover or the other carriageway, so
+  // the line's other stops give answers too, and the shortest wins: from a stop further back, the
+  // drive to the far stop minus the drive to the near one, or the drives through a stop in between.
+  const alongKnown = new Map<string, Promise<{ seconds: number; meters: number }>>();
+  function alongLine(
+    order: string[],
+    i: number,
+    j: number,
+    loadAt?: LoadAt,
+  ): Promise<{ seconds: number; meters: number }> {
+    const id = `${order.join(">")}|${i}|${j}|${JSON.stringify(loadAt ?? null)}`;
+    let known = alongKnown.get(id);
+    if (!known) {
+      known = measureAlongLine(order, i, j, loadAt);
+      alongKnown.set(id, known);
+    }
+    return known;
+  }
+
+  async function measureAlongLine(
     order: string[],
     i: number,
     j: number,
@@ -202,8 +220,21 @@ async function main(): Promise<number> {
     const a = stopById.get(order[i])!;
     const b = stopById.get(order[j])!;
     const straight = distanceMeters(a, b);
-    const direct = await shorterDrive(a.id, b.id, loadAt);
-    if (direct.meters <= straight * LOOP_RATIO) return direct;
+    // Two stops next to each other on the line: the bus just drives on along the road between them.
+    // If Google's drive loops even so, a pin is on the far carriageway, and the straight distance
+    // with a little for bends is nearer the truth than the loop.
+    const hop = async (x: number, y: number) => {
+      const drive = await shorterDrive(order[x], order[y], loadAt);
+      if (Math.abs(y - x) !== 1) return drive;
+      const line = distanceMeters(stopById.get(order[x])!, stopById.get(order[y])!);
+      if (drive.meters <= line * LOOP_RATIO) return drive;
+      const meters = Math.round(line * NEXT_STOP_ROAD_FACTOR);
+      return { meters, seconds: Math.max(drive.seconds * (meters / drive.meters), meters / MAX_SPEED_MPS) };
+    };
+    const direct = await hop(i, j);
+    // A drive close to the straight line is the road itself. A longer one may still hide a turn
+    // round the far carriageway, so the line's own stops are tried as well, and the shorter wins.
+    if (direct.meters <= straight * NEXT_STOP_ROAD_FACTOR) return direct;
     const options: { seconds: number; meters: number }[] = [];
     for (let k = 0; k < order.length; k += 1) {
       if (k >= i && k <= j) continue; // only stops beyond either end help
@@ -225,10 +256,13 @@ async function main(): Promise<number> {
     // The bus passes the stops in between, so the drive through one of them is also the line's own
     // road. This is what finds the length of a whole line, which has no stops beyond its ends.
     for (let k = i + 1; k < j; k += 1) {
-      const first = await shorterDrive(a.id, order[k], loadAt);
-      const second = await shorterDrive(order[k], b.id, loadAt);
+      // Each piece is measured the same way, so a loop inside a piece does not spoil the total.
+      const first = k === i + 1 ? await hop(i, k) : await alongLine(order, i, k, loadAt);
+      const second = j === k + 1 ? await hop(k, j) : await alongLine(order, k, j, loadAt);
       const meters = first.meters + second.meters;
-      if (meters < straight * 1.15 || meters >= direct.meters) continue;
+      // Two real drives added up are never shorter than the straight line, and an expressway can be
+      // nearly straight, so only a longer total is ruled out here.
+      if (meters >= direct.meters) continue;
       options.push({ meters, seconds: first.seconds + second.seconds });
     }
     return options.reduce(

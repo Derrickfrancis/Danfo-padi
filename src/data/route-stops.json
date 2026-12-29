@@ -2011,8 +2011,13 @@
   },
   {
     "route_id": "route_bus_mile_2_okokomaiko",
-    "stop_id": "stop_okokomaiko",
+    "stop_id": "stop_alaba",
     "sequence": 6
+  },
+  {
+    "route_id": "route_bus_mile_2_okokomaiko",
+    "stop_id": "stop_okokomaiko",
+    "sequence": 7
   },
   {
     "route_id": "route_bus_okokomaiko_mile_2",
@@ -2021,33 +2026,38 @@
   },
   {
     "route_id": "route_bus_okokomaiko_mile_2",
-    "stop_id": "stop_iyana_iba",
+    "stop_id": "stop_alaba",
     "sequence": 1
   },
   {
     "route_id": "route_bus_okokomaiko_mile_2",
-    "stop_id": "stop_trade_fair",
+    "stop_id": "stop_iyana_iba",
     "sequence": 2
   },
   {
     "route_id": "route_bus_okokomaiko_mile_2",
-    "stop_id": "stop_alakija",
+    "stop_id": "stop_trade_fair",
     "sequence": 3
   },
   {
     "route_id": "route_bus_okokomaiko_mile_2",
-    "stop_id": "stop_agboju",
+    "stop_id": "stop_alakija",
     "sequence": 4
   },
   {
     "route_id": "route_bus_okokomaiko_mile_2",
-    "stop_id": "stop_festac_first_gate",
+    "stop_id": "stop_agboju",
     "sequence": 5
   },
   {
     "route_id": "route_bus_okokomaiko_mile_2",
-    "stop_id": "stop_mile_2",
+    "stop_id": "stop_festac_first_gate",
     "sequence": 6
+  },
+  {
+    "route_id": "route_bus_okokomaiko_mile_2",
+    "stop_id": "stop_mile_2",
+    "sequence": 7
   },
   {
     "route_id": "route_bus_mile_2_apapa",
