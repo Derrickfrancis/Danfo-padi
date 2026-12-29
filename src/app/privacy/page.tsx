@@ -72,7 +72,9 @@ export default function PrivacyPage() {
           destination are sent to Google Maps to calculate directions. This
           happens only when you open that link; Google&rsquo;s privacy policy
           applies. When the app is using Google and you tap the target icon,
-          your position is also sent to Google to look up your street address.
+          your position is also sent to Google to look up your street address
+          (and, if that finds nothing, the address of the nearest place on
+          Google Maps). It is not sent anywhere else.
         </p>
 
         <h2 className={heading}>What our servers see</h2>

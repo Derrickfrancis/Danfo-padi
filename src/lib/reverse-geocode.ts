@@ -65,7 +65,7 @@ export function bestAddress(results: readonly GeocoderResult[]): string | null {
 }
 
 // Turns a position into a street address, or nothing if that is not possible. Failures are quiet on
-// purpose: the screen then keeps showing the coordinates.
+// purpose: the home screen then tries the nearest place's address instead.
 export async function addressFor(
   geocoder: GeocoderApi,
   point: Point,
@@ -76,6 +76,49 @@ export async function addressFor(
       language: "en",
     });
     return bestAddress(results);
+  } catch {
+    return null;
+  }
+}
+
+// The small part of Google's Places library used when the address lookup fails: the places
+// nearest a position. Places already powers the address search, so it works with the same key.
+export type NearbyPlacesApi = {
+  Place: {
+    searchNearby(request: {
+      fields: string[];
+      locationRestriction: { center: { lat: number; lng: number }; radius: number };
+      rankPreference: string;
+      maxResultCount: number;
+      language: string;
+    }): Promise<{ places: { formattedAddress?: string | null; displayName?: string | null }[] }>;
+  };
+};
+
+// Only places this close are used, so the address is where the person is standing.
+export const NEARBY_RADIUS_METERS = 60;
+
+// The address of the place nearest a position, or nothing. Plus codes are never used.
+export async function nearbyAddressFor(
+  places: NearbyPlacesApi,
+  point: Point,
+): Promise<string | null> {
+  try {
+    const { places: found } = await places.Place.searchNearby({
+      fields: ["formattedAddress", "displayName"],
+      locationRestriction: {
+        center: { lat: point.lat, lng: point.lng },
+        radius: NEARBY_RADIUS_METERS,
+      },
+      rankPreference: "DISTANCE",
+      maxResultCount: 5,
+      language: "en",
+    });
+    for (const place of found ?? []) {
+      const address = place.formattedAddress?.replace(/\s+/g, " ").trim() ?? "";
+      if (address !== "" && !PLUS_CODE.test(address)) return address.slice(0, MAX_LABEL_CHARS);
+    }
+    return null;
   } catch {
     return null;
   }

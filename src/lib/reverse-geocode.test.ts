@@ -4,6 +4,7 @@ import {
   bestAddress,
   closestStop,
   coordinatesLabel,
+  nearbyAddressFor,
   type GeocoderApi,
 } from "./reverse-geocode";
 import type { PickerStop } from "./pin";
@@ -152,5 +153,47 @@ describe("coordinatesLabel", () => {
       "6.52356, 3.32176",
     );
     expect(coordinatesLabel({ lat: 6.5, lng: 3.3 })).toBe("6.50000, 3.30000");
+  });
+});
+
+describe("nearbyAddressFor", () => {
+  const point = { lat: 6.55, lng: 3.34 };
+  const placesWith = (places: { formattedAddress?: string | null }[], fail = false) => {
+    const requests: unknown[] = [];
+    return {
+      requests,
+      api: {
+        Place: {
+          searchNearby: async (request: unknown) => {
+            requests.push(request);
+            if (fail) throw new Error("refused");
+            return { places };
+          },
+        },
+      },
+    };
+  };
+
+  it("gives the address of the nearest place, asking only close by and by distance", async () => {
+    const { api, requests } = placesWith([
+      { formattedAddress: "  12 Ladipo  St, Mushin, Lagos " },
+      { formattedAddress: "Somewhere else" },
+    ]);
+    expect(await nearbyAddressFor(api, point)).toBe("12 Ladipo St, Mushin, Lagos");
+    expect(requests[0]).toMatchObject({
+      locationRestriction: { center: point, radius: 60 },
+      rankPreference: "DISTANCE",
+    });
+  });
+
+  it("skips plus codes and empty addresses, and gives nothing on failure", async () => {
+    expect(
+      await nearbyAddressFor(
+        placesWith([{ formattedAddress: "H82W+P92, Lagos" }, { formattedAddress: "" }, { formattedAddress: "Oshodi, Lagos" }]).api,
+        point,
+      ),
+    ).toBe("Oshodi, Lagos");
+    expect(await nearbyAddressFor(placesWith([]).api, point)).toBeNull();
+    expect(await nearbyAddressFor(placesWith([], true).api, point)).toBeNull();
   });
 });

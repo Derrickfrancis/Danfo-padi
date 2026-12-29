@@ -20,14 +20,19 @@ import type { ResolvedAddress } from "@/lib/address-search";
 import { LAGOS_BOUNDS } from "@/lib/api";
 import { publicEnv } from "@/lib/env";
 import { distanceMeters, type Point } from "@/lib/geo";
-import { loadGeocoder } from "@/lib/google-places";
+import { loadGeocoder, loadPlacesApi } from "@/lib/google-places";
 import type { MessageKey } from "@/lib/messages";
 import type { PickerStop } from "@/lib/pin";
 import type { GeocoderApi } from "@/lib/reverse-geocode";
 import type { PlaceMatch } from "@/lib/places";
 import { rememberPlaces } from "@/lib/recent-places-store";
 import { roughDistance } from "@/lib/coverage";
-import { addressFor, closestStop } from "@/lib/reverse-geocode";
+import {
+  addressFor,
+  closestStop,
+  nearbyAddressFor,
+  type NearbyPlacesApi,
+} from "@/lib/reverse-geocode";
 import { primaryButton } from "@/lib/ui";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -119,10 +124,23 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
     return loading;
   }
 
+  // The address of the nearest place, from Google Places, for when the address lookup gives nothing
+  // (for example if the key may not use Google's Geocoding API). Loaded only when needed.
+  async function nearbyAddress(here: Point): Promise<string | null> {
+    const { mapProvider, googleMapsApiKey } = publicEnv;
+    if (mapProvider !== "google" || googleMapsApiKey === null) return null;
+    try {
+      const places = (await loadPlacesApi(googleMapsApiKey)) as unknown as NearbyPlacesApi;
+      return await nearbyAddressFor(places, here);
+    } catch {
+      return null;
+    }
+  }
+
   // Looks up the street address for a position and puts it in the box. The position is sent to
-  // Google only because the person tapped the target icon. The box never shows numbers: if there is
-  // no address (Google is not used, or the lookup fails), it says "My location" instead, unless an
-  // address is already showing.
+  // Google only because the person tapped the target icon. First Google's address lookup; if that
+  // gives nothing, the address of the nearest place. The box never shows numbers: if both fail, it
+  // says "My location", unless an address is already showing.
   async function findAddress(
     geocoder: Promise<GeocoderApi> | null,
     here: Point,
@@ -136,6 +154,7 @@ export function HomeScreen({ stops }: { stops: PickerStop[] }) {
     } catch {
       address = null;
     }
+    if (address === null && isCurrent()) address = await nearbyAddress(here);
     if (!isCurrent()) return;
     if (address) showAddress(address);
     else if (!hasAddress()) showAddress(t("picker.myLocation"));
