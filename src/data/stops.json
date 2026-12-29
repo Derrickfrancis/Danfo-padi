@@ -36,8 +36,8 @@
   },
   {
     "id": "stop_kpako",
-    "name": "Kpako",
-    "local_alias": "Pako",
+    "name": "Pako",
+    "local_alias": "Kpako",
     "area": "Isolo",
     "lat": 6.52896,
     "lng": 3.317893,
@@ -45,7 +45,7 @@
   },
   {
     "id": "stop_aye",
-    "name": "Aye",
+    "name": "Aiye",
     "local_alias": "Aye",
     "area": "Isolo",
     "lat": 6.530192,
@@ -72,11 +72,12 @@
   },
   {
     "id": "stop_iyan_oja",
-    "name": "Iyan-oja",
+    "name": "Iyana Oja",
     "area": "Isolo",
-    "lat": 6.5315,
-    "lng": 3.3241,
-    "type": "bus_stop"
+    "lat": 6.521891,
+    "lng": 3.318173,
+    "type": "bus_stop",
+    "local_alias": "Iyan-oja"
   },
   {
     "id": "stop_ishaga_bus_stop",
@@ -149,8 +150,8 @@
   },
   {
     "id": "stop_awani",
-    "name": "Awani",
-    "local_alias": "Aswani market",
+    "name": "Aswani",
+    "local_alias": "Awani",
     "area": "Isolo",
     "lat": 6.538282,
     "lng": 3.331993,
@@ -236,15 +237,6 @@
     "area": "Alimosho",
     "lat": 6.549431,
     "lng": 3.268033,
-    "type": "bus_stop"
-  },
-  {
-    "id": "stop_mass_burial",
-    "name": "Mass Burial",
-    "local_alias": "Remembrance Arcade",
-    "area": "Isolo",
-    "lat": 6.529975,
-    "lng": 3.316059,
     "type": "bus_stop"
   },
   {
@@ -639,5 +631,253 @@
     "lat": 6.482717,
     "lng": 3.380961,
     "type": "rail_station"
+  },
+  {
+    "id": "stop_cement",
+    "name": "Cement",
+    "area": "Agege",
+    "lat": 6.606818,
+    "lng": 3.318753,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_dopemu",
+    "name": "Dopemu",
+    "area": "Agege",
+    "lat": 6.607428,
+    "lng": 3.310703,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_iyana_ipaja",
+    "name": "Iyana Ipaja",
+    "area": "Alimosho",
+    "lat": 6.619982,
+    "lng": 3.304637,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_ile_epo",
+    "name": "Ile-Epo",
+    "area": "Alimosho",
+    "lat": 6.635051,
+    "lng": 3.301815,
+    "type": "bus_stop",
+    "local_alias": "Ile Epo"
+  },
+  {
+    "id": "stop_ijaiye",
+    "name": "Ijaiye",
+    "area": "Ifako-Ijaiye",
+    "lat": 6.659161,
+    "lng": 3.291479,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_kola",
+    "name": "Kola",
+    "area": "Ifako-Ijaiye",
+    "lat": 6.672656,
+    "lng": 3.270863,
+    "type": "bus_stop",
+    "local_alias": "Alagbado"
+  },
+  {
+    "id": "stop_pen_cinema",
+    "name": "Pen Cinema, Agege",
+    "area": "Agege",
+    "lat": 6.62713,
+    "lng": 3.32268,
+    "type": "bus_stop",
+    "local_alias": "Agege"
+  },
+  {
+    "id": "stop_ogba",
+    "name": "Ogba",
+    "area": "Ikeja",
+    "lat": 6.632808,
+    "lng": 3.34128,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_ojodu_berger",
+    "name": "Ojodu Berger",
+    "area": "Ikeja",
+    "lat": 6.639609,
+    "lng": 3.367999,
+    "type": "bus_stop",
+    "local_alias": "Berger"
+  },
+  {
+    "id": "stop_egbeda",
+    "name": "Egbeda",
+    "area": "Alimosho",
+    "lat": 6.60043,
+    "lng": 3.29184,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_idimu",
+    "name": "Idimu",
+    "area": "Alimosho",
+    "lat": 6.572907,
+    "lng": 3.283542,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_igando",
+    "name": "Igando",
+    "area": "Alimosho",
+    "lat": 6.551324,
+    "lng": 3.240244,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_ayobo",
+    "name": "Ayobo",
+    "area": "Alimosho",
+    "lat": 6.601491,
+    "lng": 3.241243,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_iyana_iba",
+    "name": "Iyana Iba",
+    "area": "Ojo",
+    "lat": 6.460902,
+    "lng": 3.204274,
+    "type": "bus_stop",
+    "local_alias": "LASU road"
+  },
+  {
+    "id": "stop_ajegunle",
+    "name": "Ajegunle (Boundary)",
+    "area": "Ajeromi-Ifelodun",
+    "lat": 6.454826,
+    "lng": 3.350853,
+    "type": "bus_stop",
+    "local_alias": "Boundary"
+  },
+  {
+    "id": "stop_apapa",
+    "name": "Apapa (Wharf)",
+    "area": "Apapa",
+    "lat": 6.44127,
+    "lng": 3.377915,
+    "type": "bus_stop",
+    "local_alias": "Wharf"
+  },
+  {
+    "id": "stop_orile",
+    "name": "Orile",
+    "area": "Surulere",
+    "lat": 6.477593,
+    "lng": 3.343489,
+    "type": "bus_stop",
+    "local_alias": "Orile Iganmu"
+  },
+  {
+    "id": "stop_ijora",
+    "name": "Ijora",
+    "area": "Apapa",
+    "lat": 6.466606,
+    "lng": 3.363724,
+    "type": "bus_stop",
+    "local_alias": "Ijora Badia"
+  },
+  {
+    "id": "stop_ebute_metta",
+    "name": "Ebute Metta (Junction)",
+    "area": "Ebute Metta",
+    "lat": 6.498296,
+    "lng": 3.375675,
+    "type": "bus_stop",
+    "local_alias": "Ebute Metta"
+  },
+  {
+    "id": "stop_ikorodu_garage",
+    "name": "Ikorodu Garage",
+    "area": "Ikorodu",
+    "lat": 6.620595,
+    "lng": 3.502708,
+    "type": "bus_stop",
+    "local_alias": "Garage"
+  },
+  {
+    "id": "stop_agric",
+    "name": "Agric, Ikorodu",
+    "area": "Ikorodu",
+    "lat": 6.625461,
+    "lng": 3.483936,
+    "type": "bus_stop",
+    "local_alias": "Agric"
+  },
+  {
+    "id": "stop_ogolonto",
+    "name": "Ogolonto",
+    "area": "Ikorodu",
+    "lat": 6.619281,
+    "lng": 3.47554,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_owode_onirin",
+    "name": "Owode Onirin",
+    "area": "Kosofe",
+    "lat": 6.610872,
+    "lng": 3.411482,
+    "type": "bus_stop",
+    "local_alias": "Owode"
+  },
+  {
+    "id": "stop_ogudu",
+    "name": "Ogudu",
+    "area": "Kosofe",
+    "lat": 6.571976,
+    "lng": 3.397052,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_gbagada",
+    "name": "Gbagada",
+    "area": "Kosofe",
+    "lat": 6.54923,
+    "lng": 3.388162,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_iyana_oworo",
+    "name": "Iyana Oworo",
+    "area": "Kosofe",
+    "lat": 6.555311,
+    "lng": 3.396503,
+    "type": "bus_stop",
+    "local_alias": "Oworonshoki"
+  },
+  {
+    "id": "stop_shomolu",
+    "name": "Shomolu (Market)",
+    "area": "Shomolu",
+    "lat": 6.532515,
+    "lng": 3.376177,
+    "type": "bus_stop",
+    "local_alias": "Somolu"
+  },
+  {
+    "id": "stop_bariga",
+    "name": "Bariga",
+    "area": "Shomolu",
+    "lat": 6.536478,
+    "lng": 3.390097,
+    "type": "bus_stop"
+  },
+  {
+    "id": "stop_airport",
+    "name": "Murtala Muhammed Airport",
+    "area": "Ikeja",
+    "lat": 6.57786,
+    "lng": 3.32176,
+    "type": "bus_stop",
+    "local_alias": "Airport"
   }
 ]

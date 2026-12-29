@@ -11,7 +11,7 @@
   },
   {
     "id": "route_keke_iyana_isolo_aye",
-    "name": "Iyana Isolo to Aye",
+    "name": "Iyana Isolo to Aiye",
     "mode": "keke"
   },
   {
@@ -21,7 +21,7 @@
   },
   {
     "id": "route_keke_isolo_market_aye",
-    "name": "Isolo market to Aye",
+    "name": "Isolo market to Aiye",
     "mode": "keke"
   },
   {
@@ -36,7 +36,7 @@
   },
   {
     "id": "route_keke_aye_isolo_market",
-    "name": "Aye to Isolo market",
+    "name": "Aiye to Isolo market",
     "mode": "keke"
   },
   {
@@ -61,12 +61,12 @@
   },
   {
     "id": "route_keke_aye_kpako",
-    "name": "Aye to Kpako",
+    "name": "Aiye to Pako",
     "mode": "keke"
   },
   {
     "id": "route_keke_kpako_aye",
-    "name": "Kpako to Aye",
+    "name": "Pako to Aiye",
     "mode": "keke"
   },
   {
@@ -86,32 +86,32 @@
   },
   {
     "id": "route_keke_college_bus_stop_kpako",
-    "name": "College Bus stop to Kpako",
+    "name": "College Bus stop to Pako",
     "mode": "keke"
   },
   {
     "id": "route_keke_kpako_college_bus_stop",
-    "name": "Kpako to College Bus stop",
+    "name": "Pako to College Bus stop",
     "mode": "keke"
   },
   {
     "id": "route_keke_kpako_ago_round_about",
-    "name": "Kpako to Ago Round-about",
+    "name": "Pako to Ago Round-about",
     "mode": "keke"
   },
   {
     "id": "route_keke_kpako_iyan_oja",
-    "name": "Kpako to Iyan-oja",
+    "name": "Pako to Iyana Oja",
     "mode": "keke"
   },
   {
     "id": "route_keke_iyan_oja_kpako",
-    "name": "Iyan-oja to Kpako",
+    "name": "Iyana Oja to Pako",
     "mode": "keke"
   },
   {
     "id": "route_keke_ago_round_about_kpako",
-    "name": "Ago Round-about to Kpako",
+    "name": "Ago Round-about to Pako",
     "mode": "keke"
   },
   {
@@ -146,32 +146,32 @@
   },
   {
     "id": "route_keke_aye_7_and_8",
-    "name": "Aye to 7 and 8",
+    "name": "Aiye to 7 and 8",
     "mode": "keke"
   },
   {
     "id": "route_keke_7_and_8_aye",
-    "name": "7 and 8 to Aye",
+    "name": "7 and 8 to Aiye",
     "mode": "keke"
   },
   {
     "id": "route_keke_aye_awani",
-    "name": "Aye to Awani",
+    "name": "Aiye to Aswani",
     "mode": "keke"
   },
   {
     "id": "route_keke_awani_aye",
-    "name": "Awani to Aye",
+    "name": "Aswani to Aiye",
     "mode": "keke"
   },
   {
     "id": "route_keke_awani_7_and_8",
-    "name": "Awani to 7 and 8",
+    "name": "Aswani to 7 and 8",
     "mode": "keke"
   },
   {
     "id": "route_keke_7_and_8_awani",
-    "name": "7 and 8 to Awani",
+    "name": "7 and 8 to Aswani",
     "mode": "keke"
   },
   {
@@ -341,32 +341,32 @@
   },
   {
     "id": "route_keke_awani_ajao_estate",
-    "name": "Awani to Ajao Estate",
+    "name": "Aswani to Ajao Estate",
     "mode": "keke"
   },
   {
     "id": "route_keke_ajao_estate_awani",
-    "name": "Ajao Estate to Awani",
+    "name": "Ajao Estate to Aswani",
     "mode": "keke"
   },
   {
     "id": "route_keke_jakande_gate_kpako",
-    "name": "Jakande Gate to Kpako",
+    "name": "Jakande Gate to Pako",
     "mode": "keke"
   },
   {
     "id": "route_keke_kpako_jakande_gate",
-    "name": "Kpako to Jakande Gate",
+    "name": "Pako to Jakande Gate",
     "mode": "keke"
   },
   {
     "id": "route_keke_chemist_okota_road_kpako",
-    "name": "Chemist (Okota Road) to Kpako",
+    "name": "Chemist (Okota Road) to Pako",
     "mode": "keke"
   },
   {
     "id": "route_keke_kpako_chemist_okota_road",
-    "name": "Kpako to Chemist (Okota Road)",
+    "name": "Pako to Chemist (Okota Road)",
     "mode": "keke"
   },
   {
@@ -386,7 +386,7 @@
   },
   {
     "id": "route_keke_aye_iyana_isolo",
-    "name": "Aye to Iyana Isolo",
+    "name": "Aiye to Iyana Isolo",
     "mode": "keke"
   },
   {
@@ -442,6 +442,46 @@
   {
     "id": "route_bus_ojuelegba_ilasa",
     "name": "Ojuelegba to Ilasa",
+    "mode": "bus"
+  },
+  {
+    "id": "route_keke_dopemu_cement",
+    "name": "Dopemu to Cement",
+    "mode": "keke"
+  },
+  {
+    "id": "route_keke_cement_dopemu",
+    "name": "Cement to Dopemu",
+    "mode": "keke"
+  },
+  {
+    "id": "route_keke_shomolu_bariga",
+    "name": "Shomolu (Market) to Bariga",
+    "mode": "keke"
+  },
+  {
+    "id": "route_keke_bariga_shomolu",
+    "name": "Bariga to Shomolu (Market)",
+    "mode": "keke"
+  },
+  {
+    "id": "route_keke_igando_ikotun",
+    "name": "Igando to Ikotun",
+    "mode": "keke"
+  },
+  {
+    "id": "route_keke_ikotun_igando",
+    "name": "Ikotun to Igando",
+    "mode": "keke"
+  },
+  {
+    "id": "route_bus_bariga_gbagada",
+    "name": "Bariga to Gbagada",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_gbagada_bariga",
+    "name": "Gbagada to Bariga",
     "mode": "bus"
   },
   {
@@ -582,6 +622,196 @@
   {
     "id": "route_bus_oshodi_festac_first_gate",
     "name": "Oshodi to Festac First Gate",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_oshodi_kola",
+    "name": "Oshodi to Kola",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_kola_oshodi",
+    "name": "Kola to Oshodi",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ikotun_iyana_ipaja",
+    "name": "Ikotun to Iyana Ipaja",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_iyana_ipaja_ikotun",
+    "name": "Iyana Ipaja to Ikotun",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ikotun_iyana_iba",
+    "name": "Ikotun to Iyana Iba",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_iyana_iba_ikotun",
+    "name": "Iyana Iba to Ikotun",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_iyana_ipaja_ayobo",
+    "name": "Iyana Ipaja to Ayobo",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ayobo_iyana_ipaja",
+    "name": "Ayobo to Iyana Ipaja",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_dopemu_egbeda",
+    "name": "Dopemu to Egbeda",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_egbeda_dopemu",
+    "name": "Egbeda to Dopemu",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_mile_2_okokomaiko",
+    "name": "Mile 2 to Okokomaiko",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_okokomaiko_mile_2",
+    "name": "Okokomaiko to Mile 2",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_mile_2_apapa",
+    "name": "Mile 2 to Apapa (Wharf)",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_apapa_mile_2",
+    "name": "Apapa (Wharf) to Mile 2",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_mile_2_ajegunle",
+    "name": "Mile 2 to Ajegunle (Boundary)",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ajegunle_mile_2",
+    "name": "Ajegunle (Boundary) to Mile 2",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_mile_2_costain",
+    "name": "Mile 2 to Costain",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_costain_mile_2",
+    "name": "Costain to Mile 2",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_costain_apapa",
+    "name": "Costain to Apapa (Wharf)",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_apapa_costain",
+    "name": "Apapa (Wharf) to Costain",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ikorodu_garage_ketu",
+    "name": "Ikorodu Garage to Ketu",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ketu_ikorodu_garage",
+    "name": "Ketu to Ikorodu Garage",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_oshodi_iyana_oworo",
+    "name": "Oshodi to Iyana Oworo",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_iyana_oworo_oshodi",
+    "name": "Iyana Oworo to Oshodi",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ojota_gbagada",
+    "name": "Ojota to Gbagada",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_gbagada_ojota",
+    "name": "Gbagada to Ojota",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_onipanu_bariga",
+    "name": "Onipanu to Bariga",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_bariga_onipanu",
+    "name": "Bariga to Onipanu",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ikeja_bus_stop_ojodu_berger",
+    "name": "Ikeja bus stop to Ojodu Berger",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ojodu_berger_ikeja_bus_stop",
+    "name": "Ojodu Berger to Ikeja bus stop",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ojota_ojodu_berger",
+    "name": "Ojota to Ojodu Berger",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ojodu_berger_ojota",
+    "name": "Ojodu Berger to Ojota",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_ogba_pen_cinema",
+    "name": "Ogba to Pen Cinema, Agege",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_pen_cinema_ogba",
+    "name": "Pen Cinema, Agege to Ogba",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_oshodi_airport",
+    "name": "Oshodi to Murtala Muhammed Airport",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_airport_oshodi",
+    "name": "Murtala Muhammed Airport to Oshodi",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_yaba_oyingbo",
+    "name": "Yaba to Oyingbo BRT terminal",
+    "mode": "bus"
+  },
+  {
+    "id": "route_bus_oyingbo_yaba",
+    "name": "Oyingbo BRT terminal to Yaba",
     "mode": "bus"
   },
   {

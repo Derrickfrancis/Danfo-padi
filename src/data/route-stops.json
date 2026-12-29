@@ -950,6 +950,86 @@
     "sequence": 1
   },
   {
+    "route_id": "route_keke_dopemu_cement",
+    "stop_id": "stop_dopemu",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_keke_dopemu_cement",
+    "stop_id": "stop_cement",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_keke_cement_dopemu",
+    "stop_id": "stop_cement",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_keke_cement_dopemu",
+    "stop_id": "stop_dopemu",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_keke_shomolu_bariga",
+    "stop_id": "stop_shomolu",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_keke_shomolu_bariga",
+    "stop_id": "stop_bariga",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_keke_bariga_shomolu",
+    "stop_id": "stop_bariga",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_keke_bariga_shomolu",
+    "stop_id": "stop_shomolu",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_keke_igando_ikotun",
+    "stop_id": "stop_igando",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_keke_igando_ikotun",
+    "stop_id": "stop_ikotun",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_keke_ikotun_igando",
+    "stop_id": "stop_ikotun",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_keke_ikotun_igando",
+    "stop_id": "stop_igando",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_bariga_gbagada",
+    "stop_id": "stop_bariga",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_bariga_gbagada",
+    "stop_id": "stop_gbagada",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_gbagada_bariga",
+    "stop_id": "stop_gbagada",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_gbagada_bariga",
+    "stop_id": "stop_bariga",
+    "sequence": 1
+  },
+  {
     "route_id": "route_bus_oshodi_mile_2",
     "stop_id": "stop_oshodi",
     "sequence": 0
@@ -1011,28 +1091,23 @@
   },
   {
     "route_id": "route_bus_college_bus_stop_ikotun",
-    "stop_id": "stop_mass_burial",
+    "stop_id": "stop_jakande_gate",
     "sequence": 2
   },
   {
     "route_id": "route_bus_college_bus_stop_ikotun",
-    "stop_id": "stop_jakande_gate",
+    "stop_id": "stop_ejigbo",
     "sequence": 3
   },
   {
     "route_id": "route_bus_college_bus_stop_ikotun",
-    "stop_id": "stop_ejigbo",
+    "stop_id": "stop_cele_egbe",
     "sequence": 4
   },
   {
     "route_id": "route_bus_college_bus_stop_ikotun",
-    "stop_id": "stop_cele_egbe",
-    "sequence": 5
-  },
-  {
-    "route_id": "route_bus_college_bus_stop_ikotun",
     "stop_id": "stop_ikotun",
-    "sequence": 6
+    "sequence": 5
   },
   {
     "route_id": "route_bus_ikotun_college_bus_stop",
@@ -1056,18 +1131,13 @@
   },
   {
     "route_id": "route_bus_ikotun_college_bus_stop",
-    "stop_id": "stop_mass_burial",
+    "stop_id": "stop_isolo_market",
     "sequence": 4
   },
   {
     "route_id": "route_bus_ikotun_college_bus_stop",
-    "stop_id": "stop_isolo_market",
-    "sequence": 5
-  },
-  {
-    "route_id": "route_bus_ikotun_college_bus_stop",
     "stop_id": "stop_college_bus_stop",
-    "sequence": 6
+    "sequence": 5
   },
   {
     "route_id": "route_bus_ketu_yaba",
@@ -1718,6 +1788,646 @@
     "route_id": "route_bus_oshodi_festac_first_gate",
     "stop_id": "stop_festac_first_gate",
     "sequence": 5
+  },
+  {
+    "route_id": "route_bus_oshodi_kola",
+    "stop_id": "stop_oshodi",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_oshodi_kola",
+    "stop_id": "stop_ikeja_along",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_oshodi_kola",
+    "stop_id": "stop_cement",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_oshodi_kola",
+    "stop_id": "stop_iyana_ipaja",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_oshodi_kola",
+    "stop_id": "stop_ile_epo",
+    "sequence": 4
+  },
+  {
+    "route_id": "route_bus_oshodi_kola",
+    "stop_id": "stop_abule_egba",
+    "sequence": 5
+  },
+  {
+    "route_id": "route_bus_oshodi_kola",
+    "stop_id": "stop_ijaiye",
+    "sequence": 6
+  },
+  {
+    "route_id": "route_bus_oshodi_kola",
+    "stop_id": "stop_kola",
+    "sequence": 7
+  },
+  {
+    "route_id": "route_bus_kola_oshodi",
+    "stop_id": "stop_kola",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_kola_oshodi",
+    "stop_id": "stop_ijaiye",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_kola_oshodi",
+    "stop_id": "stop_abule_egba",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_kola_oshodi",
+    "stop_id": "stop_ile_epo",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_kola_oshodi",
+    "stop_id": "stop_iyana_ipaja",
+    "sequence": 4
+  },
+  {
+    "route_id": "route_bus_kola_oshodi",
+    "stop_id": "stop_cement",
+    "sequence": 5
+  },
+  {
+    "route_id": "route_bus_kola_oshodi",
+    "stop_id": "stop_ikeja_along",
+    "sequence": 6
+  },
+  {
+    "route_id": "route_bus_kola_oshodi",
+    "stop_id": "stop_oshodi",
+    "sequence": 7
+  },
+  {
+    "route_id": "route_bus_ikotun_iyana_ipaja",
+    "stop_id": "stop_ikotun",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ikotun_iyana_ipaja",
+    "stop_id": "stop_idimu",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_ikotun_iyana_ipaja",
+    "stop_id": "stop_egbeda",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_ikotun_iyana_ipaja",
+    "stop_id": "stop_iyana_ipaja",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_iyana_ipaja_ikotun",
+    "stop_id": "stop_iyana_ipaja",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_iyana_ipaja_ikotun",
+    "stop_id": "stop_egbeda",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_iyana_ipaja_ikotun",
+    "stop_id": "stop_idimu",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_iyana_ipaja_ikotun",
+    "stop_id": "stop_ikotun",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_ikotun_iyana_iba",
+    "stop_id": "stop_ikotun",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ikotun_iyana_iba",
+    "stop_id": "stop_igando",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_ikotun_iyana_iba",
+    "stop_id": "stop_iyana_iba",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_iyana_iba_ikotun",
+    "stop_id": "stop_iyana_iba",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_iyana_iba_ikotun",
+    "stop_id": "stop_igando",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_iyana_iba_ikotun",
+    "stop_id": "stop_ikotun",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_iyana_ipaja_ayobo",
+    "stop_id": "stop_iyana_ipaja",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_iyana_ipaja_ayobo",
+    "stop_id": "stop_ayobo",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_ayobo_iyana_ipaja",
+    "stop_id": "stop_ayobo",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ayobo_iyana_ipaja",
+    "stop_id": "stop_iyana_ipaja",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_dopemu_egbeda",
+    "stop_id": "stop_dopemu",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_dopemu_egbeda",
+    "stop_id": "stop_egbeda",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_egbeda_dopemu",
+    "stop_id": "stop_egbeda",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_egbeda_dopemu",
+    "stop_id": "stop_dopemu",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_mile_2_okokomaiko",
+    "stop_id": "stop_mile_2",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_mile_2_okokomaiko",
+    "stop_id": "stop_festac_first_gate",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_mile_2_okokomaiko",
+    "stop_id": "stop_agboju",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_mile_2_okokomaiko",
+    "stop_id": "stop_alakija",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_mile_2_okokomaiko",
+    "stop_id": "stop_trade_fair",
+    "sequence": 4
+  },
+  {
+    "route_id": "route_bus_mile_2_okokomaiko",
+    "stop_id": "stop_iyana_iba",
+    "sequence": 5
+  },
+  {
+    "route_id": "route_bus_mile_2_okokomaiko",
+    "stop_id": "stop_okokomaiko",
+    "sequence": 6
+  },
+  {
+    "route_id": "route_bus_okokomaiko_mile_2",
+    "stop_id": "stop_okokomaiko",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_okokomaiko_mile_2",
+    "stop_id": "stop_iyana_iba",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_okokomaiko_mile_2",
+    "stop_id": "stop_trade_fair",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_okokomaiko_mile_2",
+    "stop_id": "stop_alakija",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_okokomaiko_mile_2",
+    "stop_id": "stop_agboju",
+    "sequence": 4
+  },
+  {
+    "route_id": "route_bus_okokomaiko_mile_2",
+    "stop_id": "stop_festac_first_gate",
+    "sequence": 5
+  },
+  {
+    "route_id": "route_bus_okokomaiko_mile_2",
+    "stop_id": "stop_mile_2",
+    "sequence": 6
+  },
+  {
+    "route_id": "route_bus_mile_2_apapa",
+    "stop_id": "stop_mile_2",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_mile_2_apapa",
+    "stop_id": "stop_apapa",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_apapa_mile_2",
+    "stop_id": "stop_apapa",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_apapa_mile_2",
+    "stop_id": "stop_mile_2",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_mile_2_ajegunle",
+    "stop_id": "stop_mile_2",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_mile_2_ajegunle",
+    "stop_id": "stop_ajegunle",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_ajegunle_mile_2",
+    "stop_id": "stop_ajegunle",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ajegunle_mile_2",
+    "stop_id": "stop_mile_2",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_mile_2_costain",
+    "stop_id": "stop_mile_2",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_mile_2_costain",
+    "stop_id": "stop_orile",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_mile_2_costain",
+    "stop_id": "stop_costain",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_costain_mile_2",
+    "stop_id": "stop_costain",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_costain_mile_2",
+    "stop_id": "stop_orile",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_costain_mile_2",
+    "stop_id": "stop_mile_2",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_costain_apapa",
+    "stop_id": "stop_costain",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_costain_apapa",
+    "stop_id": "stop_ijora",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_costain_apapa",
+    "stop_id": "stop_apapa",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_apapa_costain",
+    "stop_id": "stop_apapa",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_apapa_costain",
+    "stop_id": "stop_ijora",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_apapa_costain",
+    "stop_id": "stop_costain",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_ikorodu_garage_ketu",
+    "stop_id": "stop_ikorodu_garage",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ikorodu_garage_ketu",
+    "stop_id": "stop_ikorodu_brt",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_ikorodu_garage_ketu",
+    "stop_id": "stop_agric",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_ikorodu_garage_ketu",
+    "stop_id": "stop_ogolonto",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_ikorodu_garage_ketu",
+    "stop_id": "stop_owode_onirin",
+    "sequence": 4
+  },
+  {
+    "route_id": "route_bus_ikorodu_garage_ketu",
+    "stop_id": "stop_mile_12",
+    "sequence": 5
+  },
+  {
+    "route_id": "route_bus_ikorodu_garage_ketu",
+    "stop_id": "stop_ketu",
+    "sequence": 6
+  },
+  {
+    "route_id": "route_bus_ketu_ikorodu_garage",
+    "stop_id": "stop_ketu",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ketu_ikorodu_garage",
+    "stop_id": "stop_mile_12",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_ketu_ikorodu_garage",
+    "stop_id": "stop_owode_onirin",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_ketu_ikorodu_garage",
+    "stop_id": "stop_ogolonto",
+    "sequence": 3
+  },
+  {
+    "route_id": "route_bus_ketu_ikorodu_garage",
+    "stop_id": "stop_agric",
+    "sequence": 4
+  },
+  {
+    "route_id": "route_bus_ketu_ikorodu_garage",
+    "stop_id": "stop_ikorodu_brt",
+    "sequence": 5
+  },
+  {
+    "route_id": "route_bus_ketu_ikorodu_garage",
+    "stop_id": "stop_ikorodu_garage",
+    "sequence": 6
+  },
+  {
+    "route_id": "route_bus_oshodi_iyana_oworo",
+    "stop_id": "stop_oshodi",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_oshodi_iyana_oworo",
+    "stop_id": "stop_gbagada",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_oshodi_iyana_oworo",
+    "stop_id": "stop_iyana_oworo",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_iyana_oworo_oshodi",
+    "stop_id": "stop_iyana_oworo",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_iyana_oworo_oshodi",
+    "stop_id": "stop_gbagada",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_iyana_oworo_oshodi",
+    "stop_id": "stop_oshodi",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_ojota_gbagada",
+    "stop_id": "stop_ojota",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ojota_gbagada",
+    "stop_id": "stop_ogudu",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_ojota_gbagada",
+    "stop_id": "stop_gbagada",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_gbagada_ojota",
+    "stop_id": "stop_gbagada",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_gbagada_ojota",
+    "stop_id": "stop_ogudu",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_gbagada_ojota",
+    "stop_id": "stop_ojota",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_onipanu_bariga",
+    "stop_id": "stop_onipanu",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_onipanu_bariga",
+    "stop_id": "stop_shomolu",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_onipanu_bariga",
+    "stop_id": "stop_bariga",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_bariga_onipanu",
+    "stop_id": "stop_bariga",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_bariga_onipanu",
+    "stop_id": "stop_shomolu",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_bariga_onipanu",
+    "stop_id": "stop_onipanu",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_ikeja_bus_stop_ojodu_berger",
+    "stop_id": "stop_ikeja_bus_stop",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ikeja_bus_stop_ojodu_berger",
+    "stop_id": "stop_ogba",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_ikeja_bus_stop_ojodu_berger",
+    "stop_id": "stop_ojodu_berger",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_ojodu_berger_ikeja_bus_stop",
+    "stop_id": "stop_ojodu_berger",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ojodu_berger_ikeja_bus_stop",
+    "stop_id": "stop_ogba",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_ojodu_berger_ikeja_bus_stop",
+    "stop_id": "stop_ikeja_bus_stop",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_ojota_ojodu_berger",
+    "stop_id": "stop_ojota",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ojota_ojodu_berger",
+    "stop_id": "stop_ojodu_berger",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_ojodu_berger_ojota",
+    "stop_id": "stop_ojodu_berger",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ojodu_berger_ojota",
+    "stop_id": "stop_ojota",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_ogba_pen_cinema",
+    "stop_id": "stop_ogba",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_ogba_pen_cinema",
+    "stop_id": "stop_pen_cinema",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_pen_cinema_ogba",
+    "stop_id": "stop_pen_cinema",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_pen_cinema_ogba",
+    "stop_id": "stop_ogba",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_oshodi_airport",
+    "stop_id": "stop_oshodi",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_oshodi_airport",
+    "stop_id": "stop_airport",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_airport_oshodi",
+    "stop_id": "stop_airport",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_airport_oshodi",
+    "stop_id": "stop_oshodi",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_yaba_oyingbo",
+    "stop_id": "stop_yaba",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_yaba_oyingbo",
+    "stop_id": "stop_ebute_metta",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_yaba_oyingbo",
+    "stop_id": "stop_oyingbo",
+    "sequence": 2
+  },
+  {
+    "route_id": "route_bus_oyingbo_yaba",
+    "stop_id": "stop_oyingbo",
+    "sequence": 0
+  },
+  {
+    "route_id": "route_bus_oyingbo_yaba",
+    "stop_id": "stop_ebute_metta",
+    "sequence": 1
+  },
+  {
+    "route_id": "route_bus_oyingbo_yaba",
+    "stop_id": "stop_yaba",
+    "sequence": 2
   },
   {
     "route_id": "route_brt_oshodi_abule_egba",

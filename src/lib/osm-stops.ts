@@ -16,9 +16,9 @@ export type OsmComparison = OsmStop & {
   isNew: boolean; // no stop of ours within the match distance
 };
 
-// The area to download: from Trade Fair and Mile 2 in the south-west to Alausa and Ketu in the
-// north-east, which holds every stop the app covers (Isolo, Oshodi, Ikeja, Yaba, Surulere and more).
-export const ISOLO_AREA = { south: 6.45, west: 3.23, north: 6.625, east: 3.395 } as const;
+// The area to download: from Okokomaiko and Apapa in the south-west to Agbado and Ikorodu in the
+// north-east, which holds every stop the app covers on mainland Lagos.
+export const ISOLO_AREA = { south: 6.43, west: 3.18, north: 6.7, east: 3.51 } as const;
 
 // Two stops closer than this are taken to be the same place.
 export const SAME_STOP_METERS = 150;

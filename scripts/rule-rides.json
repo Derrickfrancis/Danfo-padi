@@ -130,6 +130,26 @@
           "lng": 3.335533
         }
       }
+    },
+    {
+      "mode": "keke",
+      "from": "stop_dopemu",
+      "to": "stop_cement"
+    },
+    {
+      "mode": "keke",
+      "from": "stop_shomolu",
+      "to": "stop_bariga"
+    },
+    {
+      "mode": "keke",
+      "from": "stop_igando",
+      "to": "stop_ikotun"
+    },
+    {
+      "mode": "bus",
+      "from": "stop_bariga",
+      "to": "stop_gbagada"
     }
   ],
   "corridors": [
@@ -149,7 +169,6 @@
       "stops": [
         "stop_college_bus_stop",
         "stop_isolo_market",
-        "stop_mass_burial",
         "stop_jakande_gate",
         "stop_ejigbo",
         "stop_cele_egbe",
@@ -284,6 +303,179 @@
         "stop_cele",
         "stop_iyana_isolo",
         "stop_oshodi"
+      ]
+    },
+    {
+      "mode": "bus",
+      "road": "expressway",
+      "stops": [
+        "stop_oshodi",
+        "stop_ikeja_along",
+        "stop_cement",
+        "stop_iyana_ipaja",
+        "stop_ile_epo",
+        "stop_abule_egba",
+        "stop_ijaiye",
+        "stop_kola"
+      ]
+    },
+    {
+      "mode": "bus",
+      "stops": [
+        "stop_ikotun",
+        "stop_idimu",
+        "stop_egbeda",
+        "stop_iyana_ipaja"
+      ]
+    },
+    {
+      "mode": "bus",
+      "road": "expressway",
+      "stops": [
+        "stop_ikotun",
+        "stop_igando",
+        "stop_iyana_iba"
+      ]
+    },
+    {
+      "mode": "bus",
+      "stops": [
+        "stop_iyana_ipaja",
+        "stop_ayobo"
+      ]
+    },
+    {
+      "mode": "bus",
+      "stops": [
+        "stop_dopemu",
+        "stop_egbeda"
+      ]
+    },
+    {
+      "mode": "bus",
+      "road": "expressway",
+      "stops": [
+        "stop_mile_2",
+        "stop_festac_first_gate",
+        "stop_agboju",
+        "stop_alakija",
+        "stop_trade_fair",
+        "stop_iyana_iba",
+        "stop_okokomaiko"
+      ]
+    },
+    {
+      "mode": "bus",
+      "road": "expressway",
+      "stops": [
+        "stop_mile_2",
+        "stop_apapa"
+      ]
+    },
+    {
+      "mode": "bus",
+      "stops": [
+        "stop_mile_2",
+        "stop_ajegunle"
+      ]
+    },
+    {
+      "mode": "bus",
+      "road": "expressway",
+      "stops": [
+        "stop_mile_2",
+        "stop_orile",
+        "stop_costain"
+      ]
+    },
+    {
+      "mode": "bus",
+      "stops": [
+        "stop_costain",
+        "stop_ijora",
+        "stop_apapa"
+      ]
+    },
+    {
+      "mode": "bus",
+      "road": "expressway",
+      "stops": [
+        "stop_ikorodu_garage",
+        "stop_ikorodu_brt",
+        "stop_agric",
+        "stop_ogolonto",
+        "stop_owode_onirin",
+        "stop_mile_12",
+        "stop_ketu"
+      ]
+    },
+    {
+      "mode": "bus",
+      "road": "expressway",
+      "stops": [
+        "stop_oshodi",
+        "stop_gbagada",
+        "stop_iyana_oworo"
+      ]
+    },
+    {
+      "mode": "bus",
+      "stops": [
+        "stop_ojota",
+        "stop_ogudu",
+        "stop_gbagada"
+      ]
+    },
+    {
+      "mode": "bus",
+      "stops": [
+        "stop_onipanu",
+        "stop_shomolu",
+        "stop_bariga"
+      ],
+      "loadAt": {
+        "stop_onipanu": {
+          "lat": 6.5344,
+          "lng": 3.368
+        }
+      }
+    },
+    {
+      "mode": "bus",
+      "stops": [
+        "stop_ikeja_bus_stop",
+        "stop_ogba",
+        "stop_ojodu_berger"
+      ]
+    },
+    {
+      "mode": "bus",
+      "road": "expressway",
+      "stops": [
+        "stop_ojota",
+        "stop_ojodu_berger"
+      ]
+    },
+    {
+      "mode": "bus",
+      "stops": [
+        "stop_ogba",
+        "stop_pen_cinema"
+      ]
+    },
+    {
+      "mode": "bus",
+      "stops": [
+        "stop_oshodi",
+        "stop_airport"
+      ]
+    },
+    {
+      "mode": "bus",
+      "stops": [
+        "stop_yaba",
+        "stop_ebute_metta",
+        "stop_oyingbo"
       ]
     }
   ]

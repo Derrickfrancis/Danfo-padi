@@ -6,9 +6,12 @@ stops, the walking, the expected fare and the travel time, then step-by-step gui
 
 The app speaks English, Nigerian Pidgin, Yorùbá, Hausa and Igbo, and has a light and a dark theme.
 
-Today it covers about half of mainland Lagos (76 stops, 487 rides, with BRT and the Red Line train): Isolo, Oshodi, Okota and Ejigbo,
-Ikeja, Maryland and Ikorodu Road, Yaba, Mushin, Surulere, and Amuwo Odofin (Mile 2 to Festac and
-Trade Fair). A search outside that area finds no routes.
+Today it covers mainland Lagos (104 stops, 671 rides, with BRT and the Red Line train): Isolo, Oshodi,
+Okota and Ejigbo, Ikeja, Ogba and Berger, Agege, Ifako-Ijaiye and the Lagos–Abeokuta Expressway to Kola,
+Alimosho (Egbeda, Idimu, Ikotun, Igando, Iyana Ipaja, Ayobo), Kosofe (Ketu, Mile 12, Ogudu, Gbagada),
+Ikorodu Road to Ikorodu, Shomolu and Bariga, Maryland and Ikorodu Road, Yaba and Ebute Metta, Mushin,
+Surulere, Apapa, Ajegunle and Orile, Amuwo Odofin and Ojo (Mile 2 to Festac, Trade Fair, Iyana Iba and
+Okokomaiko). A search outside mainland Lagos finds no routes.
 
 ## What it does
 

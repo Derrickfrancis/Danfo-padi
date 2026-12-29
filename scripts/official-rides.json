@@ -69,5 +69,36 @@
       ]
     }
   ],
-  "walkMeters": 700
+  "walkMeters": 800,
+  "walkFrom": [
+    "stop_cement",
+    "stop_dopemu",
+    "stop_iyana_ipaja",
+    "stop_ile_epo",
+    "stop_ijaiye",
+    "stop_kola",
+    "stop_pen_cinema",
+    "stop_ogba",
+    "stop_ojodu_berger",
+    "stop_egbeda",
+    "stop_idimu",
+    "stop_igando",
+    "stop_ayobo",
+    "stop_iyana_iba",
+    "stop_ajegunle",
+    "stop_apapa",
+    "stop_orile",
+    "stop_ijora",
+    "stop_ebute_metta",
+    "stop_ikorodu_garage",
+    "stop_agric",
+    "stop_ogolonto",
+    "stop_owode_onirin",
+    "stop_ogudu",
+    "stop_gbagada",
+    "stop_iyana_oworo",
+    "stop_shomolu",
+    "stop_bariga",
+    "stop_airport"
+  ]
 }

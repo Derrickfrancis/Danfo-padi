@@ -37,6 +37,9 @@ type Plan = {
   brt: { source: string; fares: Fare[] };
   rail: RailLine[];
   walkMeters: number;
+  // Other stops that get the same short walks to the stops around them: bus stops added in areas
+  // where a walk to a station or another line is the usual way to change.
+  walkFrom?: string[];
 };
 
 const root = process.cwd();
@@ -188,7 +191,7 @@ async function main(): Promise<number> {
   }
 
   // Walks between each of these stops and the stops around it, so riders can change.
-  const ours = new Set(plan.stops.map((stop) => stop.id));
+  const ours = new Set([...plan.stops.map((stop) => stop.id), ...(plan.walkFrom ?? [])]);
   let walks = 0;
   for (const a of stops) {
     for (const b of stops) {
